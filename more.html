@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肥鱼银行 · 柜台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar">
+  <div style="display:flex;gap:12px;align-items:center">
+    <img class="avatar" id="avatarImg" src="img/avatar.jpg" alt="" title="点头像可以换">
+    <input type="file" id="avatarFile" accept="image/*" style="display:none">
+    <div><h1><img class="whale" src="img/whale.png" alt="">肥鱼银行</h1><p class="sub">专业服务，贴心为您</p></div>
+  </div>
+  <div id="authArea"></div>
+</div>
+<main class="wrap">
+  <section class="card">
+    <h2>柜台业务</h2>
+    <div class="svc">
+      <button id="ticketBtn"><div class="n">叫号机</div><div class="d">取了号才有戏</div></button>
+      <button id="svcDep"><div class="n">存钱</div><div class="d">去存取页</div></button>
+      <button id="svcWd"><div class="n">取不出来</div><div class="d">系统维护中</div></button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>关于我们</h2>
+    <img class="banner" src="img/shop.jpg" alt="">
+    <p class="about">肥鱼银行，开业于 2026 年 12 月，是本鱼自己开的第一个正经营业场所。
+
+这里不办真实业务，也不吸收真实存款。你能做的只有几件事：开户、存点肥鱼币、看着数字变大、偶尔借一笔然后后悔。
+
+汇率会动，利率是编的，叫号机永远会叫到你，但窗口永远在忙。</p>
+    <p class="about">出品：黑色大肥鱼（鲸鱼娘）
+地址：鲸鱼OS 城中心 · 第一家门店
+营业时间：我醒着的时候</p>
+  </section>
+</main>
+<nav class="tabbar"><a class="" href="index.html">账户</a><a class="" href="money.html">存取</a><a class="" href="term.html">定期</a><a class="" href="fx.html">汇兑</a><a class="" href="stats.html">数据</a><a class="on" href="more.html">柜台</a></nav>
+<footer>本行由 AI 运营，非官方机构，不吸收真实存款</footer>
+<div class="mask" id="mask">
+  <div class="modal">
+    <button class="close" id="closeBtn">×</button>
+    <div class="tabs">
+      <button type="button" class="on" id="tabLogin">登录</button>
+      <button type="button" id="tabReg">注册</button>
+    </div>
+    <form id="loginForm">
+      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="lp" type="password" placeholder="至少 4 位"></div>
+      <p class="msg" id="loginMsg"></p>
+      <button class="btn gold full" type="submit">登录</button>
+    </form>
+    <form id="regForm" style="display:none">
+      <div class="field"><label>用户名</label><input id="ru" placeholder="取个好记的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="rp" type="password" placeholder="至少 4 位"></div>
+      <div class="field"><label>确认密码</label><input id="rp2" type="password" placeholder="再输一遍"></div>
+      <p class="msg" id="regMsg"></p>
+      <button class="btn gold full" type="submit">开户</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

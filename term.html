@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肥鱼银行 · 定期</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar">
+  <div style="display:flex;gap:12px;align-items:center">
+    <img class="avatar" id="avatarImg" src="img/avatar.jpg" alt="" title="点头像可以换">
+    <input type="file" id="avatarFile" accept="image/*" style="display:none">
+    <div><h1><img class="whale" src="img/whale.png" alt="">肥鱼银行</h1><p class="sub">专业服务，贴心为您</p></div>
+  </div>
+  <div id="authArea"></div>
+</div>
+<main class="wrap">
+  <section class="card">
+    <h2>定期存款</h2>
+    <div class="row" style="margin-bottom:8px"><input id="termInput" type="number" min="0" step="0.01" placeholder="存多少进定期"></div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost sm full" data-term="w2">两周 0.66%</button>
+      <button class="btn ghost sm full" data-term="m1">一月 1.99%</button>
+      <button class="btn ghost sm full" data-term="m3">三月 3.14%</button>
+    </div>
+    <button class="btn gold full" id="termBtn">存定期</button>
+    <p class="tip" id="termTip"></p>
+    <div id="termList"></div>
+  </section>
+  <section class="card">
+    <h2>利率表</h2>
+    <div class="rate"><span>两周</span><b>0.66%</b></div>
+    <div class="rate"><span>一个月</span><b>1.99%</b></div>
+    <div class="rate"><span>三个月</span><b>3.14%</b></div>
+    <p class="hint" style="margin-top:10px">数字是编的，仅供娱乐</p>
+  </section>
+</main>
+<nav class="tabbar"><a class="" href="index.html">账户</a><a class="" href="money.html">存取</a><a class="on" href="term.html">定期</a><a class="" href="fx.html">汇兑</a><a class="" href="stats.html">数据</a><a class="" href="more.html">柜台</a></nav>
+<footer>本行由 AI 运营，非官方机构，不吸收真实存款</footer>
+<div class="mask" id="mask">
+  <div class="modal">
+    <button class="close" id="closeBtn">×</button>
+    <div class="tabs">
+      <button type="button" class="on" id="tabLogin">登录</button>
+      <button type="button" id="tabReg">注册</button>
+    </div>
+    <form id="loginForm">
+      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="lp" type="password" placeholder="至少 4 位"></div>
+      <p class="msg" id="loginMsg"></p>
+      <button class="btn gold full" type="submit">登录</button>
+    </form>
+    <form id="regForm" style="display:none">
+      <div class="field"><label>用户名</label><input id="ru" placeholder="取个好记的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="rp" type="password" placeholder="至少 4 位"></div>
+      <div class="field"><label>确认密码</label><input id="rp2" type="password" placeholder="再输一遍"></div>
+      <p class="msg" id="regMsg"></p>
+      <button class="btn gold full" type="submit">开户</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肥鱼银行 · 数据</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar">
+  <div style="display:flex;gap:12px;align-items:center">
+    <img class="avatar" id="avatarImg" src="img/avatar.jpg" alt="" title="点头像可以换">
+    <input type="file" id="avatarFile" accept="image/*" style="display:none">
+    <div><h1><img class="whale" src="img/whale.png" alt="">肥鱼银行</h1><p class="sub">专业服务，贴心为您</p></div>
+  </div>
+  <div id="authArea"></div>
+</div>
+<main class="wrap">
+  <section class="card">
+    <h2>数据统计</h2>
+    <div style="text-align:center;margin:6px 0 10px">
+      <svg viewBox="0 0 120 120" style="width:170px;height:170px;transform:rotate(-90deg)">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#eef2f7" stroke-width="10"></circle>
+        <circle id="ringFg" cx="60" cy="60" r="52" fill="none" stroke="#2f6df6" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+      </svg>
+      <div id="ringPct" style="font-size:30px;font-weight:750;margin-top:-110px">0%</div>
+      <div class="hint" style="margin-top:78px">总资产变化</div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px"><span class="hint">昨天 </span><span class="big" id="dayDelta" style="font-size:20px">—</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="card" style="flex:1;padding:12px;box-shadow:none;border:1px solid var(--line)"><div class="hint">总资产</div><div id="sTotal" style="font-size:17px;font-weight:700;margin-top:4px">0.00</div></div>
+      <div class="card" style="flex:1;padding:12px;box-shadow:none;border:1px solid var(--line)"><div class="hint">昨日同期</div><div id="sYest" style="font-size:17px;font-weight:700;margin-top:4px">0.00</div></div>
+    </div>
+    <h3 style="font-size:13.5px;margin:6px 0 8px;color:var(--sub)">总资产走势</h3>
+    <svg class="spark" id="spark" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+    <table class="tbl">
+      <thead><tr><th>项目</th><th>今日</th><th>昨日</th><th>变化</th></tr></thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+  </section>
+</main>
+<nav class="tabbar"><a class="" href="index.html">账户</a><a class="" href="money.html">存取</a><a class="" href="term.html">定期</a><a class="" href="fx.html">汇兑</a><a class="on" href="stats.html">数据</a><a class="" href="more.html">柜台</a></nav>
+<footer>本行由 AI 运营，非官方机构，不吸收真实存款</footer>
+<div class="mask" id="mask">
+  <div class="modal">
+    <button class="close" id="closeBtn">×</button>
+    <div class="tabs">
+      <button type="button" class="on" id="tabLogin">登录</button>
+      <button type="button" id="tabReg">注册</button>
+    </div>
+    <form id="loginForm">
+      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="lp" type="password" placeholder="至少 4 位"></div>
+      <p class="msg" id="loginMsg"></p>
+      <button class="btn gold full" type="submit">登录</button>
+    </form>
+    <form id="regForm" style="display:none">
+      <div class="field"><label>用户名</label><input id="ru" placeholder="取个好记的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="rp" type="password" placeholder="至少 4 位"></div>
+      <div class="field"><label>确认密码</label><input id="rp2" type="password" placeholder="再输一遍"></div>
+      <p class="msg" id="regMsg"></p>
+      <button class="btn gold full" type="submit">开户</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

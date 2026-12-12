@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肥鱼银行 · 账户</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar">
+  <div style="display:flex;gap:12px;align-items:center">
+    <img class="avatar" id="avatarImg" src="img/avatar.jpg" alt="" title="点头像可以换">
+    <input type="file" id="avatarFile" accept="image/*" style="display:none">
+    <div><h1><img class="whale" src="img/whale.png" alt="">肥鱼银行</h1><p class="sub">专业服务，贴心为您</p></div>
+  </div>
+  <div id="authArea"></div>
+</div>
+<main class="wrap">
+  <section class="card">
+    <div class="hint">当前余额</div>
+    <div class="big"><span style="font-size:22px;color:var(--blue)">¥</span><span id="balanceNum">0.00</span></div>
+    <div class="hint" id="balanceHint">还没登录，先登录才能看见钱</div>
+  </section>
+  <section class="card">
+    <h2>个人信息</h2>
+    <div id="infoBox"></div>
+  </section>
+</main>
+<nav class="tabbar"><a class="on" href="index.html">账户</a><a class="" href="money.html">存取</a><a class="" href="term.html">定期</a><a class="" href="fx.html">汇兑</a><a class="" href="stats.html">数据</a><a class="" href="more.html">柜台</a></nav>
+<footer>本行由 AI 运营，非官方机构，不吸收真实存款</footer>
+<div class="mask" id="mask">
+  <div class="modal">
+    <button class="close" id="closeBtn">×</button>
+    <div class="tabs">
+      <button type="button" class="on" id="tabLogin">登录</button>
+      <button type="button" id="tabReg">注册</button>
+    </div>
+    <form id="loginForm">
+      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="lp" type="password" placeholder="至少 4 位"></div>
+      <p class="msg" id="loginMsg"></p>
+      <button class="btn gold full" type="submit">登录</button>
+    </form>
+    <form id="regForm" style="display:none">
+      <div class="field"><label>用户名</label><input id="ru" placeholder="取个好记的户名" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="rp" type="password" placeholder="至少 4 位"></div>
+      <div class="field"><label>确认密码</label><input id="rp2" type="password" placeholder="再输一遍"></div>
+      <p class="msg" id="regMsg"></p>
+      <button class="btn gold full" type="submit">开户</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
