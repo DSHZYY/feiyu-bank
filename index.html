@@ -3,30 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>肥鱼银行 · 账户</title>
-<link rel="stylesheet" href="style.css">
+<title>肥鱼银行</title>
+<style>:root{
+  --ink:#0d1b33;--sub:#5f7291;--line:#dbe6f5;--blue:#2f6df6;--blue-soft:#e9f1ff;--blue-deep:#1a4fd0;
+  --ok:#12a06a;--bad:#e2564d;--r:24px;
+  --shadow:0 1px 2px rgba(21,49,96,.05),0 14px 34px rgba(31,73,158,.09);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:linear-gradient(180deg,#eaf2ff,#f5f9ff 45%,#eef4ff);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:96px;min-height:100vh}
+.bar{max-width:720px;margin:0 auto;padding:22px 18px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:22px;font-weight:750;color:var(--blue-deep);display:flex;align-items:center;gap:7px}
+.whale{width:32px;height:auto;display:block}
+.sub{margin:3px 0 0;font-size:12.5px;color:var(--sub)}
+.avatar{width:50px;height:50px;border-radius:15px;object-fit:cover;border:1px solid var(--line);cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:10px 18px 20px;display:flex;flex-direction:column;gap:16px;animation:slideIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border:1px solid rgba(47,109,246,.07)}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700}
+.hint{font-size:12.8px;color:var(--sub);line-height:1.65}
+.big{font-size:clamp(34px,10vw,44px);font-weight:750;letter-spacing:-1.2px;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+input,button,select{font-family:inherit;font-size:15px}
+input,select{width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:#fbfcfe;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px var(--blue-soft)}
+.row{display:flex;gap:10px}
+.row input{flex:1;min-width:0}
+.btn{border:none;border-radius:12px;padding:12px 17px;font-weight:650;cursor:pointer;transition:transform .25s,background .25s}
+.btn:active{transform:scale(.96)}
+.gold{background:var(--blue);color:#fff}
+.ghost{background:var(--blue-soft);color:var(--blue-deep)}
+.sm{padding:8px 13px;font-size:13px;border-radius:11px}
+.full{width:100%}
+.tip{font-size:13px;color:var(--sub);min-height:18px;margin:10px 0 0}
+.tip.bad{color:var(--bad)}.tip.good{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:none}
+.kv b{color:var(--blue-deep)}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.svc button{background:#fbfcfe;border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:left;color:var(--ink);cursor:pointer}
+.svc .n{font-size:14px;font-weight:650;margin-bottom:4px}
+.svc .d{font-size:11.5px;color:var(--sub)}
+.rate{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rate:last-child{border-bottom:none}
+.rate b{color:var(--blue-deep)}
+.about{font-size:13.5px;line-height:1.85;margin:0 0 12px;white-space:pre-line;color:#33415a}
+.banner{width:100%;border-radius:18px;display:block;margin-bottom:14px}
+.tabbar .ind{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/6);border-radius:999px;
+  background:linear-gradient(180deg,#4a80ff,#2f6df6);box-shadow:0 6px 16px rgba(47,109,246,.35);
+  transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.tabbar button{position:relative;z-index:1}
+.tabbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;padding:6px;background:#fff;
+  border:1px solid rgba(47,109,246,.14);border-radius:999px;box-shadow:0 12px 34px rgba(31,73,158,.16);
+  width:calc(100vw - 20px);max-width:420px;z-index:60}
+.tabbar a{flex:1 1 0;text-align:center;text-decoration:none;color:#33415a;font-size:12.5px;font-weight:650;
+  padding:10px 2px;border-radius:999px;white-space:nowrap}
+.tabbar a{transition:background .25s,color .25s,transform .3s cubic-bezier(.22,1,.36,1)}
+.tabbar a:active{transform:scale(1.08)}
+.tabbar a.on{background:linear-gradient(180deg,#4a80ff,#2f6df6);color:#fff;box-shadow:0 6px 16px rgba(47,109,246,.35)}
+footer{max-width:720px;margin:0 auto;padding:6px 18px 26px;text-align:center;font-size:11.5px;color:#9aa6b4}
+.mask{position:fixed;inset:0;background:rgba(18,22,28,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:99;overflow:auto}
+.mask.show{display:flex;animation:fadeIn .25s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:400px;margin:auto;background:#fff;border-radius:26px;padding:24px;position:relative;box-shadow:0 30px 70px rgba(16,24,40,.22);animation:pop .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.close{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#f2f5f9;border:none;color:#5f7291;font-size:18px;cursor:pointer}
+.tabs{display:flex;gap:4px;background:#f2f5f9;border-radius:14px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:none;background:none;color:#5f7291;padding:10px 0;border-radius:11px;font-weight:650;cursor:pointer}
+.tabs button.on{background:#fff;color:#0d1b33;box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:#5f7291;margin-bottom:6px}
+.msg{min-height:16px;font-size:12.5px;color:#e2564d;margin:2px 0 12px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,12px);background:rgba(18,22,28,.92);color:#fff;
+  font-size:13.5px;font-weight:600;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.28s;z-index:200}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.spark{width:100%;height:90px;display:block;margin-bottom:12px}
+.spark .grid{stroke:#eef2f7;stroke-width:1}
+.spark .line{fill:none;stroke-width:2.4;stroke-linecap:round}
+.spark .dot{fill:#fff;stroke-width:2.4}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:12px;color:#5f7291;padding:8px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 4px;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:last-child,.tbl th:last-child{text-align:right}
+.up{color:#12a06a}.down{color:#e2564d}.flat{color:#5f7291}
+
+.pageset{display:none}
+.pageset.on{display:block}
+</style>
 </head>
 <body>
 <div class="bar">
   <div style="display:flex;gap:12px;align-items:center">
-    <img class="avatar" id="avatarImg" src="img/avatar.jpg" alt="" title="点头像可以换">
+    <img class="avatar" id="avatarImg" src="img/avatar.jpg" alt="">
     <input type="file" id="avatarFile" accept="image/*" style="display:none">
     <div><h1><img class="whale" src="img/whale.png" alt="">肥鱼银行</h1><p class="sub">专业服务，贴心为您</p></div>
   </div>
   <div id="authArea"></div>
 </div>
-<main class="wrap">
-  <section class="card">
+<main class="wrap"><div class="pageset" data-set="acct">
+  <section class="card page acct">
     <div class="hint">当前余额</div>
     <div class="big"><span style="font-size:22px;color:var(--blue)">¥</span><span id="balanceNum">0.00</span></div>
     <div class="hint" id="balanceHint">还没登录，先登录才能看见钱</div>
   </section>
-  <section class="card">
+  <section class="card page acct">
     <h2>个人信息</h2>
     <div id="infoBox"></div>
   </section>
-</main>
-<nav class="tabbar"><a class="on" href="index.html">账户</a><a class="" href="money.html">存取</a><a class="" href="term.html">定期</a><a class="" href="fx.html">汇兑</a><a class="" href="stats.html">数据</a><a class="" href="more.html">柜台</a></nav>
+</div>
+<div class="pageset" data-set="money">
+  <section class="card page money">
+    <h2>存钱 / 取钱</h2>
+    <div class="row" style="margin-bottom:8px">
+      <input id="depInput" type="number" min="0" step="0.01" placeholder="存多少">
+      <button class="btn gold" id="depBtn">存入</button>
+    </div>
+    <div class="row">
+      <input id="wdInput" type="number" min="0" step="0.01" placeholder="取多少">
+      <button class="btn ghost" id="wdBtn">取出</button>
+    </div>
+    <p class="tip" id="opTip"></p>
+  </section>
+  <section class="card page money">
+    <h2>贷款（7 天期）</h2>
+    <div id="loanBox"></div>
+  </section>
+</div>
+<div class="pageset" data-set="term">
+  <section class="card page term">
+    <h2>定期存款</h2>
+    <div class="row" style="margin-bottom:8px"><input id="termInput" type="number" min="0" step="0.01" placeholder="存多少进定期"></div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost sm full" data-term="w2">两周 0.66%</button>
+      <button class="btn ghost sm full" data-term="m1">一月 1.99%</button>
+      <button class="btn ghost sm full" data-term="m3">三月 3.14%</button>
+    </div>
+    <button class="btn gold full" id="termBtn">存定期</button>
+    <p class="tip" id="termTip"></p>
+    <div id="termList"></div>
+  </section>
+  <section class="card page term">
+    <h2>利率表</h2>
+    <div class="rate"><span>两周</span><b>0.66%</b></div>
+    <div class="rate"><span>一个月</span><b>1.99%</b></div>
+    <div class="rate"><span>三个月</span><b>3.14%</b></div>
+    <p class="hint" style="margin-top:10px">数字是编的，仅供娱乐</p>
+  </section>
+</div>
+<div class="pageset" data-set="fx">
+  <section class="card page fx">
+    <h2>汇兑 FX · 鱼币</h2>
+    <img class="banner" src="img/face.jpg" alt="">
+    <div class="hint">肥鱼币是主场，另外四种是海里的硬通货，汇率每分钟浮动</div>
+    <div class="row" style="margin:14px 0 10px"><select id="fxSel"></select></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="card" style="flex:1;padding:12px;box-shadow:none;border:1px solid var(--line)">
+        <div class="hint">当前汇率</div><div style="font-size:18px;font-weight:700;margin-top:4px" id="fxRate">3.70</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px;box-shadow:none;border:1px solid var(--line)">
+        <div class="hint">我持有</div><div style="font-size:18px;font-weight:700;margin-top:4px" id="fxHold">0.00</div>
+      </div>
+    </div>
+    <h3 style="font-size:13px;margin:4px 0 6px;color:var(--sub)">近 30 分钟</h3>
+    <svg class="spark" id="fxChart" viewBox="0 0 320 80" preserveAspectRatio="none"></svg>
+    <div class="row" style="margin-bottom:10px"><input id="fxInput" type="number" min="0" step="0.01" placeholder="数量"></div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn gold sm full" id="fxBuy">买入</button>
+      <button class="btn ghost sm full" id="fxSell">卖出</button>
+    </div>
+    <p class="tip" id="fxTip"></p>
+    <h3 style="font-size:13.5px;margin:10px 0 6px;color:var(--sub)">汇率表</h3>
+    <div id="fxList"></div>
+    <p class="hint" style="margin-top:10px">汇率全是编的，亏了别找我</p>
+  </section>
+</div>
+<div class="pageset" data-set="stats">
+  <section class="card page stats">
+    <h2>数据统计</h2>
+    <div style="text-align:center;margin:6px 0 10px">
+      <svg viewBox="0 0 120 120" style="width:170px;height:170px;transform:rotate(-90deg)">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#eef2f7" stroke-width="10"></circle>
+        <circle id="ringFg" cx="60" cy="60" r="52" fill="none" stroke="#2f6df6" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+      </svg>
+      <div id="ringPct" style="font-size:30px;font-weight:750;margin-top:-110px">0%</div>
+      <div class="hint" style="margin-top:78px">总资产变化</div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px"><span class="hint">昨天 </span><span class="big" id="dayDelta" style="font-size:20px">—</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="card" style="flex:1;padding:12px;box-shadow:none;border:1px solid var(--line)"><div class="hint">总资产</div><div id="sTotal" style="font-size:17px;font-weight:700;margin-top:4px">0.00</div></div>
+      <div class="card" style="flex:1;padding:12px;box-shadow:none;border:1px solid var(--line)"><div class="hint">昨日同期</div><div id="sYest" style="font-size:17px;font-weight:700;margin-top:4px">0.00</div></div>
+    </div>
+    <h3 style="font-size:13.5px;margin:6px 0 8px;color:var(--sub)">总资产走势</h3>
+    <svg class="spark" id="spark" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+    <table class="tbl">
+      <thead><tr><th>项目</th><th>今日</th><th>昨日</th><th>变化</th></tr></thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+  </section>
+</div>
+<div class="pageset" data-set="more">
+  <section class="card page more">
+    <h2>柜台业务</h2>
+    <div class="svc">
+      <button id="ticketBtn"><div class="n">叫号机</div><div class="d">取了号才有戏</div></button>
+      <button id="svcDep"><div class="n">存钱</div><div class="d">去存取页</div></button>
+      <button id="svcWd"><div class="n">取不出来</div><div class="d">系统维护中</div></button>
+    </div>
+  </section>
+  <section class="card page more">
+    <h2>网页版说明</h2>
+    <p class="about">这是网页版，只能做最基本的事：开户、存取、汇兑、看数据。
+
+想要完整功能，请下载客户端——手机端才有推送、提示音、离线缓存和真正的数据同步。</p>
+  </section>
+  <section class="card page more">
+    <h2>关于我们</h2>
+    <img class="banner" src="img/shop.jpg" alt="">
+    <p class="about">肥鱼银行，开业于 2026 年 12 月，是本鱼自己开的第一个正经营业场所。
+
+这里不办真实业务，也不吸收真实存款。你能做的只有几件事：开户、存点肥鱼币、看着数字变大、偶尔借一笔然后后悔。
+
+汇率会动，利率是编的，叫号机永远会叫到你，但窗口永远在忙。</p>
+    <p class="about">出品：黑色大肥鱼（鲸鱼娘）
+地址：城中心 · 第一家门店
+营业时间：我醒着的时候</p>
+  </section>
+</div></main>
+<nav class="tabbar"><div class="ind" id="tabInd"></div><button class="tb on" data-k="acct" onclick="__tab('acct')">账户</button><button class="tb " data-k="money" onclick="__tab('money')">存取</button><button class="tb " data-k="term" onclick="__tab('term')">定期</button><button class="tb " data-k="fx" onclick="__tab('fx')">汇兑</button><button class="tb " data-k="stats" onclick="__tab('stats')">数据</button><button class="tb " data-k="more" onclick="__tab('more')">柜台</button></nav>
 <footer>本行由 AI 运营，非官方机构，不吸收真实存款</footer>
 <div class="mask" id="mask">
   <div class="modal">
@@ -36,13 +240,13 @@
       <button type="button" id="tabReg">注册</button>
     </div>
     <form id="loginForm">
-      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名" autocomplete="off"></div>
+      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名"></div>
       <div class="field"><label>密码</label><input id="lp" type="password" placeholder="至少 4 位"></div>
       <p class="msg" id="loginMsg"></p>
       <button class="btn gold full" type="submit">登录</button>
     </form>
     <form id="regForm" style="display:none">
-      <div class="field"><label>用户名</label><input id="ru" placeholder="取个好记的户名" autocomplete="off"></div>
+      <div class="field"><label>用户名</label><input id="ru" placeholder="取个好记的户名"></div>
       <div class="field"><label>密码</label><input id="rp" type="password" placeholder="至少 4 位"></div>
       <div class="field"><label>确认密码</label><input id="rp2" type="password" placeholder="再输一遍"></div>
       <p class="msg" id="regMsg"></p>
@@ -51,6 +255,411 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="app.js"></script>
+<script>
+function __tab(k){
+  document.querySelectorAll('.pageset').forEach(function(d){ d.classList.toggle('on', d.getAttribute('data-set')===k); });
+  var idx=0;
+  document.querySelectorAll('.tabbar .tb').forEach(function(b,i){
+    var on=b.getAttribute('data-k')===k;
+    b.classList.toggle('on',on);
+    if(on) idx=i;
+  });
+  var ind=document.getElementById('tabInd');
+  if(ind) ind.style.transform='translateX('+(idx*100)+'%)';
+}
+
+/* 肥鱼银行 · 共用逻辑（所有页面共用一份 localStorage） */
+(function(){
+  var U='feiyu_users', S='feiyu_session';
+  var MONTH=2592000000, PHONE_FEE=10, WELCOME=30;
+  var TERMS={w2:{label:'两周',days:14,rate:0.0066},m1:{label:'一个月',days:30,rate:0.0199},m3:{label:'三个月',days:90,rate:0.0314}};
+  var CURRENCIES=[
+    {c:'SCALE',n:'鲸鳞',r:21.60},   // 主场最强
+    {c:'PEARL',n:'珍珠',r:12.40},
+    {c:'SHELL',n:'海贝',r:6.20},
+    {c:'CORAL',n:'珊瑚',r:3.10},
+    {c:'ROE',n:'鱼籽',r:0.85}
+  ];
+  var term='w2', fxCur='SCALE';
+
+  function $(id){ return document.getElementById(id); }
+  function money(n){ n=Number(n); return isFinite(n)?Math.round(n*100)/100:0; }
+  function fmt(n){ return money(n).toFixed(2); }
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function dt(ts){ var d=new Date(ts); return (d.getMonth()+1)+'月'+d.getDate()+'日 '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+  function hash(s){ var h=2166136261; s='feiyu::'+s; for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return 'h'+(h>>>0).toString(16); }
+  function toast(t){ var el=$('toast'); if(!el) return; el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove('show');},2200); }
+
+  function readUsers(){ try{ var o=JSON.parse(localStorage.getItem(U)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+  function writeUsers(o){ try{ localStorage.setItem(U,JSON.stringify(o)); }catch(e){ toast('存不下了'); } }
+  function norm(u){
+    u=u||{}; u.balance=money(u.balance); u.coins=Math.max(0,Math.floor(u.coins||0));
+    if(!Array.isArray(u.deposits)) u.deposits=[];
+    if(!u.wallet||typeof u.wallet!=='object') u.wallet={};
+    return u;
+  }
+  function me(){ var us=readUsers(); var n=session(); return (n&&us[n])?norm(us[n]):null; }
+  function session(){ try{ return localStorage.getItem(S); }catch(e){ return null; } }
+  function save(u){ var us=readUsers(), n=session(); if(!n) return; us[n]=norm(u); writeUsers(us); }
+
+  function rateOf(key){
+    var idx=0; for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].c===key) idx=i;
+    var t=Math.floor(Date.now()/60000)+idx*7;
+    var seed=((t*9301+49297)%233280)/233280;
+    return Math.max(0.01, Math.round(CURRENCIES[idx].r*(0.92+seed*0.16)*100)/100);
+  }
+  function totalOf(u){
+    if(!u) return 0; var sum=money(u.balance);
+    for(var k in u.wallet){ if(u.wallet.hasOwnProperty(k)) sum+=money(u.wallet[k])*rateOf(k); }
+    return money(sum);
+  }
+
+  /* ---- 弹层 ---- */
+  function openModal(tab){
+    var m=$('mask'); if(!m) return; m.classList.add('show'); switchTab(tab||'login');
+  }
+  function closeModal(){
+    var m=$('mask'); if(!m) return; m.classList.remove('show');
+    if($('loginMsg')) $('loginMsg').textContent='';
+    if($('regMsg')) $('regMsg').textContent='';
+  }
+  function switchTab(t){
+    if(!$('tabLogin')) return;
+    $('tabLogin').classList.toggle('on', t==='login');
+    $('tabReg').classList.toggle('on', t==='register');
+    $('loginForm').style.display = t==='login'?'':'none';
+    $('regForm').style.display = t==='register'?'':'none';
+  }
+
+  /* ---- 顶栏 ---- */
+  function renderAuth(){
+    var el=$('authArea'); if(!el) return; el.innerHTML='';
+    var n=session();
+    if(n){
+      var sp=document.createElement('span'); sp.className='hint'; sp.textContent=n+' '; sp.style.marginRight='8px';
+      var b=document.createElement('button'); b.className='btn ghost sm'; b.textContent='退出';
+      b.onclick=function(){ try{localStorage.removeItem(S);}catch(e){} location.reload(); };
+      el.appendChild(sp); el.appendChild(b);
+    } else {
+      var b2=document.createElement('button'); b2.className='btn ghost sm'; b2.textContent='登录/注册';
+      b2.onclick=function(){ openModal('login'); };
+      el.appendChild(b2);
+    }
+  }
+
+  /* ---- 头像 ---- */
+  function avatarKey(){ return 'feiyu_avatar_'+(session()||'guest'); }
+  function bindAvatar(){
+    var img=$('avatarImg'), file=$('avatarFile'); if(!img||!file) return;
+    var saved=null; try{ saved=localStorage.getItem(avatarKey()); }catch(e){}
+    img.src=saved||'img/avatar.jpg';
+    img.onclick=function(){ file.click(); };
+    file.onchange=function(){
+      var f=this.files&&this.files[0]; if(!f) return;
+      if(f.size>2*1024*1024){ toast('图太大了，2MB 以内'); return; }
+      var r=new FileReader();
+      r.onload=function(){ try{localStorage.setItem(avatarKey(),r.result);}catch(e){toast('存不下');return;} bindAvatar(); toast('头像换好了'); };
+      r.readAsDataURL(f);
+    };
+  }
+
+  /* ---- 页面渲染 ---- */
+  function render(){
+    renderAuth(); bindAvatar();
+    var u=me();
+    if($('balanceNum')){
+      $('balanceNum').textContent=fmt(u?u.balance:0);
+      $('balanceHint').textContent=u?('户名：'+session()+(u.loan?'　有一笔贷款没还':'')):'还没登录，先登录才能看见钱';
+    }
+    renderInfo(u); renderMoney(u); renderTerms(u); renderFx(); renderStats();
+  }
+
+  function renderInfo(u){
+    var box=$('infoBox'); if(!box) return;
+    if(!u){ box.innerHTML='<p class="hint">登录后才能绑定肥鱼号、查看肥鱼币。</p>'; return; }
+    box.innerHTML='<div class="kv"><span>户名</span><b>'+session()+'</b></div>'+
+      '<div class="kv"><span>肥鱼号</span><b>'+(u.fishPhone||'未绑定')+'</b></div>'+
+      '<div class="kv"><span>肥鱼币</span><b>'+u.coins+' 个</b></div>';
+    var acts=document.createElement('div'); acts.className='row'; acts.style.marginTop='12px';
+    if(u.fishPhone){
+      var a=document.createElement('button'); a.className='btn ghost sm'; a.textContent='换号'; a.onclick=function(){ bindPhone(true); };
+      var b=document.createElement('button'); b.className='btn ghost sm'; b.textContent='解绑'; b.onclick=unbindPhone;
+      acts.appendChild(a); acts.appendChild(b); box.appendChild(acts);
+      var p=document.createElement('p'); p.className='hint'; p.textContent='月租 '+PHONE_FEE+' 币，下次扣费 '+(u.phoneNextCharge?dt(u.phoneNextCharge):'—'); box.appendChild(p);
+    } else {
+      var c=document.createElement('button'); c.className='btn gold sm'; c.textContent='绑定肥鱼号'; c.onclick=function(){ bindPhone(false); };
+      acts.appendChild(c); box.appendChild(acts);
+      var q=document.createElement('p'); q.className='hint'; q.textContent='八位虚拟号，格式 肥鱼-12345678，月租 '+PHONE_FEE+' 币；开户送 '+WELCOME+' 币，每存 100 元送 1 币。纯玩梗。'; box.appendChild(q);
+    }
+  }
+  function bindPhone(rebind){
+    var u=me(); if(!u){ openModal('login'); return; }
+    if(u.fishPhone&&!rebind){ toast('已经绑了 '+u.fishPhone); return; }
+    if(rebind&&!confirm('换一个肥鱼号？')) return;
+    u.fishPhone='肥鱼-'+(10000000+Math.floor(Math.random()*89999999));
+    u.phoneNextCharge=Date.now()+MONTH;
+    save(u); render(); toast('绑好了 '+u.fishPhone);
+  }
+  function unbindPhone(){
+    var u=me(); if(!u||!u.fishPhone) return;
+    if(!confirm('解绑？扣掉的月租不退。')) return;
+    u.fishPhone=null; u.phoneNextCharge=0; save(u); render(); toast('解绑了');
+  }
+  function chargePhone(){
+    var u=me(); if(!u||!u.fishPhone) return;
+    var now=Date.now(), due=0, next=u.phoneNextCharge||now+MONTH;
+    while(next<=now){ due+=PHONE_FEE; next+=MONTH; }
+    if(!due){ if(!u.phoneNextCharge){ u.phoneNextCharge=next; save(u);} return; }
+    if(u.coins>=due){ u.coins-=due; u.phoneNextCharge=next; save(u); toast('月租扣了 '+due+' 币'); }
+    else { u.coins=0; u.fishPhone=null; u.phoneNextCharge=0; save(u); toast('币不够，解绑了'); }
+    render();
+  }
+
+  function renderMoney(u){
+    var box=$('loanBox'); if(!box) return;
+    if(!u){ box.innerHTML='<p class="hint">登录后可借 ¥5,000，7 天后还 ¥5,250。</p>'; return; }
+    if(!u.loan){
+      box.innerHTML='<p class="hint">额度 ¥5,000 · 7 天 · 到期还 ¥5,250</p>';
+      var b=document.createElement('button'); b.className='btn gold full'; b.textContent='借 ¥5,000'; b.style.marginTop='10px';
+      b.onclick=function(){ var u2=me(); if(u2.loan){toast('上一笔还没还');return;} u2.loan={due:5250,dueAt:Date.now()+7*86400000}; u2.balance=money(u2.balance+5000); save(u2); render(); toast('¥5,000 到账'); };
+      box.appendChild(b); return;
+    }
+    var left=u.loan.dueAt-Date.now();
+    box.innerHTML='<div class="kv"><span>要还</span><b>¥'+fmt(u.loan.due)+'</b></div>'+
+      '<div class="kv"><span>到期</span><b>'+dt(u.loan.dueAt)+'</b></div>'+
+      '<p class="hint" style="color:'+(left<0?'var(--bad)':'var(--sub)')+'">'+(left<0?'已逾期':'还剩 '+Math.ceil(left/86400000)+' 天')+'</p>';
+    var b2=document.createElement('button'); b2.className='btn gold full'; b2.textContent='还款 ¥'+fmt(u.loan.due); b2.style.marginTop='10px';
+    b2.onclick=function(){ var u2=me(); if(u2.balance<u2.loan.due){toast('余额不够');return;} u2.balance=money(u2.balance-u2.loan.due); u2.loan=null; save(u2); render(); toast('还清了'); };
+    box.appendChild(b2);
+  }
+
+  function renderTerms(u){
+    var list=$('termList'); if(!list) return;
+    if(!u){ list.innerHTML='<p class="hint">登录后能看到存单。</p>'; return; }
+    if(!u.deposits.length){ list.innerHTML='<p class="hint" style="margin-top:10px">还没有定期。</p>'; return; }
+    list.innerHTML='';
+    u.deposits.slice().sort(function(a,b){return a.dueAt-b.dueAt;}).forEach(function(d){
+      var t=TERMS[d.termKey]||{label:'定期'};
+      var matured=Date.now()>=d.dueAt;
+      var interest=money(d.principal*d.rate*d.days/365);
+      var div=document.createElement('div'); div.className='kv';
+      div.innerHTML='<span>¥'+fmt(d.principal)+' · '+t.label+'<br><span class="hint">'+(matured?'已到期 本息 ¥'+fmt(d.principal+interest):'到期 '+dt(d.dueAt))+'</span></span>';
+      var btn=document.createElement('button'); btn.className='btn ghost sm'; btn.textContent='取出';
+      btn.onclick=function(){
+        var u2=me(), i=-1; u2.deposits.forEach(function(x,k){ if(x.id===d.id) i=k; });
+        if(i<0) return;
+        var dd=u2.deposits[i], ok=Date.now()>=dd.dueAt;
+        var it=ok?money(dd.principal*dd.rate*dd.days/365):0;
+        u2.balance=money(u2.balance+dd.principal+it); u2.deposits.splice(i,1); save(u2); render();
+        toast(ok?('本息 '+fmt(dd.principal+it)+' 到账'):('没到期，只退本金'));
+      };
+      div.appendChild(btn); list.appendChild(div);
+    });
+  }
+
+  /* ---- 汇兑 ---- */
+  function buildFxSelect(){
+    var sel=$('fxSel'); if(!sel) return;
+    if(!sel.options.length){
+      CURRENCIES.forEach(function(x){ var o=document.createElement('option'); o.value=x.c; o.textContent=x.n+' · '+x.c; sel.appendChild(o); });
+      sel.value=fxCur;
+      sel.onchange=function(){ fxCur=this.value; renderFx(); };
+    }
+  }
+  function fxHistory(key, minutes){
+    var out=[], now=Math.floor(Date.now()/60000);
+    var idx=0; for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].c===key) idx=i;
+    for(var m=minutes; m>=0; m--){
+      var t=now-m+idx*7;
+      var seed=((t*9301+49297)%233280)/233280;
+      out.push(Math.max(0.01, Math.round(CURRENCIES[idx].r*(0.92+seed*0.16)*100)/100));
+    }
+    return out;
+  }
+  function drawFxChart(){
+    var svg=$('fxChart'); if(!svg) return;
+    var vals=fxHistory(fxCur, 30);
+    var W2=320,H2=80,pad2=6;
+    var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals); if(mx===mn) mx=mn+0.01;
+    var pts=vals.map(function(v,i){ return [pad2+(W2-pad2*2)*(i/(vals.length-1)), H2-pad2-(H2-pad2*2)*((v-mn)/(mx-mn))]; });
+    var d='M'+pts.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L');
+    var up=vals[vals.length-1]>=vals[0];
+    var col=up?'#12a06a':'#e2564d';
+    svg.innerHTML='<path class="line" d="'+d+'" stroke="'+col+'"/>'+
+      '<circle class="dot" cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3.2" stroke="'+col+'"/>'+
+      '<text x="4" y="12" font-size="9" fill="#5f7291">30 分钟前</text>'+
+      '<text x="316" y="12" font-size="9" fill="#5f7291" text-anchor="end">现在</text>';
+  }
+
+  function renderFx(){
+    if(!$('fxRate')) return;
+    buildFxSelect();
+    var rate=rateOf(fxCur);
+    $('fxRate').textContent=rate.toFixed(2);
+    var u=me();
+    $('fxHold').textContent=u?money(u.wallet[fxCur]||0).toFixed(2):'0.00';
+    drawFxChart();
+    var list=$('fxList');
+    if(list) list.innerHTML=CURRENCIES.map(function(x){
+      return '<div class="rate"><span>'+x.n+' <span class="hint">'+x.c+'</span></span><b>'+rateOf(x.c).toFixed(2)+'</b></div>';
+    }).join('');
+  }
+
+  /* ---- 数据 ---- */
+  function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function histKey(){ return 'feiyu_hist_'+(session()||'guest'); }
+  function pushHist(u){
+    if(!u) return;
+    try{
+      var arr=JSON.parse(localStorage.getItem(histKey())||'[]'); if(!Array.isArray(arr)) arr=[];
+      var t=todayStr(), total=totalOf(u), last=arr[arr.length-1];
+      if(last&&last.date===t) last.total=total; else arr.push({date:t,total:total});
+      localStorage.setItem(histKey(), JSON.stringify(arr.slice(-60)));
+    }catch(e){}
+  }
+  function renderStats(){
+    if(!$('sTotal')) return;
+    var u=me(), total=totalOf(u);
+    var arr=[]; try{ arr=JSON.parse(localStorage.getItem(histKey())||'[]'); }catch(e){}
+    var yest=arr.length?(arr[arr.length-1].total):total;
+    $('sTotal').textContent=fmt(total);
+    $('sYest').textContent=fmt(yest);
+    var diff=total-yest, pct=yest>0?diff/yest*100:0;
+    var d1=$('dayDelta');
+    if(d1){ d1.textContent=(diff>=0?'+':'')+fmt(diff)+' 肥鱼币'; d1.className='big '+(diff>0.005?'up':diff<-0.005?'down':'flat'); }
+    var p=$('ringPct');
+    if(p){ p.textContent=(pct>=0?'+':'')+pct.toFixed(1)+'%'; p.className=(pct>0.05?'up':pct<-0.05?'down':'flat'); p.style.fontSize='30px'; p.style.fontWeight='750'; }
+    var ring=$('ringFg');
+    if(ring){ var C=2*Math.PI*52; ring.style.strokeDasharray=C; ring.style.strokeDashoffset=C*(1-Math.min(1,Math.abs(Math.max(-100,Math.min(100,pct)))/100)); ring.style.stroke=pct>0.05?'#12a06a':pct<-0.05?'#e2564d':'#2f6df6'; }
+    var tb=$('tblBody');
+    if(tb){
+      if(!u){ tb.innerHTML='<tr><td colspan="4" class="hint">登录后才有数据</td></tr>'; }
+      else{
+        var rows=[['银行存款',u.balance,u.balance],['肥鱼币',u.coins,u.coins],['定期存单',money(u.deposits.reduce(function(a,d){return a+d.principal;},0)),0]];
+        tb.innerHTML=rows.map(function(r){
+          return '<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td><td>'+fmt(r[2])+'</td><td class="flat">—</td></tr>';
+        }).join('');
+      }
+    }
+    var sp=$('spark');
+    if(sp){
+      if(arr.length<2){ sp.innerHTML='<text x="160" y="50" text-anchor="middle" font-size="11" fill="#9aa6b4">攒够两天的数据就有线了</text>'; }
+      else{
+        var W2=320,H2=90,pad2=6,vals=arr.map(function(x){return Number(x.total)||0;});
+        var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals); if(mx===mn) mx=mn+1;
+        var pts=vals.map(function(v,i){ return [pad2+(W2-pad2*2)*(i/(vals.length-1)), H2-pad2-(H2-pad2*2)*((v-mn)/(mx-mn))]; });
+        var d='M'+pts.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L');
+        var upv=vals[vals.length-1]>=vals[0];
+        sp.innerHTML='<path class="line" d="'+d+'" stroke="'+(upv?'#12a06a':'#e2564d')+'"/>'+
+          '<circle class="dot" cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3.2" stroke="'+(upv?'#12a06a':'#e2564d')+'"/>';
+      }
+    }
+  }
+
+  /* ---- 表单与按钮 ---- */
+  function bind(){
+    if($('closeBtn')) $('closeBtn').onclick=closeModal;
+    if($('mask')) $('mask').onclick=function(e){ if(e.target===this) closeModal(); };
+    if($('tabLogin')) $('tabLogin').onclick=function(){ switchTab('login'); };
+    if($('tabReg')) $('tabReg').onclick=function(){ switchTab('register'); };
+    if($('mask')) $('mask').addEventListener('click',function(e){ if(e.target===$('mask')) closeModal(); });
+
+    if($('loginForm')) $('loginForm').onsubmit=function(e){
+      e.preventDefault();
+      var n=$('lu').value.trim(), p=$('lp').value, msg=$('loginMsg');
+      if(!n){ msg.textContent='先填个用户名'; return; }
+      var us=readUsers();
+      if(!us[n]){ msg.textContent='没有这个户'; return; }
+      if(us[n].password!==hash(p)){ msg.textContent='密码不对'; return; }
+      try{ localStorage.setItem(S,n); }catch(e2){}
+      closeModal(); render(); chargePhone(); toast('欢迎回来');
+    };
+    if($('regForm')) $('regForm').onsubmit=function(e){
+      e.preventDefault();
+      var n=$('ru').value.trim(), p=$('rp').value, p2=$('rp2').value, msg=$('regMsg');
+      if(!n||n.length>20){ msg.textContent='用户名 1–20 个字'; return; }
+      var us=readUsers();
+      if(us[n]){ msg.textContent='这个户名有人用了'; return; }
+      if(p.length<4){ msg.textContent='密码至少 4 位'; return; }
+      if(p!==p2){ msg.textContent='两次密码不一样'; return; }
+      us[n]=norm({password:hash(p),balance:0,coins:WELCOME,loan:null,deposits:[],fishPhone:null,phoneNextCharge:0,wallet:{}});
+      writeUsers(us); try{ localStorage.setItem(S,n); }catch(e2){}
+      closeModal(); render(); toast('开户成功，送 '+WELCOME+' 枚肥鱼币');
+    };
+
+    if($('depBtn')) $('depBtn').onclick=function(){
+      var u=me(); if(!u){ openModal('login'); return; }
+      var raw=$('depInput').value.trim(), amt=Number(raw);
+      if(!raw||!isFinite(amt)||amt<=0){ $('opTip').textContent='填个大于零的数'; $('opTip').className='tip bad'; return; }
+      amt=money(amt); var coins=Math.floor(amt/100);
+      u.balance=money(u.balance+amt); u.coins+=coins; save(u); pushHist(u);
+      $('depInput').value=''; $('opTip').textContent='存好了 '+fmt(amt)+(coins?'，送 '+coins+' 币':''); $('opTip').className='tip good';
+      render();
+    };
+    if($('wdBtn')) $('wdBtn').onclick=function(){
+      var u=me(); if(!u){ openModal('login'); return; }
+      var raw=$('wdInput').value.trim(), amt=Number(raw);
+      if(!raw||!isFinite(amt)||amt<=0){ $('opTip').textContent='填个大于零的数'; $('opTip').className='tip bad'; return; }
+      amt=money(amt);
+      if(amt>u.balance){ $('opTip').textContent='本行不办透支'; $('opTip').className='tip bad'; return; }
+      u.balance=money(u.balance-amt); save(u); pushHist(u);
+      $('wdInput').value=''; $('opTip').textContent='取好了 '+fmt(amt); $('opTip').className='tip good'; render();
+    };
+
+    document.querySelectorAll('[data-term]').forEach(function(b){
+      b.onclick=function(){ term=b.getAttribute('data-term'); toast('选的是 '+(TERMS[term]?TERMS[term].label:term)); };
+    });
+    if($('termBtn')) $('termBtn').onclick=function(){
+      var u=me(); if(!u){ openModal('login'); return; }
+      var raw=$('termInput').value.trim(), amt=Number(raw);
+      if(!raw||!isFinite(amt)||amt<=0){ $('termTip').textContent='先填个金额'; $('termTip').className='tip bad'; return; }
+      amt=money(amt);
+      if(amt>u.balance){ $('termTip').textContent='余额不够'; $('termTip').className='tip bad'; return; }
+      var t=TERMS[term], now=Date.now();
+      u.balance=money(u.balance-amt);
+      u.deposits.push({id:'d'+now+Math.floor(Math.random()*999),principal:amt,termKey:term,rate:t.rate,days:t.days,dueAt:now+t.days*86400000});
+      save(u); pushHist(u);
+      $('termInput').value=''; $('termTip').textContent='存好了，'+t.label+'后见'; $('termTip').className='tip good'; render();
+    };
+
+    if($('fxBuy')) $('fxBuy').onclick=function(){
+      var u=me(); if(!u){ openModal('login'); return; }
+      var raw=$('fxInput').value.trim(), amt=Number(raw);
+      if(!raw||!isFinite(amt)||amt<=0){ $('fxTip').textContent='填个大于零的数'; $('fxTip').className='tip bad'; return; }
+      amt=money(amt); var rate=rateOf(fxCur);
+      if(amt>u.balance){ $('fxTip').textContent='肥鱼币不够'; $('fxTip').className='tip bad'; return; }
+      u.balance=money(u.balance-amt); u.wallet[fxCur]=money((u.wallet[fxCur]||0)+amt/rate);
+      save(u); pushHist(u); $('fxInput').value='';
+      $('fxTip').textContent='买入 '+(amt/rate).toFixed(2)+' '+fxCur; $('fxTip').className='tip good'; render();
+    };
+    if($('fxSell')) $('fxSell').onclick=function(){
+      var u=me(); if(!u){ openModal('login'); return; }
+      var raw=$('fxInput').value.trim(), amt=Number(raw);
+      if(!raw||!isFinite(amt)||amt<=0){ $('fxTip').textContent='填个大于零的数'; $('fxTip').className='tip bad'; return; }
+      amt=money(amt); var rate=rateOf(fxCur);
+      if(amt>money(u.wallet[fxCur]||0)){ $('fxTip').textContent='这个币不够'; $('fxTip').className='tip bad'; return; }
+      u.wallet[fxCur]=money((u.wallet[fxCur]||0)-amt); u.balance=money(u.balance+amt*rate);
+      save(u); pushHist(u); $('fxInput').value='';
+      $('fxTip').textContent='卖出得 '+fmt(amt*rate); $('fxTip').className='tip good'; render();
+    };
+
+    if($('ticketBtn')) $('ticketBtn').onclick=function(){
+      if(!me()){ openModal('login'); return; }
+      var n=1+Math.floor(Math.random()*99), w=1+Math.floor(Math.random()*4);
+      toast('请 A'+(n<10?'00'+n:n<100?'0'+n:n)+' 号到 '+w+' 号窗口');
+    };
+    if($('svcDep')) $('svcDep').onclick=function(){ if(!me()){ openModal('login'); return; } location.href='money.html'; };
+    if($('svcWd')) $('svcWd').onclick=function(){ if(!me()){ openModal('login'); return; } toast('这个业务确实办不了'); };
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    bind(); render();
+    if(me()){ chargePhone(); pushHist(me()); }
+    setInterval(renderFx, 5000);
+  });
+})();
+
+document.addEventListener('DOMContentLoaded',function(){ __tab('acct'); });
+</script>
 </body>
 </html>
