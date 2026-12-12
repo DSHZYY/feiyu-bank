@@ -58,14 +58,14 @@ input:focus,select:focus{background:#fff;box-shadow:0 0 0 3px rgba(47,109,246,.1
   display:flex;padding:6px;background:rgba(255,255,255,.92);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   border-radius:999px;box-shadow:0 10px 30px rgba(23,52,110,.14);
-  width:calc(100vw - 24px);max-width:560px;z-index:60;overflow:hidden}
-.tabbar .ind{position:absolute;left:5px;top:7px;bottom:7px;width:calc((100% - 10px)/6);border-radius:999px;
+  width:auto;max-width:calc(100vw - 24px);z-index:60}
+.tabbar .ind{position:absolute;left:7px;top:7px;bottom:7px;width:60px;border-radius:999px;
   background:var(--blue);box-shadow:0 6px 16px rgba(47,109,246,.3);
   transition:transform .58s cubic-bezier(.34,1.15,.64,1);transform-origin:center;will-change:transform}
 .tabbar{padding:7px 5px}
-.tabbar button{position:relative;z-index:1;flex:1 1 0;min-width:0;border:none;background:none;cursor:pointer;
+.tabbar button{position:relative;z-index:1;flex:0 0 auto;border:none;background:none;cursor:pointer;
   text-align:center;color:#8b97a8;font-size:12px;font-weight:600;letter-spacing:.2px;
-  padding:9px 2px;border-radius:999px;white-space:nowrap;transition:color .25s}
+  padding:9px 14px;border-radius:999px;white-space:nowrap;transition:color .25s}
 .tabbar button.on{color:#fff}
 
 footer{max-width:680px;margin:0 auto;padding:8px 20px 28px;text-align:center;font-size:11.5px;color:#a3adbb}
@@ -275,10 +275,12 @@ function __tab(k){
     if(on) idx=i;
   });
   var ind=document.getElementById('tabInd');
-  if(ind){
-    ind.style.transform='translateX('+(idx*100)+'%) scale(1.06)';
+  var btn=document.querySelector('.tabbar .tb.on');
+  if(ind&&btn){
+    ind.style.width=btn.offsetWidth+'px';
+    ind.style.transform='translateX('+(btn.offsetLeft-7)+'px) scale(1.05)';
     clearTimeout(__tab._t);
-    __tab._t=setTimeout(function(){ ind.style.transform='translateX('+(idx*100)+'%) scale(1)'; }, 420);
+    __tab._t=setTimeout(function(){ ind.style.transform='translateX('+(btn.offsetLeft-7)+'px) scale(1)'; }, 420);
   }
 }
 
