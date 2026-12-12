@@ -59,12 +59,13 @@ input:focus,select:focus{background:#fff;box-shadow:0 0 0 3px rgba(47,109,246,.1
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   border-radius:999px;box-shadow:0 10px 30px rgba(23,52,110,.14);
   width:calc(100vw - 32px);max-width:420px;z-index:60;overflow:hidden}
-.tabbar .ind{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/6);border-radius:999px;
+.tabbar .ind{position:absolute;left:5px;top:7px;bottom:7px;width:calc((100% - 10px)/6);border-radius:999px;
   background:var(--blue);box-shadow:0 6px 16px rgba(47,109,246,.3);
   transition:transform .42s cubic-bezier(.32,.72,0,1);transform-origin:center;will-change:transform}
+.tabbar{padding:7px 5px}
 .tabbar button{position:relative;z-index:1;flex:1 1 0;min-width:0;border:none;background:none;cursor:pointer;
   text-align:center;color:#8b97a8;font-size:12px;font-weight:600;letter-spacing:.2px;
-  padding:10px 2px;border-radius:999px;white-space:nowrap;transition:color .25s}
+  padding:9px 2px;border-radius:999px;white-space:nowrap;transition:color .25s}
 .tabbar button.on{color:#fff}
 
 footer{max-width:680px;margin:0 auto;padding:8px 20px 28px;text-align:center;font-size:11.5px;color:#a3adbb}
