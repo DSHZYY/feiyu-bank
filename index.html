@@ -503,17 +503,37 @@ function __tab(k){
   }
   function drawFxChart(){
     var svg=$('fxChart'); if(!svg) return;
-    var vals=fxHistory(fxCur, 30);
-    var W2=320,H2=80,pad2=6;
+    var N=30, W2=320, H2=90, pad=8;
+    var idx=0; for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].c===fxCur) idx=i;
+    var now=Math.floor(Date.now()/60000);
+    var bars=[], prev=null;
+    for(var m=N-1;m>=0;m--){
+      var t=now-m+idx*7;
+      var seedA=((t*9301+49297)%233280)/233280;
+      var seedB=(((t+13)*7919+104729)%233280)/233280;
+      var close=Math.max(0.01, CURRENCIES[idx].r*(0.92+seedA*0.16));
+      var open=prev===null?close:prev;
+      var hi=Math.max(open,close)*(1+seedB*0.006);
+      var lo=Math.min(open,close)*(1-seedB*0.006);
+      bars.push({o:open,c:close,h:hi,l:lo});
+      prev=close;
+    }
+    var vals=[]; bars.forEach(function(b){ vals.push(b.h,b.l); });
     var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals); if(mx===mn) mx=mn+0.01;
-    var pts=vals.map(function(v,i){ return [pad2+(W2-pad2*2)*(i/(vals.length-1)), H2-pad2-(H2-pad2*2)*((v-mn)/(mx-mn))]; });
-    var d='M'+pts.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L');
-    var up=vals[vals.length-1]>=vals[0];
-    var col=up?'#12a06a':'#e2564d';
-    svg.innerHTML='<path class="line" d="'+d+'" stroke="'+col+'"/>'+
-      '<circle class="dot" cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3.2" stroke="'+col+'"/>'+
-      '<text x="4" y="12" font-size="9" fill="#5f7291">30 分钟前</text>'+
-      '<text x="316" y="12" font-size="9" fill="#5f7291" text-anchor="end">现在</text>';
+    var bw=(W2-pad*2)/N;
+    var y=function(v){ return H2-pad-(H2-pad*2)*((v-mn)/(mx-mn)); };
+    var out='';
+    for(var g=1;g<=2;g++){ out+='<line class="grid" x1="0" y1="'+(H2/3*g).toFixed(1)+'" x2="'+W2+'" y2="'+(H2/3*g).toFixed(1)+'"/>'; }
+    bars.forEach(function(b,i){
+      var x=pad+i*bw+bw/2;
+      var up=b.c>=b.o;
+      var col=up?'#0fa968':'#e0564e';
+      out+='<line x1="'+x.toFixed(1)+'" y1="'+y(b.h).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y(b.l).toFixed(1)+'" stroke="'+col+'" stroke-width="1.2"/>';
+      var top=y(Math.max(b.o,b.c)), bot=y(Math.min(b.o,b.c));
+      var hgt=Math.max(1.4, bot-top);
+      out+='<rect x="'+(x-bw*0.32).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+(bw*0.64).toFixed(1)+'" height="'+hgt.toFixed(1)+'" fill="'+col+'" rx="1"/>';
+    });
+    svg.innerHTML=out;
   }
 
   function renderFx(){
