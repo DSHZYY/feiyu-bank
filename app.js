@@ -4,8 +4,11 @@
   var MONTH=2592000000, PHONE_FEE=10, WELCOME=30;
   var TERMS={w2:{label:'两周',days:14,rate:0.0066},m1:{label:'一个月',days:30,rate:0.0199},m3:{label:'三个月',days:90,rate:0.0314}};
   var CURRENCIES=[
-    {c:'SCALE',n:'鲸鳞',r:3.70},{c:'SHELL',n:'海贝',r:6.20},
-    {c:'PEARL',n:'珍珠',r:12.40},{c:'CORAL',n:'珊瑚',r:8.10},{c:'ROE',n:'鱼籽',r:1.45}
+    {c:'SCALE',n:'鲸鳞',r:21.60},   // 主场最强
+    {c:'PEARL',n:'珍珠',r:12.40},
+    {c:'SHELL',n:'海贝',r:6.20},
+    {c:'CORAL',n:'珊瑚',r:3.10},
+    {c:'ROE',n:'鱼籽',r:0.85}
   ];
   var term='w2', fxCur='SCALE';
 
@@ -193,6 +196,31 @@
       sel.onchange=function(){ fxCur=this.value; renderFx(); };
     }
   }
+  function fxHistory(key, minutes){
+    var out=[], now=Math.floor(Date.now()/60000);
+    var idx=0; for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].c===key) idx=i;
+    for(var m=minutes; m>=0; m--){
+      var t=now-m+idx*7;
+      var seed=((t*9301+49297)%233280)/233280;
+      out.push(Math.max(0.01, Math.round(CURRENCIES[idx].r*(0.92+seed*0.16)*100)/100));
+    }
+    return out;
+  }
+  function drawFxChart(){
+    var svg=$('fxChart'); if(!svg) return;
+    var vals=fxHistory(fxCur, 30);
+    var W2=320,H2=80,pad2=6;
+    var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals); if(mx===mn) mx=mn+0.01;
+    var pts=vals.map(function(v,i){ return [pad2+(W2-pad2*2)*(i/(vals.length-1)), H2-pad2-(H2-pad2*2)*((v-mn)/(mx-mn))]; });
+    var d='M'+pts.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L');
+    var up=vals[vals.length-1]>=vals[0];
+    var col=up?'#12a06a':'#e2564d';
+    svg.innerHTML='<path class="line" d="'+d+'" stroke="'+col+'"/>'+
+      '<circle class="dot" cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3.2" stroke="'+col+'"/>'+
+      '<text x="4" y="12" font-size="9" fill="#5f7291">30 分钟前</text>'+
+      '<text x="316" y="12" font-size="9" fill="#5f7291" text-anchor="end">现在</text>';
+  }
+
   function renderFx(){
     if(!$('fxRate')) return;
     buildFxSelect();
@@ -200,6 +228,7 @@
     $('fxRate').textContent=rate.toFixed(2);
     var u=me();
     $('fxHold').textContent=u?money(u.wallet[fxCur]||0).toFixed(2):'0.00';
+    drawFxChart();
     var list=$('fxList');
     if(list) list.innerHTML=CURRENCIES.map(function(x){
       return '<div class="rate"><span>'+x.n+' <span class="hint">'+x.c+'</span></span><b>'+rateOf(x.c).toFixed(2)+'</b></div>';
