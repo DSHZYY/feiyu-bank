@@ -61,7 +61,7 @@ input:focus,select:focus{background:#fff;box-shadow:0 0 0 3px rgba(47,109,246,.1
   width:calc(100vw - 32px);max-width:420px;z-index:60;overflow:hidden}
 .tabbar .ind{position:absolute;left:5px;top:7px;bottom:7px;width:calc((100% - 10px)/6);border-radius:999px;
   background:var(--blue);box-shadow:0 6px 16px rgba(47,109,246,.3);
-  transition:transform .42s cubic-bezier(.32,.72,0,1);transform-origin:center;will-change:transform}
+  transition:transform .58s cubic-bezier(.34,1.15,.64,1);transform-origin:center;will-change:transform}
 .tabbar{padding:7px 5px}
 .tabbar button{position:relative;z-index:1;flex:1 1 0;min-width:0;border:none;background:none;cursor:pointer;
   text-align:center;color:#8b97a8;font-size:12px;font-weight:600;letter-spacing:.2px;
@@ -276,9 +276,9 @@ function __tab(k){
   });
   var ind=document.getElementById('tabInd');
   if(ind){
-    ind.style.transform='translateX('+(idx*100)+'%) scale(1.12)';
+    ind.style.transform='translateX('+(idx*100)+'%) scale(1.06)';
     clearTimeout(__tab._t);
-    __tab._t=setTimeout(function(){ ind.style.transform='translateX('+(idx*100)+'%) scale(1)'; }, 380);
+    __tab._t=setTimeout(function(){ ind.style.transform='translateX('+(idx*100)+'%) scale(1)'; }, 420);
   }
 }
 
