@@ -12,7 +12,8 @@ h1{margin:0;font-size:22px;font-weight:750;color:var(--blue-deep);display:flex;a
 .whale{width:32px;height:auto;display:block}
 .sub{margin:3px 0 0;font-size:12.5px;color:var(--sub)}
 .avatar{width:50px;height:50px;border-radius:15px;object-fit:cover;border:1px solid var(--line);cursor:pointer}
-.wrap{max-width:720px;margin:0 auto;padding:10px 18px 20px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:720px;margin:0 auto;padding:10px 18px 20px;display:flex;flex-direction:column;gap:16px;animation:slideIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border:1px solid rgba(47,109,246,.07)}
 .card h2{margin:0 0 12px;font-size:15px;font-weight:700}
 .hint{font-size:12.8px;color:var(--sub);line-height:1.65}
@@ -47,11 +48,15 @@ input:focus,select:focus{border-color:var(--blue);background:#fff;box-shadow:0 0
   width:calc(100vw - 20px);max-width:420px;z-index:60}
 .tabbar a{flex:1 1 0;text-align:center;text-decoration:none;color:#33415a;font-size:12.5px;font-weight:650;
   padding:10px 2px;border-radius:999px;white-space:nowrap}
+.tabbar a{transition:background .25s,color .25s,transform .3s cubic-bezier(.22,1,.36,1)}
+.tabbar a:active{transform:scale(1.08)}
 .tabbar a.on{background:linear-gradient(180deg,#4a80ff,#2f6df6);color:#fff;box-shadow:0 6px 16px rgba(47,109,246,.35)}
 footer{max-width:720px;margin:0 auto;padding:6px 18px 26px;text-align:center;font-size:11.5px;color:#9aa6b4}
-.mask{position:fixed;inset:0;background:rgba(18,22,28,.32);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;z-index:99}
-.mask.show{display:flex}
-.modal{width:100%;max-width:380px;background:#fff;border-radius:26px;padding:22px;position:relative;box-shadow:0 30px 70px rgba(16,24,40,.2)}
+.mask{position:fixed;inset:0;background:rgba(18,22,28,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:99;overflow:auto}
+.mask.show{display:flex;animation:fadeIn .25s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:400px;margin:auto;background:#fff;border-radius:26px;padding:24px;position:relative;box-shadow:0 30px 70px rgba(16,24,40,.22);animation:pop .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 .close{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#f2f5f9;border:none;color:#5f7291;font-size:18px;cursor:pointer}
 .tabs{display:flex;gap:4px;background:#f2f5f9;border-radius:14px;padding:4px;margin-bottom:16px}
 .tabs button{flex:1;border:none;background:none;color:#5f7291;padding:10px 0;border-radius:11px;font-weight:650;cursor:pointer}
