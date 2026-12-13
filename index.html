@@ -332,7 +332,7 @@ function __tab(k){
     var slow=Math.sin((t+idx*13)/97);
     var mid =Math.sin((t+idx*29)/23);
     var fast=Math.sin((t+idx*7)/5.3);
-    var wobble=(slow*0.62 + mid*0.28 + fast*0.10);
+    var wobble=(slow*0.30 + mid*0.40 + fast*0.30);
     var v=c.r*(1 + wobble*c.vol);
     return Math.max(0.01, Math.round(v*100)/100);
   }
