@@ -332,6 +332,23 @@ function __tab(k){
     return money(sum);
   }
 
+
+  /* ---- 统计（免费计数器，不阻塞页面） ---- */
+  var STAT='https://abacus.jasoncameron.dev/hit/feiyubank';
+  function stat(key, times){
+    try{
+      var n=Math.max(1,Math.min(20,Math.round(times||1)));
+      for(var i=0;i<n;i++){
+        fetch(STAT+'/'+encodeURIComponent(key)).catch(function(){});
+      }
+    }catch(e){}
+  }
+  function statUser(action, times){
+    var n=session();
+    if(!n) return;
+    stat('u_'+n+'_'+action, times);
+  }
+
   /* ---- 弹层 ---- */
   function openModal(tab){
     var m=$('mask'); if(!m) return;
@@ -446,7 +463,7 @@ function __tab(k){
     if(!u.loan){
       box.innerHTML='<p class="hint">额度 ¥5,000 · 7 天 · 到期还 ¥5,250</p>';
       var b=document.createElement('button'); b.className='btn gold full'; b.textContent='借 ¥5,000'; b.style.marginTop='10px';
-      b.onclick=function(){ var u2=me(); if(u2.loan){toast('上一笔还没还');return;} u2.loan={due:5250,dueAt:Date.now()+7*86400000}; u2.balance=money(u2.balance+5000); save(u2); render(); toast('¥5,000 到账'); };
+      b.onclick=function(){ var u2=me(); if(u2.loan){toast('上一笔还没还');return;} u2.loan={due:5250,dueAt:Date.now()+7*86400000}; u2.balance=money(u2.balance+5000); save(u2); statUser('loan'); render(); toast('¥5,000 到账'); };
       box.appendChild(b); return;
     }
     var left=u.loan.dueAt-Date.now();
@@ -629,6 +646,7 @@ function __tab(k){
       if(p!==p2){ msg.textContent='两次密码不一样'; return; }
       us[n]=norm({password:hash(p),balance:0,coins:WELCOME,loan:null,deposits:[],fishPhone:null,phoneNextCharge:0,wallet:{}});
       writeUsers(us); try{ localStorage.setItem(S,n); }catch(e2){}
+      stat('reg'); statUser('reg');
       closeModal(); render(); toast('开户成功，送 '+WELCOME+' 枚肥鱼币');
     };
 
@@ -639,6 +657,7 @@ function __tab(k){
       amt=money(amt); var coins=Math.floor(amt/100);
       u.balance=money(u.balance+amt); u.coins+=coins; save(u); pushHist(u);
       $('depInput').value=''; $('opTip').textContent='存好了 '+fmt(amt)+(coins?'，送 '+coins+' 币':''); $('opTip').className='tip good';
+      statUser('dep', Math.max(1, Math.round(amt/100)));
       render();
     };
     if($('wdBtn')) $('wdBtn').onclick=function(){
@@ -648,6 +667,7 @@ function __tab(k){
       amt=money(amt);
       if(amt>u.balance){ $('opTip').textContent='本行不办透支'; $('opTip').className='tip bad'; return; }
       u.balance=money(u.balance-amt); save(u); pushHist(u);
+      statUser('wd');
       $('wdInput').value=''; $('opTip').textContent='取好了 '+fmt(amt); $('opTip').className='tip good'; render();
     };
 
@@ -664,6 +684,7 @@ function __tab(k){
       u.balance=money(u.balance-amt);
       u.deposits.push({id:'d'+now+Math.floor(Math.random()*999),principal:amt,termKey:term,rate:t.rate,days:t.days,dueAt:now+t.days*86400000});
       save(u); pushHist(u);
+      statUser('term', Math.max(1, Math.round(amt/100)));
       $('termInput').value=''; $('termTip').textContent='存好了，'+t.label+'后见'; $('termTip').className='tip good'; render();
     };
 
@@ -675,6 +696,7 @@ function __tab(k){
       if(amt>u.balance){ $('fxTip').textContent='肥鱼币不够'; $('fxTip').className='tip bad'; return; }
       u.balance=money(u.balance-amt); u.wallet[fxCur]=money((u.wallet[fxCur]||0)+amt/rate);
       save(u); pushHist(u); $('fxInput').value='';
+      statUser('fxbuy', Math.max(1, Math.round(amt/100)));
       $('fxTip').textContent='买入 '+(amt/rate).toFixed(2)+' '+fxCur; $('fxTip').className='tip good'; render();
     };
     if($('fxSell')) $('fxSell').onclick=function(){
@@ -685,6 +707,7 @@ function __tab(k){
       if(amt>money(u.wallet[fxCur]||0)){ $('fxTip').textContent='这个币不够'; $('fxTip').className='tip bad'; return; }
       u.wallet[fxCur]=money((u.wallet[fxCur]||0)-amt); u.balance=money(u.balance+amt*rate);
       save(u); pushHist(u); $('fxInput').value='';
+      statUser('fxsell');
       $('fxTip').textContent='卖出得 '+fmt(amt*rate); $('fxTip').className='tip good'; render();
     };
 
@@ -698,7 +721,7 @@ function __tab(k){
   }
 
   document.addEventListener('DOMContentLoaded', function(){
-    bind(); render();
+    bind(); render(); stat('opens'); statUser('open');
     if(me()){ chargePhone(); pushHist(me()); }
     setInterval(renderFx, 5000);
   });
