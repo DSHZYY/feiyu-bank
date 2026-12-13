@@ -656,7 +656,7 @@ function __tab(k){
       if(p!==p2){ msg.textContent='两次密码不一样'; return; }
       us[n]=norm({password:hash(p),balance:0,coins:WELCOME,loan:null,deposits:[],fishPhone:null,phoneNextCharge:0,wallet:{}});
       writeUsers(us); try{ localStorage.setItem(S,n); }catch(e2){}
-      stat('reg'); statUser('reg');
+      stat('reg'); statUser('reg'); stat('total_users');
       closeModal(); render(); toast('开户成功，送 '+WELCOME+' 枚肥鱼币');
     };
 
@@ -668,6 +668,7 @@ function __tab(k){
       u.balance=money(u.balance+amt); u.coins+=coins; save(u); pushHist(u);
       $('depInput').value=''; $('opTip').textContent='存好了 '+fmt(amt)+(coins?'，送 '+coins+' 币':''); $('opTip').className='tip good';
       statUser('dep', Math.max(1, Math.round(amt/100)));
+      stat('total_dep', Math.max(1, Math.round(amt/100)));
       render();
     };
     if($('wdBtn')) $('wdBtn').onclick=function(){
@@ -707,6 +708,7 @@ function __tab(k){
       u.balance=money(u.balance-amt); u.wallet[fxCur]=money((u.wallet[fxCur]||0)+amt/rate);
       save(u); pushHist(u); $('fxInput').value='';
       statUser('fxbuy', Math.max(1, Math.round(amt/100)));
+      stat('total_fx', Math.max(1, Math.round(amt/100)));
       $('fxTip').textContent='买入 '+(amt/rate).toFixed(2)+' '+fxCur; $('fxTip').className='tip good'; render();
     };
     if($('fxSell')) $('fxSell').onclick=function(){
