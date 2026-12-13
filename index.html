@@ -347,7 +347,23 @@ function __tab(k){
     var x=Math.sin(n*127.1+311.7)*43758.5453;
     return x-Math.floor(x);
   }
+  // 手动排期：想什么时候发生就什么时候发生，改这里再推一次即可
+  // 格式 {at:'2026-12-13T22:00', dur:30, t:'文字', who:'币代号或 ALL', mul:1.2}
+  var SCHEDULED=[
+    {at:'2026-12-13T22:00', dur:40, t:'肥鱼银行开业大酬宾，全线走强', who:'ALL', mul:1.15},
+    {at:'2026-12-13T23:00', dur:40, t:'柜台被挤兑，全线跳水',       who:'ALL', mul:0.85}
+  ];
+  function scheduledEvent(){
+    var now=Date.now();
+    for(var i=0;i<SCHEDULED.length;i++){
+      var st=new Date(SCHEDULED[i].at).getTime();
+      if(now>=st && now<=st+SCHEDULED[i].dur*60000) return SCHEDULED[i];
+    }
+    return null;
+  }
   function currentEvent(){
+    var se=scheduledEvent();
+    if(se) return {t:se.t, mul:se.mul, who:se.who};
     var slot=Math.floor(Date.now()/(12*60000));
     return EVENTS[Math.floor(hashSeed(slot)*EVENTS.length)];
   }
