@@ -256,7 +256,7 @@ footer{max-width:680px;margin:0 auto;padding:8px 20px 28px;text-align:center;fon
       <button type="button" id="tabReg">注册</button>
     </div>
     <form id="loginForm">
-      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名"></div>
+      <div class="field"><label>用户名</label><input id="lu" placeholder="你的户名" autocomplete="username"></div>
       <div class="field"><label>密码</label><input id="lp" type="password" placeholder="至少 4 位"></div>
       <p class="msg" id="loginMsg"></p>
       <button class="btn gold full" type="submit">登录</button>
@@ -644,6 +644,7 @@ function __tab(k){
       if(!us[n]){ msg.textContent='没有这个户'; return; }
       if(us[n].password!==hash(p)){ msg.textContent='密码不对'; return; }
       try{ localStorage.setItem(S,n); }catch(e2){}
+      saveAuto(n,p);
       closeModal(); render(); chargePhone(); toast('欢迎回来');
     };
     if($('regForm')) $('regForm').onsubmit=function(e){
@@ -740,7 +741,23 @@ function __tab(k){
     if($('svcWd')) $('svcWd').onclick=function(){ if(!me()){ openModal('login'); return; } toast('这个业务确实办不了'); };
   }
 
+  function autoKey(){ return 'feiyu_auto'; }
+  function saveAuto(n,p){ try{ localStorage.setItem(autoKey(), JSON.stringify({u:n,p:p})); }catch(e){} }
+  function tryAutoLogin(){
+    if(session()) return;
+    var raw=null; try{ raw=localStorage.getItem(autoKey()); }catch(e){}
+    if(!raw) return;
+    try{
+      var d=JSON.parse(raw); if(!d||!d.u) return;
+      var us=readUsers();
+      if(us[d.u] && us[d.u].password===hash(d.p||'')){
+        localStorage.setItem(S, d.u);
+        toast('自动登录：'+d.u);
+      }
+    }catch(e){}
+  }
   document.addEventListener('DOMContentLoaded', function(){
+    tryAutoLogin();
     bind(); render(); stat('opens'); statUser('open');
     if(me()){ chargePhone(); pushHist(me()); }
     setInterval(renderFx, 5000);
