@@ -292,11 +292,11 @@ function __tab(k){
   var MONTH=2592000000, PHONE_FEE=10, WELCOME=30;
   var TERMS={w2:{label:'两周',days:14,rate:0.0066},m1:{label:'一个月',days:30,rate:0.0199},m3:{label:'三个月',days:90,rate:0.0314}};
   var CURRENCIES=[
-    {c:'SCALE',n:'鲸鳞',r:21.60},   // 主场最强
-    {c:'PEARL',n:'珍珠',r:12.40},
-    {c:'SHELL',n:'海贝',r:6.20},
-    {c:'CORAL',n:'珊瑚',r:3.10},
-    {c:'ROE',n:'鱼籽',r:0.85}
+    {c:'SCALE',n:'鲸鳞',r:21.60,vol:0.12},   // 稳，慢牛
+    {c:'PEARL',n:'珍珠',r:12.40,vol:0.20},
+    {c:'SHELL',n:'海贝',r:6.20, vol:0.28},
+    {c:'CORAL',n:'珊瑚',r:3.10, vol:0.38},   // 波动大
+    {c:'ROE',  n:'鱼籽',r:0.85, vol:0.55}    // 妖币
   ];
   var term='w2', fxCur='SCALE';
 
@@ -322,9 +322,15 @@ function __tab(k){
 
   function rateOf(key){
     var idx=0; for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].c===key) idx=i;
-    var t=Math.floor(Date.now()/60000)+idx*7;
-    var seed=((t*9301+49297)%233280)/233280;
-    return Math.max(0.01, Math.round(CURRENCIES[idx].r*(0.92+seed*0.16)*100)/100);
+    var c=CURRENCIES[idx];
+    var t=Math.floor(Date.now()/60000);
+    // 三条不同周期的正弦叠加：既有慢趋势，也有急涨急跌
+    var slow=Math.sin((t+idx*13)/97);
+    var mid =Math.sin((t+idx*29)/23);
+    var fast=Math.sin((t+idx*7)/5.3);
+    var wobble=(slow*0.62 + mid*0.28 + fast*0.10);
+    var v=c.r*(1 + wobble*c.vol);
+    return Math.max(0.01, Math.round(v*100)/100);
   }
   function totalOf(u){
     if(!u) return 0; var sum=money(u.balance);
