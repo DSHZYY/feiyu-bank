@@ -1,0 +1,17 @@
+{
+ "name": "酒诡",
+ "short_name": "酒诡",
+ "start_url": "./jiugui.html",
+ "display": "standalone",
+ "background_color": "#160f22",
+ "theme_color": "#8b5cf6",
+ "orientation": "portrait",
+ "icons": [
+  {
+   "src": "img/avatar.jpg",
+   "sizes": "480x540",
+   "type": "image/jpeg",
+   "purpose": "any"
+  }
+ ]
+}

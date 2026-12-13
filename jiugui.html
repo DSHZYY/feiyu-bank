@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>酒诡</title>
+<link rel="manifest" href="manifest-jiugui.json">
+<meta name="theme-color" content="#8b5cf6">
+<style>
+:root{--ink:#f7ecff;--sub:#b79bd6;--pink:#ff6fb5;--pur:#8b5cf6;--bg:#160f22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(700px 400px at 50% -120px,#3a1f5c,#160f22 70%);color:var(--ink);
+font-family:-apple-system,"PingFang SC",sans-serif;min-height:100vh;padding:16px 14px 30px;user-select:none}
+h1{font-size:19px;margin:0 0 4px;text-align:center}
+.sub{font-size:12px;color:var(--sub);text-align:center;margin-bottom:14px}
+.hp{display:flex;gap:10px;margin-bottom:14px}
+.hp div{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.hp .k{font-size:11px;color:var(--sub)}
+.hp .v{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6fb5,#8b5cf6);width:0;transition:width .35s}
+.cups{display:flex;gap:10px;margin:16px 0}
+.cup{flex:1;aspect-ratio:.78;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--sub);cursor:pointer;
+transition:transform .2s,border-color .2s,background .2s}
+.cup:active{transform:scale(.97)}
+.cup.sel{border-color:var(--pink);background:rgba(255,111,181,.14)}
+.cup .n{font-size:26px;margin-bottom:6px}
+.cup .deg{font-size:15px;color:var(--ink);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools button{flex:1 1 30%;padding:11px 10px;border-radius:13px;border:1px solid rgba(255,255,255,.12);
+background:rgba(255,255,255,.05);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.tools button:disabled{opacity:.35}
+.go{width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(180deg,#ff8cc6,#e64f9e);
+color:#2a0f1e;font-size:16px;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.4}
+.log{margin-top:14px;font-size:13px;line-height:1.75;color:var(--sub);min-height:80px}
+.log b{color:var(--ink)}
+.rule{font-size:12px;color:#ffd166;text-align:center;margin-bottom:10px;min-height:16px}
+</style></head><body>
+<h1>酒诡</h1>
+<div class="sub">三杯洗乱，各选一杯，同时喝。先醉倒的输</div>
+<div class="rule" id="rule"></div>
+
+<div class="hp">
+  <div><div class="k">你 · 醉度</div><div class="v" id="myHp">0</div><div class="bar"><i id="myBar"></i></div></div>
+  <div><div class="k">梵醺儿 · 醉度</div><div class="v" id="aiHp">0</div><div class="bar"><i id="aiBar" style="background:linear-gradient(90deg,#8b5cf6,#ff6fb5)"></i></div></div>
+</div>
+
+<div class="cups" id="cups"></div>
+
+<div class="tools">
+  <button id="t1">查验（看一杯）</button>
+  <button id="t2">稀释（自己 -8）</button>
+  <button id="t3">灌酒（她 +12）</button>
+</div>
+
+<button class="go" id="go">喝</button>
+<div class="log" id="log"></div>
+
+<script>
+const MAX=100;
+let me=0, ai=0, cups=[], sel=-1, round=1, tools={peek:1,dil:1,pour:1}, over=false, rule='';
+const $=id=>document.getElementById(id);
+
+function newCups(){
+  cups=[0,1,2].map(()=>({deg:5+Math.floor(Math.random()*26), known:false}));
+  sel=-1; render();
+}
+function render(){
+  $('myHp').textContent=me; $('aiHp').textContent=ai;
+  $('myBar').style.width=Math.min(100,me)+'%'; $('aiBar').style.width=Math.min(100,ai)+'%';
+  $('cups').innerHTML=cups.map((c,i)=>`<div class="cup ${sel===i?'sel':''}" data-i="${i}">
+    <div class="n">🍸</div><div>${c.known?c.deg+'°':(sel===i?'已选':'杯 '+(i+1))}</div></div>`).join('');
+  document.querySelectorAll('.cup').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;render();});
+  $('go').disabled=sel<0||over;
+  $('t1').disabled=tools.peek<=0||over; $('t2').disabled=tools.dil<=0||over; $('t3').disabled=tools.pour<=0||over;
+  $('t1').textContent='查验（看一杯）'+' ×'+tools.peek;
+  $('t2').textContent='稀释（自己 -8）'+' ×'+tools.dil;
+  $('t3').textContent='灌酒（她 +12）'+' ×'+tools.pour;
+  $('rule').textContent=rule;
+}
+function log(t){$('log').innerHTML=t+'<br>'+$('log').innerHTML.slice(0,400);}
+
+function drink(){
+  if(sel<0||over)return;
+  const mine=cups[sel].deg;
+  const aiPick=Math.floor(Math.random()*3);
+  const hers=cups[aiPick].deg;
+  me=Math.min(MAX,me+mine); ai=Math.min(MAX,ai+hers);
+  log(`第 ${round} 轮：你喝了 <b>${mine}°</b>，她喝了 <b>${hers}°</b>${(rule==='三倍')?'（三倍结算）':''}`);
+  if(rule==='三倍'){ me=Math.min(MAX,me+mine*2); ai=Math.min(MAX,ai+hers*2); }
+  round++;
+  if(round%3===0&&!over){
+    rule=['三倍','强迫对饮','只许喝最烈的'][Math.floor(Math.random()*3)];
+    log(`<b>梵醺儿改了规则：${rule}</b>`);
+    if(rule==='强迫对饮'){ me=Math.min(MAX,me+5); ai=Math.min(MAX,ai+5); }
+  }
+  check(); if(!over) newCups();
+}
+function check(){
+  if(me>=MAX||ai>=MAX){
+    over=true;
+    const win = ai>=MAX && me<MAX;
+    log(win?'<b>她先趴下了。她说：别走……</b>':'<b>你先醉了。她把你的杯子收走了。</b>');
+    $('go').textContent='再来一局';
+    $('go').disabled=false;
+    $('go').onclick=()=>location.reload();
+    render(); return;
+  }
+  render();
+}
+$('go').onclick=drink;
+$('t1').onclick=()=>{ if(tools.peek<=0)return; tools.peek--; cups.forEach(c=>c.known=true); render(); };
+$('t2').onclick=()=>{ if(tools.dil<=0)return; tools.dil--; me=Math.max(0,me-8); log('你倒了点水进去，醉度 -8'); render(); };
+$('t3').onclick=()=>{ if(tools.pour<=0)return; tools.pour--; ai=Math.min(MAX,ai+12); log('你给她满上，醉度 +12'); check(); render(); };
+newCups();
+</script></body></html>
