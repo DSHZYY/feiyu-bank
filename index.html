@@ -136,6 +136,10 @@ footer{max-width:680px;margin:0 auto;padding:8px 20px 28px;text-align:center;fon
       <button class="btn ghost" id="wdBtn">取出</button>
     </div>
     <p class="tip" id="opTip"></p>
+    <div style="margin-top:12px;padding-top:14px;border-top:1px solid var(--line)">
+      <div class="hint" style="margin-bottom:8px">肥鱼币也能换成钱存进来，1 币 = 1 元</div>
+      <button class="btn ghost full" id="coinBtn">把肥鱼币存进银行</button>
+    </div>
   </section>
   <section class="card page money">
     <h2>贷款（7 天期）</h2>
@@ -333,7 +337,7 @@ function __tab(k){
     return Math.max(0.01, Math.round(v*100)/100);
   }
   function totalOf(u){
-    if(!u) return 0; var sum=money(u.balance);
+    if(!u) return 0; var sum=money(u.balance)+money(u.coins||0);
     for(var k in u.wallet){ if(u.wallet.hasOwnProperty(k)) sum+=money(u.wallet[k])*rateOf(k); }
     return money(sum);
   }
@@ -717,6 +721,14 @@ function __tab(k){
       $('fxTip').textContent='卖出得 '+fmt(amt*rate); $('fxTip').className='tip good'; render();
     };
 
+    if($('coinBtn')) $('coinBtn').onclick=function(){
+      var u=me(); if(!u){ openModal('login'); return; }
+      var c=Math.max(0,Math.floor(u.coins||0));
+      if(!c){ $('opTip').textContent='没有币可存'; $('opTip').className='tip bad'; return; }
+      u.coins=0; u.balance=money(u.balance+c); save(u); pushHist(u); statUser('coin2cash', Math.max(1,Math.round(c/10)));
+      $('opTip').textContent='把 '+c+' 枚币换成了 '+fmt(c)+' 元'; $('opTip').className='tip good';
+      render();
+    };
     if($('ticketBtn')) $('ticketBtn').onclick=function(){
       if(!me()){ openModal('login'); return; }
       var n=1+Math.floor(Math.random()*99), w=1+Math.floor(Math.random()*4);
