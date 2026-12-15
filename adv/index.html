@@ -2167,7 +2167,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       });
     },
     applyScale() {
-      const sc = parseFloat(localStorage.getItem("fatfish_ui_scale") || "1");
+      const sc = parseFloat(localStorage.getItem("fatfish_ui_scale") || "0.85");
       const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
       document.documentElement.style.setProperty("--ui-scale", String(clamp(sc, 0.6, 1.5)));
       document.documentElement.style.setProperty("--btn-op", String(clamp(op, 0.3, 1)));
@@ -2231,7 +2231,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.openModal(html, () => $("quest-close").addEventListener("click", () => this.closeModal()));
     },
     openSettings() {
-      const cur = parseFloat(localStorage.getItem("fatfish_ui_scale") || "1");
+      const cur = parseFloat(localStorage.getItem("fatfish_ui_scale") || "0.85");
       const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
       const html = `<div class="modal-title">设置</div>
         <div class="item-row"><span>按钮大小</span><span id="scale-val">${cur.toFixed(2)}x</span></div>
