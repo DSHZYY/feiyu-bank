@@ -9,7 +9,7 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#0f172a;font-family:"Courier New",Consolas,monospace;color:#f8fafc;touch-action:none}
 #game-wrap{position:relative;width:100%;height:100%;background:#1e293b;overflow:hidden}
 canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;image-rendering:crisp-edges;background:#3b7a57;display:block;z-index:1}
-.hud-top{position:fixed;top:0;left:0;right:0;padding:5px 7px;background:rgba(15,23,42,.92);border-bottom:3px solid #334155;z-index:20;display:flex;flex-direction:column;gap:4px}
+.hud-top{position:fixed;top:0;left:0;right:0;padding:5px 7px;padding-top:calc(5px + env(safe-area-inset-top,0px));background:rgba(15,23,42,.92);z-index:20;display:flex;flex-direction:column;gap:4px}
 .bars-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .bar-box{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:bold;color:#fff}
 .bar-bg{width:96px;height:16px;background:#1e293b;border:2px solid #fff;position:relative;overflow:hidden;box-shadow:0 0 0 1px #0f172a}
@@ -28,8 +28,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 .pix-btn.gold{background:#78350f;border-color:#fbbf24;color:#fef08a}
 .pix-btn.green{background:#14532d;border-color:#4ade80;color:#bbf7d0}
 .hud-bottom{position:fixed;bottom:0;left:0;right:0;height:140px;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px)) 14px}
-#joy-zone{width:calc(116px * var(--ui-scale,1));height:calc(116px * var(--ui-scale,1));border-radius:50%;background:rgba(15,23,42,.58);border:3px solid rgba(148,163,184,.65);position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 10px rgba(92,225,230,.15)}
-#joy-knob{width:48px;height:48px;border-radius:50%;background:#3b82f6;border:3px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+#joy-zone{width:calc(156px * var(--ui-scale,1));height:calc(156px * var(--ui-scale,1));border-radius:50%;background:rgba(15,23,42,.58);border:3px solid rgba(148,163,184,.65);position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 10px rgba(92,225,230,.15)}
+#joy-knob{width:64px;height:64px;border-radius:50%;background:#3b82f6;border:3px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .act-group{display:flex;align-items:flex-end;gap:7px;pointer-events:auto}
 .circle-btn{border-radius:50%;border:3px solid #fff;font-family:inherit;font-weight:bold;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.55);padding:0;text-shadow:1px 1px 0 #0f172a}
 .circle-btn:active{transform:scale(.93)}
@@ -64,7 +64,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 #keyhint{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:rgba(226,232,240,.65);z-index:21;pointer-events:none;display:none;text-shadow:0 1px 0 #000}
 @media (hover:hover) and (pointer:fine){#keyhint{display:block}}
 @media (orientation:landscape){
-  .hud-top{padding:3px 7px;gap:2px}
+  .hud-top{padding:3px 7px;padding-top:calc(3px + env(safe-area-inset-top,0px));padding-left:calc(7px + env(safe-area-inset-left,0px));padding-right:calc(7px + env(safe-area-inset-right,0px));gap:2px}
   .bar-bg{width:48px;height:10px}
   .hud-bottom{height:104px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
   #toast{top:58px}
@@ -84,6 +84,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 .vfill{position:absolute;left:0;right:0;bottom:0;height:100%}
 #v-hp .vfill{background:#ff2d3f}
 #v-exp .vfill{background:#fbbf24}
+#v-stam .vfill{background:#38bdf8}
 .vbar-lbl{font-size:10px;font-weight:bold;color:#fff;text-align:center;text-shadow:0 1px 0 #000;margin-top:2px}
 #v-hp-wrap,#v-exp-wrap{display:flex;flex-direction:column;align-items:center}
 </style>
@@ -92,7 +93,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 <div id="game-wrap"><canvas id="game" width="360" height="640"></canvas></div>
 <div id="hud-top" class="hud-top hidden">
   <div class="bars-row">
-    <div class="bar-box" id="stam-box">力<div class="bar-bg"><div id="stam-fill" class="bar-fill"></div></div></div>
     <div id="gold-tag" class="gold-tag">金币:0</div>
     <div id="map-tag" class="map-tag">800×800</div>
     <div id="weapon-tag" class="gold-tag" style="background:#1e1b4b;border-color:#a78bfa;color:#e9d5ff">单手剑</div>
@@ -136,9 +136,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   <button type="button" id="btn-skill-2" class="skill-btn" data-skill="2">潮涌<span class="cd-text">6.0</span></button>
   <button type="button" id="btn-skill-3" class="skill-btn" data-skill="3">鲸潮<span class="cd-text">12.0</span></button>
 </div>
-<div id="side-bars">
+<div id="side-bars" class="left">
   <div id="v-hp-wrap"><div class="vbar" id="v-hp"><div class="vfill" id="v-hp-fill"></div></div><div class="vbar-lbl" id="v-hp-num">100</div></div>
   <div id="v-exp-wrap"><div class="vbar" id="v-exp"><div class="vfill" id="v-exp-fill"></div></div><div class="vbar-lbl" id="v-exp-num">Lv.1</div></div>
+  <div id="v-stam-wrap"><div class="vbar" id="v-stam"><div class="vfill" id="v-stam-fill"></div></div><div class="vbar-lbl" id="v-stam-num">100</div></div>
 </div>
 <div id="toast"></div>
 <div id="keyhint">WASD 移动 · Shift 跑 · J/空格 攻击 · K 盾 · E 互动 · F 吃 · M 地图</div>
@@ -1241,7 +1242,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const mx = Input.moveX, my = Input.moveY, mag = Math.hypot(mx, my);
       const feetTile = Maps.tileAt(map, Math.floor(this.x / TILE), Math.floor((this.y + 2) / TILE));
       this.swimming = (feetTile === T.WATER || feetTile === T.DEEP);
-      const running = this.swimming ? false : (this.blocking ? false : (mag > 0.6 || Input.runHeld));
+      const running = this.swimming ? false : (this.blocking ? false : (mag > 0.78 || Input.runHeld));
       this.running = running && mag > 0.08;
       if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 6 : 2.5), 0, d.maxStamina);
       if (mag > 0.08 && d.stamina > 1) {
@@ -1283,7 +1284,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   const Input = {
     moveX: 0, moveY: 0, keys: {}, joyActive: false, joyId: null, blockHeld: false, runHeld: false,
     init() {
-      const zone = $("joy-zone"), knob = $("joy-knob"), maxR = 34, dead = 0.12;
+      const zone = $("joy-zone"), knob = $("joy-knob"), maxR = 50, dead = 0.12;
       const updateJoy = (cx0, cy0) => {
         const rect = zone.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
         let dx = cx0 - cx, dy = cy0 - cy; const dd = Math.hypot(dx, dy);
@@ -1984,9 +1985,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("v-exp-fill").style.height = clamp((d.exp || 0) / (d.expNext || 50) * 100, 0, 100) + "%";
       $("v-exp-num").textContent = "Lv." + (d.level || 1);
       const sb = $("side-bars");
-      if (localStorage.getItem("fatfish_bar_side") === "left") sb.classList.add("left"); else sb.classList.remove("left");
-      $("stam-fill").style.width = clamp(d.stamina / d.maxStamina * 100, 0, 100) + "%";
-      $("stam-box").style.display = (Player.swimming || d.stamina < d.maxStamina - 0.5) ? "" : "none";
+      if (localStorage.getItem("fatfish_bar_side") !== "right") sb.classList.add("left"); else sb.classList.remove("left");
+      $("v-stam-fill").style.height = clamp(d.stamina / d.maxStamina * 100, 0, 100) + "%";
+      $("v-stam-num").textContent = "力" + Math.ceil(d.stamina);
       $("gold-tag").textContent = "金币:" + d.gold;
       $("map-tag").textContent = "800×800 (" + Math.floor(Player.x / TILE) + "," + Math.floor(Player.y / TILE) + ")";
       const w = WEAPONS[d.weaponId] || WEAPONS.sword1;
@@ -2110,7 +2111,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <input type="range" id="scale-range" min="0.6" max="1.5" step="0.05" value="${cur}" style="width:100%;margin:8px 0">
         <div class="item-row"><span>按钮透明度</span><span id="op-val">${Math.round(op*100)}%</span></div>
         <input type="range" id="op-range" min="0.3" max="1" step="0.05" value="${op}" style="width:100%;margin:8px 0">
-        <div class="item-row"><span>血条位置</span><button type="button" id="bar-side-btn" class="pix-btn" style="padding:4px 10px">${localStorage.getItem("fatfish_bar_side") === "left" ? "左边" : "右边"}</button></div>
+        <div class="item-row"><span>血条位置</span><button type="button" id="bar-side-btn" class="pix-btn" style="padding:4px 10px">${localStorage.getItem("fatfish_bar_side") === "right" ? "右边" : "左边"}</button></div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="set-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         $("scale-range").addEventListener("input", e => {
@@ -2126,7 +2127,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           this.applyScale();
         });
         $("bar-side-btn").addEventListener("click", () => {
-          const cur = localStorage.getItem("fatfish_bar_side") === "left" ? "right" : "left";
+          const cur = localStorage.getItem("fatfish_bar_side") === "right" ? "left" : "right";
           localStorage.setItem("fatfish_bar_side", cur);
           $("bar-side-btn").textContent = cur === "left" ? "左边" : "右边";
           this.updateHUD();
