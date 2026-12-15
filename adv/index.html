@@ -849,6 +849,17 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
       const colors = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#b88352",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7" };
       for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) { const t = tiles[Math.min(N - 1, my * 8) * N + Math.min(N - 1, mx * 8)]; mctx.fillStyle = colors[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1); }
+      // 出生村：两间住宅 + 一家商店 + 街坊
+      const vBuild = [
+        { x: 392, y: 404, w: 4, h: 4, name: "鲸鱼村商铺" },
+        { x: 408, y: 394, w: 4, h: 4, name: "村舍" },
+        { x: 406, y: 406, w: 4, h: 4, name: "村舍" }
+      ];
+      for (const b of vBuild) {
+        for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+          tiles[y * N + x] = (y === b.y + b.h - 1 && x === b.x + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+        }
+      }
       // 散落的居民点：清空地、盖房子和商店
       const settlements = [];
       const settleSpots = [[150,150,"渔湾村"],[650,150,"矿北村"],[150,650,"林脚村"],[650,650,"东港村"]];
@@ -889,7 +900,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
       this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements;
-      const wNpcs = [];
+      const wNpcs = [
+        { id: "shop_village", name: "鲸鱼村·杂货商", x: 393 * TILE + 16, y: 409 * TILE + 16, role: "shop", sprite: "merchant" },
+        { id: "villager_v1", name: "街坊·小鳍", x: 409 * TILE + 16, y: 399 * TILE + 16, role: "villager", sprite: "elder" },
+        { id: "villager_v2", name: "街坊·老鳞", x: 407 * TILE + 16, y: 411 * TILE + 16, role: "villager", sprite: "guard" },
+        { id: "villager_v3", name: "街坊·小贝", x: 401 * TILE + 16, y: 405 * TILE + 16, role: "villager", sprite: "elder" }
+      ];
       for (const st of settlements) {
         wNpcs.push({ id: "shop_" + st.name, name: st.name + "·杂货商", x: st.shop.x * TILE + 16, y: (st.shop.y + 1) * TILE + 16, role: "shop", sprite: "merchant" });
         wNpcs.push({ id: "villager_" + st.name, name: st.name + "·居民", x: st.house.x * TILE + 16, y: (st.house.y + 1) * TILE + 16, role: "villager", sprite: "elder", tx: st.tx, ty: st.ty, sname: st.name });
