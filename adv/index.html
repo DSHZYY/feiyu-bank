@@ -88,6 +88,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 .vbar-lbl{font-size:10px;font-weight:bold;color:#fff;text-align:center;text-shadow:0 1px 0 #000;margin-top:2px}
 #v-hp-wrap,#v-exp-wrap{display:flex;flex-direction:column;align-items:center}
 #stam-side{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:22;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+@media (max-width: 540px){
+  #joy-zone{width:calc(132px * var(--ui-scale,1));height:calc(132px * var(--ui-scale,1))}
+  .act-group{display:grid;grid-template-columns:auto auto;gap:6px;align-items:end;justify-items:center}
+  #btn-atk{width:calc(64px * var(--ui-scale,1));height:calc(64px * var(--ui-scale,1));font-size:13px}
+  #btn-block,#btn-int{width:calc(48px * var(--ui-scale,1));height:calc(48px * var(--ui-scale,1));font-size:12px}
+  #btn-eat{width:calc(40px * var(--ui-scale,1));height:calc(40px * var(--ui-scale,1));font-size:11px}
+  #skill-bar{bottom:150px;right:8px;gap:5px}
+  .skill-btn{width:46px;height:46px}
+  .hud-bottom{padding:0 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px}
+}
 </style>
 </head>
 <body>
