@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>肥鱼冒险 - 2D像素RPG</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f172a;font-family:"Courier New",Consolas,monospace;color:#f8fafc;touch-action:none}
+#game-wrap{position:relative;width:100%;height:100%;background:#1e293b;overflow:hidden}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#3b7a57;display:block;z-index:1}
+.hud-top{position:fixed;top:0;left:0;right:0;padding:6px 8px;background:rgba(15,23,42,.92);border-bottom:3px solid #334155;z-index:20;display:flex;flex-direction:column;gap:4px}
+.bars-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bar-box{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:bold}
+.bar-bg{width:64px;height:12px;background:#1e293b;border:2px solid #0f172a;position:relative;overflow:hidden}
+.bar-fill{height:100%;width:100%;transition:width .15s}
+#hp-fill{background:#ef4444}#hunger-fill{background:#f59e0b}#stam-fill{background:#38bdf8}
+.gold-tag{background:#422006;border:2px solid #f59e0b;color:#fde047;padding:1px 6px;font-size:11px;font-weight:bold}
+.quest-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+#quest-text{color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top-btns{display:flex;gap:6px}
+.pix-btn{background:#1e3a8a;color:#fff;border:2px solid #60a5fa;padding:6px 10px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 2px 0 #0f172a}
+.pix-btn:active{transform:translateY(2px);box-shadow:none}
+.pix-btn.danger{background:#7f1d1d;border-color:#f87171}
+.pix-btn.gold{background:#78350f;border-color:#fbbf24;color:#fef08a}
+.hud-bottom{position:fixed;bottom:0;left:0;right:0;height:136px;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px 14px}
+#joy-zone{width:112px;height:112px;border-radius:50%;background:rgba(15,23,42,.55);border:3px solid rgba(148,163,184,.6);position:relative;pointer-events:auto;touch-action:none}
+#joy-knob{width:48px;height:48px;border-radius:50%;background:rgba(96,165,250,.9);border:3px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.act-group{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+.circle-btn{border-radius:50%;border:3px solid #fff;font-family:inherit;font-weight:bold;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.circle-btn:active{transform:scale(.93)}
+#btn-atk{width:72px;height:72px;background:rgba(220,38,38,.88);font-size:15px}
+#btn-int{width:56px;height:56px;background:rgba(37,99,235,.88);font-size:13px}
+#btn-eat{width:48px;height:48px;background:rgba(217,119,6,.88);font-size:12px}
+.overlay{position:fixed;inset:0;background:rgba(2,6,23,.9);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.hidden{display:none!important}
+.panel{width:100%;max-width:360px;background:#1e293b;border:4px solid #60a5fa;padding:16px;box-shadow:0 6px 0 #0f172a}
+.panel h2{font-size:18px;color:#93c5fd;text-align:center;margin-bottom:12px;letter-spacing:2px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px}
+.field input{width:100%;padding:8px;background:#0f172a;border:2px solid #475569;color:#fff;font-family:inherit;font-size:14px;outline:none}
+.field input:focus{border-color:#38bdf8}
+.auth-tabs{display:flex;gap:8px;margin-bottom:10px}
+.auth-tabs button{flex:1}
+.auth-tabs button.active{background:#2563eb;border-color:#93c5fd}
+.msg{font-size:12px;color:#fca5a5;min-height:18px;text-align:center;margin-top:6px}
+.modal-card{width:100%;max-width:400px;max-height:86vh;overflow-y:auto;background:#1e293b;border:4px solid #fbbf24;padding:14px}
+.modal-title{font-size:16px;color:#fde047;text-align:center;font-weight:bold;margin-bottom:10px}
+.item-row{display:flex;align-items:center;justify-content:space-between;background:#0f172a;border:2px solid #334155;padding:8px;margin-bottom:6px;font-size:13px}
+#toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);border:2px solid #38bdf8;color:#e0f2fe;padding:6px 12px;font-size:12px;z-index:160;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="game-wrap"><canvas id="game" width="480" height="640"></canvas></div>
+
+<div id="hud-top" class="hud-top hidden">
+  <div class="bars-row">
+    <div class="bar-box">HP<div class="bar-bg"><div id="hp-fill" class="bar-fill"></div></div></div>
+    <div class="bar-box">饱<div class="bar-bg"><div id="hunger-fill" class="bar-fill"></div></div></div>
+    <div class="bar-box">力<div class="bar-bg"><div id="stam-fill" class="bar-fill"></div></div></div>
+    <div id="gold-tag" class="gold-tag">金币:0</div>
+  </div>
+  <div class="quest-row">
+    <div id="quest-text">主线：加载中...</div>
+    <div class="top-btns">
+      <button type="button" id="btn-bag" class="pix-btn gold">背包</button>
+      <button type="button" id="btn-logout" class="pix-btn danger">退出</button>
+    </div>
+  </div>
+</div>
+
+<div id="hud-bottom" class="hud-bottom hidden">
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+  <div class="act-group">
+    <button type="button" id="btn-eat" class="circle-btn">吃</button>
+    <button type="button" id="btn-int" class="circle-btn">互动</button>
+    <button type="button" id="btn-atk" class="circle-btn">攻击</button>
+  </div>
+</div>
+
+<div id="auth-overlay" class="overlay">
+  <div class="panel">
+    <h2>肥鱼冒险</h2>
+    <div class="auth-tabs">
+      <button type="button" id="tab-login" class="pix-btn active">账号登录</button>
+      <button type="button" id="tab-reg" class="pix-btn">注册新号</button>
+    </div>
+    <div class="field"><label>用户名（2~16位）</label><input id="inp-user" maxlength="16" autocomplete="off" placeholder="输入用户名"></div>
+    <div class="field"><label>密码（至少4位，加盐SHA-256保存）</label><input id="inp-pass" type="password" maxlength="24" placeholder="输入密码"></div>
+    <button type="button" id="btn-auth-submit" class="pix-btn" style="width:100%;padding:10px;font-size:14px">登录并进入存档</button>
+    <div id="auth-msg" class="msg"></div>
+  </div>
+</div>
+
+<div id="modal-overlay" class="overlay hidden">
+  <div id="modal-card" class="modal-card"></div>
+</div>
+
+<div id="toast"></div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function sha256Bytes(bytes) {
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const l = bytes.length, bitLen = l * 8;
+    const totalLen = Math.ceil((l + 9) / 64) * 64;
+    const msg = new Uint8Array(totalLen); msg.set(bytes); msg[l] = 0x80;
+    const dv = new DataView(msg.buffer);
+    dv.setUint32(totalLen - 8, Math.floor(bitLen / 0x100000000), false);
+    dv.setUint32(totalLen - 4, bitLen >>> 0, false);
+    const w = new Uint32Array(64);
+    for (let off = 0; off < totalLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = ((w[i-15]>>>7)|(w[i-15]<<25)) ^ ((w[i-15]>>>18)|(w[i-15]<<14)) ^ (w[i-15]>>>3);
+        const s1 = ((w[i-2]>>>17)|(w[i-2]<<15)) ^ ((w[i-2]>>>19)|(w[i-2]<<13)) ^ (w[i-2]>>>10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+      H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+    }
+    return H.map(x => x.toString(16).padStart(8, "0")).join("");
+  }
+  const sha256Str = str => sha256Bytes(new TextEncoder().encode(str));
+  function randomSalt() {
+    const arr = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+    return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  const Events = {
+    map: new Map(),
+    on(ev, fn) { if (!this.map.has(ev)) this.map.set(ev, []); this.map.get(ev).push(fn); },
+    emit(ev, payload) {
+      const list = this.map.get(ev);
+      if (!list) return;
+      for (const fn of list) { try { fn(payload); } catch (err) { console.error("[Event]", ev, err); } }
+    }
+  };
+
+  const Auth = {
+    USERS_KEY: "fatfish_users_v1", LAST_KEY: "fatfish_last_user_v1", currentUser: null,
+    getUsers() { try { return JSON.parse(localStorage.getItem(this.USERS_KEY) || "{}"); } catch { return {}; } },
+    saveUsers(users) { localStorage.setItem(this.USERS_KEY, JSON.stringify(users)); },
+    register(username, password) {
+      const u = username.trim();
+      if (u.length < 2 || u.length > 16) return { ok: false, msg: "用户名需2~16位" };
+      if (password.length < 4) return { ok: false, msg: "密码至少4位" };
+      const users = this.getUsers();
+      if (users[u]) return { ok: false, msg: "该用户名已存在，请直接登录" };
+      const salt = randomSalt();
+      users[u] = { salt, hash: sha256Str(salt + ":" + password), createdAt: Date.now() };
+      this.saveUsers(users);
+      localStorage.setItem(this.LAST_KEY, u);
+      return { ok: true, msg: "注册成功" };
+    },
+    login(username, password) {
+      const u = username.trim(), users = this.getUsers(), rec = users[u];
+      if (!rec) return { ok: false, msg: "账号不存在，请先点注册新号" };
+      if (sha256Str(rec.salt + ":" + password) !== rec.hash) return { ok: false, msg: "密码错误" };
+      localStorage.setItem(this.LAST_KEY, u);
+      return { ok: true, msg: "登录成功" };
+    },
+    logout() {
+      Save.saveNow(true); this.currentUser = null; Save.data = null;
+      $("hud-top").classList.add("hidden"); $("hud-bottom").classList.add("hidden");
+      $("auth-overlay").classList.remove("hidden"); $("inp-pass").value = "";
+      $("auth-msg").textContent = "已退出，可换号登录或注册";
+    }
+  };
+
+  function createDefaultSave() {
+    return { version: 1, mapId: "overworld", x: 12 * 32 + 16, y: 14 * 32 + 16, dir: "down",
+      hp: 100, maxHp: 100, hunger: 100, maxHunger: 100, stamina: 100, maxStamina: 100, gold: 15,
+      inventory: { potion: 1, food: 2, key: 0, swordLv: 1 },
+      questStage: 0, questProgress: 0, playTime: 0, flags: {}, lastSaved: Date.now() };
+  }
+
+  const Save = {
+    data: null, dirty: false, lastAuto: 0,
+    keyFor(user) { return "fatfish_save_v1_" + user; },
+    load(username) {
+      try {
+        const raw = localStorage.getItem(this.keyFor(username));
+        if (!raw) return createDefaultSave();
+        const obj = JSON.parse(raw);
+        if (!obj || typeof obj !== "object") return createDefaultSave();
+        const def = createDefaultSave();
+        return { ...def, ...obj, inventory: { ...def.inventory, ...(obj.inventory || {}) }, flags: { ...(obj.flags || {}) } };
+      } catch { return createDefaultSave(); }
+    },
+    saveNow(force) {
+      if (!Auth.currentUser || !this.data) return;
+      if (!force && !this.dirty) return;
+      this.data.lastSaved = Date.now();
+      try { localStorage.setItem(this.keyFor(Auth.currentUser), JSON.stringify(this.data)); this.dirty = false; }
+      catch (err) { console.warn(err); }
+    },
+    markDirty() { this.dirty = true; }
+  };
+
+  const TILE = 32;
+  const T = { GRASS: 0, PATH: 1, STONE: 2, TREE: 3, WATER: 4, HOUSE_WALL: 5, HOUSE_DOOR: 6, INDOOR_FLOOR: 7, INDOOR_WALL: 8, TABLE: 9 };
+  const SOLID = new Set([T.TREE, T.WATER, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE]);
+
+  function buildOverworldGrid() {
+    const w = 25, h = 25;
+    const g = Array.from({ length: h }, () => Array(w).fill(T.GRASS));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x === 0 || y === 0 || x === w - 1 || y === h - 1) g[y][x] = T.TREE;
+    const trees = [[3,3],[4,3],[3,4],[20,4],[21,4],[21,5],[4,19],[5,20],[19,19],[20,20],[16,3],[17,3],[8,16],[8,17],[18,14],[19,15],[6,8],[7,8],[22,12],[2,14]];
+    for (const [x, y] of trees) g[y][x] = T.TREE;
+    for (let x = 4; x <= 20; x++) g[14][x] = T.PATH;
+    for (let y = 5; y <= 21; y++) g[y][12] = T.PATH;
+    for (let x = 9; x <= 15; x++) g[11][x] = T.PATH;
+    for (const [x, y] of [[17,9],[18,9],[17,10],[18,10],[19,10],[18,11]]) g[y][x] = T.WATER;
+    for (const [x, y] of [[6,11],[7,11],[15,16],[16,16],[14,16],[9,7],[10,7]]) g[y][x] = T.STONE;
+    for (let y = 7; y <= 10; y++) for (let x = 11; x <= 14; x++) g[y][x] = T.HOUSE_WALL;
+    g[10][12] = T.HOUSE_DOOR; g[10][13] = T.HOUSE_DOOR;
+    return g;
+  }
+  function buildHouseGrid() {
+    const w = 13, h = 11;
+    const g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
+    for (let x = 0; x < w; x++) { g[0][x] = T.INDOOR_WALL; g[h - 1][x] = T.INDOOR_WALL; }
+    for (let y = 0; y < h; y++) { g[y][0] = T.INDOOR_WALL; g[y][w - 1] = T.INDOOR_WALL; }
+    g[h - 1][6] = T.HOUSE_DOOR;
+    g[3][3] = T.TABLE; g[3][4] = T.TABLE; g[4][3] = T.TABLE; g[4][4] = T.TABLE;
+    g[6][6] = T.PATH; g[7][6] = T.PATH;
+    return g;
+  }
+  const Maps = {
+    defs: {}, currentId: "overworld",
+    init() {
+      this.defs.overworld = { id: "overworld", name: "鲸鱼草地", w: 25, h: 25, tileSize: TILE, grid: buildOverworldGrid(),
+        spawn: { x: 12 * TILE + 16, y: 14 * TILE + 16 },
+        portals: [{ x: 12 * TILE, y: 10 * TILE, w: TILE * 2, h: TILE, to: "house", tx: 6 * TILE + 16, ty: 8 * TILE + 16, label: "进屋" }], entitySlots: [] };
+      this.defs.house = { id: "house", name: "肥鱼小屋", w: 13, h: 11, tileSize: TILE, grid: buildHouseGrid(),
+        spawn: { x: 6 * TILE + 16, y: 8 * TILE + 16 },
+        portals: [{ x: 6 * TILE, y: 10 * TILE, w: TILE, h: TILE, to: "overworld", tx: 12 * TILE + 16, ty: 12 * TILE + 16, label: "出门" }], entitySlots: [] };
+    },
+    current() { return this.defs[this.currentId] || this.defs.overworld; },
+    tileAt(map, tx, ty) { if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return T.TREE; return map.grid[ty][tx]; },
+    isSolidPixel(map, px, py) { return SOLID.has(this.tileAt(map, Math.floor(px / TILE), Math.floor(py / TILE))); },
+    canOccupy(map, x, y, hw, hh) {
+      for (const [px, py] of [[x-hw,y-hh],[x+hw,y-hh],[x-hw,y+hh],[x+hw,y+hh]]) {
+        if (px < 0 || py < 0 || px >= map.w * TILE || py >= map.h * TILE) return false;
+        if (this.isSolidPixel(map, px, py)) return false;
+      }
+      return true;
+    }
+  };
+  const Sprites = {
+    fishFront: null, fishFrontWalk: null, fishSide: null, fishBack: null, fishBackWalk: null, tiles: {},
+    load(url){ const i=new Image(); i.src=url; return i; },
+    init(){
+      this.fishFront=this.load('img/front.png'); this.fishFrontWalk=this.fishFront;
+      this.fishSide=this.load('img/side.png');
+      this.fishBack=this.load('img/back.png'); this.fishBackWalk=this.fishBack;
+      this.buildTiles();
+    },
+    buildTiles(){
+      const mk=fn=>{const c=document.createElement('canvas');c.width=32;c.height=32;fn(c.getContext('2d'));return c;};
+      this.tiles[T.GRASS]=mk(ctx=>{ctx.fillStyle='#3b7a57';ctx.fillRect(0,0,32,32);ctx.fillStyle='#4e9a6b';for(let i=0;i<6;i++){const x=(i*7+3)%30,y=(i*11+5)%30;ctx.fillRect(x,y,2,3);ctx.fillRect(x+1,y-1,1,1);}ctx.fillStyle='#2d5f43';for(let i=0;i<4;i++){const x=(i*9+11)%30,y=(i*13+9)%30;ctx.fillRect(x,y,3,1);}});
+      this.tiles[T.PATH]=mk(ctx=>{ctx.fillStyle='#b86f50';ctx.fillRect(0,0,32,32);ctx.fillStyle='#d98a4b';ctx.fillRect(2,3,5,3);ctx.fillRect(18,8,6,3);ctx.fillRect(9,20,5,3);ctx.fillStyle='#8f563b';ctx.fillRect(12,5,4,2);ctx.fillRect(4,14,5,2);ctx.fillRect(22,22,5,3);});
+      this.tiles[T.STONE]=mk(ctx=>{ctx.fillStyle='#3b7a57';ctx.fillRect(0,0,32,32);ctx.fillStyle='#141830';ctx.fillRect(5,8,22,18);ctx.fillStyle='#566c86';ctx.fillRect(6,9,20,16);ctx.fillStyle='#94b0c2';ctx.fillRect(8,10,12,6);ctx.fillStyle='#cbd8f0';ctx.fillRect(9,11,6,3);ctx.fillStyle='#334155';ctx.fillRect(8,20,16,4);});
+      this.tiles[T.TREE]=mk(ctx=>{ctx.fillStyle='#3b7a57';ctx.fillRect(0,0,32,32);ctx.fillStyle='#141830';ctx.fillRect(13,20,7,10);ctx.fillStyle='#7a4812';ctx.fillRect(14,21,5,8);ctx.fillStyle='#141830';ctx.fillRect(4,4,24,20);ctx.fillRect(7,2,18,24);ctx.fillStyle='#1f6f43';ctx.fillRect(6,5,20,18);ctx.fillStyle='#2e9b5c';ctx.fillRect(8,6,14,10);ctx.fillStyle='#5ce1e6';ctx.fillRect(10,8,4,3);ctx.fillRect(16,11,3,3);});
+      this.tiles[T.WATER]=mk(ctx=>{ctx.fillStyle='#1e5aa8';ctx.fillRect(0,0,32,32);ctx.fillStyle='#3b7dd8';ctx.fillRect(2,4,12,3);ctx.fillRect(18,12,10,3);ctx.fillRect(6,22,14,3);ctx.fillStyle='#5ce1e6';ctx.fillRect(4,5,5,1);ctx.fillRect(20,13,4,1);});
+      this.tiles[T.HOUSE_WALL]=mk(ctx=>{ctx.fillStyle='#141830';ctx.fillRect(0,0,32,32);ctx.fillStyle='#23325c';ctx.fillRect(2,2,28,28);ctx.fillStyle='#3f60c4';ctx.fillRect(4,4,24,12);ctx.fillStyle='#6894f0';ctx.fillRect(6,6,12,4);ctx.fillStyle='#ffcd75';ctx.fillRect(4,18,24,3);ctx.fillStyle='#d9a036';ctx.fillRect(4,21,24,6);});
+      this.tiles[T.HOUSE_DOOR]=mk(ctx=>{ctx.fillStyle='#141830';ctx.fillRect(0,0,32,32);ctx.fillStyle='#7a4812';ctx.fillRect(3,2,26,28);ctx.fillStyle='#b86f50';ctx.fillRect(5,4,22,24);ctx.fillStyle='#d98a4b';ctx.fillRect(7,6,8,20);ctx.fillStyle='#ffcd75';ctx.fillRect(21,15,4,4);});
+      this.tiles[T.INDOOR_FLOOR]=mk(ctx=>{ctx.fillStyle='#8f563b';ctx.fillRect(0,0,32,32);ctx.fillStyle='#b86f50';ctx.fillRect(0,2,32,6);ctx.fillRect(0,14,32,6);ctx.fillStyle='#663931';ctx.fillRect(0,9,32,2);ctx.fillRect(0,21,32,2);ctx.fillRect(15,2,2,7);ctx.fillRect(7,14,2,7);});
+      this.tiles[T.INDOOR_WALL]=mk(ctx=>{ctx.fillStyle='#141830';ctx.fillRect(0,0,32,32);ctx.fillStyle='#334155';ctx.fillRect(2,2,28,28);ctx.fillStyle='#475569';ctx.fillRect(4,4,24,12);ctx.fillStyle='#64748b';ctx.fillRect(6,6,10,4);});
+      this.tiles[T.TABLE]=mk(ctx=>{ctx.fillStyle='#8f563b';ctx.fillRect(0,0,32,32);ctx.fillStyle='#141830';ctx.fillRect(3,5,26,22);ctx.fillStyle='#b86f50';ctx.fillRect(5,7,22,16);ctx.fillStyle='#ffcd75';ctx.fillRect(7,9,8,4);ctx.fillStyle='#5ce1e6';ctx.fillRect(18,10,6,5);});
+    }
+  };
+
+  const Player = {
+    x: 12 * TILE + 16, y: 14 * TILE + 16, speed: 120, halfW: 8, halfH: 8,
+    dir: "down", moving: false, animTime: 0, portalCooldown: 0,
+    syncFromSave() { if (!Save.data) return; this.x = Save.data.x; this.y = Save.data.y; this.dir = Save.data.dir || "down"; },
+    update(dt, map) {
+      if (this.portalCooldown > 0) this.portalCooldown -= dt;
+      const mx = Input.moveX, my = Input.moveY, mag = Math.hypot(mx, my);
+      if (mag > 0.08 && Save.data.stamina > 1) {
+        const nx = mx / Math.max(1, mag), ny = my / Math.max(1, mag);
+        const dx = nx * this.speed * dt, dy = ny * this.speed * dt;
+        if (Math.abs(dx) > Math.abs(dy)) this.dir = dx > 0 ? "right" : "left"; else this.dir = dy > 0 ? "down" : "up";
+        if (Maps.canOccupy(map, this.x + dx, this.y, this.halfW, this.halfH)) this.x += dx;
+        if (Maps.canOccupy(map, this.x, this.y + dy, this.halfW, this.halfH)) this.y += dy;
+        this.moving = true; this.animTime += dt * 8;
+        Save.data.stamina = clamp(Save.data.stamina - dt * 2.5, 0, Save.data.maxStamina);
+      } else {
+        this.moving = false; this.animTime = 0;
+        Save.data.stamina = clamp(Save.data.stamina + dt * 8, 0, Save.data.maxStamina);
+      }
+      if (this.portalCooldown <= 0) {
+        for (const p of map.portals || []) {
+          if (this.x >= p.x && this.x <= p.x + p.w && this.y >= p.y && this.y <= p.y + p.h) {
+            Maps.currentId = p.to; this.x = p.tx; this.y = p.ty; this.portalCooldown = 0.8;
+            Save.data.mapId = Maps.currentId; Save.data.x = this.x; Save.data.y = this.y;
+            Save.markDirty(); Save.saveNow(true); UI.showToast("进入：" + Maps.current().name); break;
+          }
+        }
+      }
+      Save.data.x = this.x; Save.data.y = this.y; Save.data.dir = this.dir;
+    }
+  };
+  const Input = {
+    moveX: 0, moveY: 0, keys: {}, joyActive: false, joyId: null,
+    init() {
+      const zone = $("joy-zone"), knob = $("joy-knob"), maxR = 34;
+      const updateJoy = (cx0, cy0) => {
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        let dx = cx0 - cx, dy = cy0 - cy; const d = Math.hypot(dx, dy);
+        if (d > maxR) { dx = dx / d * maxR; dy = dy / d * maxR; }
+        knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        this.moveX = dx / maxR; this.moveY = dy / maxR;
+      };
+      const resetJoy = () => { this.joyActive = false; this.joyId = null; this.moveX = 0; this.moveY = 0; knob.style.transform = "translate(-50%, -50%)"; };
+      zone.addEventListener("pointerdown", e => { e.preventDefault(); this.joyActive = true; this.joyId = e.pointerId; zone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+      zone.addEventListener("pointermove", e => { if (!this.joyActive || e.pointerId !== this.joyId) return; updateJoy(e.clientX, e.clientY); });
+      zone.addEventListener("pointerup", e => { if (e.pointerId === this.joyId) resetJoy(); });
+      zone.addEventListener("pointercancel", e => { if (e.pointerId === this.joyId) resetJoy(); });
+      window.addEventListener("keydown", e => { this.keys[e.key.toLowerCase()] = true; });
+      window.addEventListener("keyup", e => { this.keys[e.key.toLowerCase()] = false; });
+      $("btn-atk").addEventListener("click", () => Events.emit("action:attack"));
+      $("btn-int").addEventListener("click", () => Events.emit("action:interact"));
+      $("btn-eat").addEventListener("click", () => UI.useFood());
+    },
+    pollKeyboard() {
+      if (this.joyActive) return;
+      let x = 0, y = 0;
+      if (this.keys["a"] || this.keys["arrowleft"]) x -= 1;
+      if (this.keys["d"] || this.keys["arrowright"]) x += 1;
+      if (this.keys["w"] || this.keys["arrowup"]) y -= 1;
+      if (this.keys["s"] || this.keys["arrowdown"]) y += 1;
+      const m = Math.hypot(x, y);
+      this.moveX = m > 0 ? x / m : 0; this.moveY = m > 0 ? y / m : 0;
+    }
+  };
+
+  const Renderer = {
+    canvas: null, ctx: null, camX: 0, camY: 0, viewW: 480, viewH: 640,
+    init() { this.canvas = $("game"); this.ctx = this.canvas.getContext("2d"); this.ctx.imageSmoothingEnabled = false; this.resize(); window.addEventListener("resize", () => this.resize()); },
+    resize() {
+      const ww = window.innerWidth || 480, wh = window.innerHeight || 640;
+      const targetH = 440, scale = wh / targetH;
+      const lw = clamp(Math.round(ww / scale), 300, 560);
+      this.viewW = lw; this.viewH = targetH; this.canvas.width = lw; this.canvas.height = targetH;
+      this.ctx.imageSmoothingEnabled = false;
+    },
+    updateCamera(map) {
+      const mw = map.w * TILE, mh = map.h * TILE;
+      let tx = Player.x - this.viewW / 2, ty = Player.y - this.viewH / 2;
+      tx = mw <= this.viewW ? (mw - this.viewW) / 2 : clamp(tx, 0, mw - this.viewW);
+      ty = mh <= this.viewH ? (mh - this.viewH) / 2 : clamp(ty, 0, mh - this.viewH);
+      this.camX = tx; this.camY = ty;
+    },
+    render(map) {
+      const ctx = this.ctx;
+      this.updateCamera(map);
+      ctx.fillStyle = Maps.currentId === "house" ? "#141830" : "#2d5f43";
+      ctx.fillRect(0, 0, this.viewW, this.viewH);
+      const sx = Math.max(0, Math.floor(this.camX / TILE)), sy = Math.max(0, Math.floor(this.camY / TILE));
+      const ex = Math.min(map.w - 1, Math.ceil((this.camX + this.viewW) / TILE)), ey = Math.min(map.h - 1, Math.ceil((this.camY + this.viewH) / TILE));
+      for (let y = sy; y <= ey; y++) for (let x = sx; x <= ex; x++) {
+        const spr = Sprites.tiles[map.grid[y][x]] || Sprites.tiles[T.GRASS];
+        ctx.drawImage(spr, Math.round(x * TILE - this.camX), Math.round(y * TILE - this.camY));
+      }
+      for (const p of map.portals || []) { ctx.fillStyle = "rgba(92,225,230,0.25)"; ctx.fillRect(p.x - this.camX, p.y - this.camY, p.w, p.h); }
+      const step = Math.floor(Player.animTime) % 2 === 0;
+      let frame = Sprites.fishFront, flipX = false;
+      if (Player.dir === "up") frame = Player.moving && step ? Sprites.fishBackWalk : Sprites.fishBack;
+      else if (Player.dir === "left" || Player.dir === "right") { frame = Sprites.fishSide; flipX = Player.dir === "right"; }
+      else frame = Player.moving && step ? Sprites.fishFrontWalk : Sprites.fishFront;
+      const dx = Math.round(Player.x - 16 - this.camX), dy = Math.round(Player.y - 26 - this.camY) + (Player.moving && step ? -1 : 0);
+      ctx.save();
+      if (flipX) { ctx.translate(dx + 32, dy); ctx.scale(-1, 1); ctx.drawImage(frame, 0, 0); } else ctx.drawImage(frame, dx, dy);
+      ctx.restore();
+    }
+  };
+
+  const UI = {
+    toastTimer: null, authMode: "login",
+    init() {
+      $("tab-login").addEventListener("click", () => this.setAuthMode("login"));
+      $("tab-reg").addEventListener("click", () => this.setAuthMode("register"));
+      $("btn-auth-submit").addEventListener("click", () => this.submitAuth());
+      $("btn-logout").addEventListener("click", () => Auth.logout());
+      $("btn-bag").addEventListener("click", () => this.openBag());
+      $("modal-overlay").addEventListener("click", e => { if (e.target.id === "modal-overlay") this.closeModal(); });
+    },
+    setAuthMode(mode) {
+      this.authMode = mode;
+      $("tab-login").classList.toggle("active", mode === "login");
+      $("tab-reg").classList.toggle("active", mode === "register");
+      $("btn-auth-submit").textContent = mode === "login" ? "登录并进入存档" : "注册新号并进入";
+      $("auth-msg").textContent = "";
+    },
+    submitAuth() {
+      const u = $("inp-user").value.trim(), p = $("inp-pass").value, msgEl = $("auth-msg");
+      if (!u || !p) { msgEl.textContent = "请输入用户名和密码"; return; }
+      const res = this.authMode === "register" ? Auth.register(u, p) : Auth.login(u, p);
+      if (!res.ok) { msgEl.textContent = res.msg; return; }
+      Auth.currentUser = u; this.startSession();
+    },
+    startSession() {
+      Save.data = Save.load(Auth.currentUser);
+      Maps.currentId = Save.data.mapId || "overworld";
+      if (!Maps.defs[Maps.currentId]) Maps.currentId = "overworld";
+      Player.syncFromSave();
+      $("auth-overlay").classList.add("hidden"); $("hud-top").classList.remove("hidden"); $("hud-bottom").classList.remove("hidden");
+      this.showToast("欢迎，" + Auth.currentUser + "！已读取存档"); this.updateHUD();
+    },
+    updateHUD() {
+      if (!Save.data) return; const d = Save.data;
+      $("hp-fill").style.width = clamp(d.hp / d.maxHp * 100, 0, 100) + "%";
+      $("hunger-fill").style.width = clamp(d.hunger / d.maxHunger * 100, 0, 100) + "%";
+      $("stam-fill").style.width = clamp(d.stamina / d.maxStamina * 100, 0, 100) + "%";
+      $("gold-tag").textContent = "金币:" + d.gold;
+      let q = "主线：自由探索鲸鱼草地，前往右上方肥鱼小屋";
+      if (d.questStage > 0) q = "主线阶段 " + d.questStage;
+      $("quest-text").textContent = q;
+    },
+    useFood() {
+      if (!Save.data) return;
+      if (Save.data.inventory.food <= 0) { this.showToast("没有面包了！"); return; }
+      if (Save.data.hunger >= Save.data.maxHunger) { this.showToast("现在还不饿"); return; }
+      Save.data.inventory.food--; Save.data.hunger = clamp(Save.data.hunger + 35, 0, Save.data.maxHunger);
+      Save.data.hp = clamp(Save.data.hp + 10, 0, Save.data.maxHp); Save.markDirty(); Save.saveNow(true); this.updateHUD();
+      this.showToast("吃面包：饥饿+35，生命+10");
+    },
+    openBag() {
+      if (!Save.data) return; const d = Save.data;
+      const html = `<div class="modal-title">背包 · ${Auth.currentUser}</div>
+        <div class="item-row"><span>红药水</span><span>x ${d.inventory.potion}</span></div>
+        <div class="item-row"><span>面包</span><span>x ${d.inventory.food}</span></div>
+        <div class="item-row"><span>钥匙</span><span>x ${d.inventory.key}</span></div>
+        <div class="item-row"><span>铁剑等级</span><span>Lv.${d.inventory.swordLv}</span></div>
+        <div class="item-row"><span>金币</span><span>${d.gold}</span></div>
+        <div class="item-row"><span>游玩时间</span><span>${Math.floor(d.playTime)} 秒</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" id="modal-use-potion" class="pix-btn" style="flex:1">使用药水</button>
+          <button type="button" id="modal-use-food" class="pix-btn gold" style="flex:1">吃面包</button>
+          <button type="button" id="modal-close" class="pix-btn danger" style="flex:1">关闭</button>
+        </div>`;
+      this.openModal(html, () => {
+        $("modal-use-potion").addEventListener("click", () => {
+          if (Save.data.inventory.potion <= 0) { this.showToast("没有药水"); return; }
+          if (Save.data.hp >= Save.data.maxHp) { this.showToast("生命已满"); return; }
+          Save.data.inventory.potion--; Save.data.hp = clamp(Save.data.hp + 45, 0, Save.data.maxHp);
+          Save.markDirty(); Save.saveNow(true); this.updateHUD(); this.openBag(); this.showToast("使用红药水：生命+45");
+        });
+        $("modal-use-food").addEventListener("click", () => { this.useFood(); this.openBag(); });
+        $("modal-close").addEventListener("click", () => this.closeModal());
+      });
+    },
+    openModal(html, onMount) { $("modal-card").innerHTML = html; $("modal-overlay").classList.remove("hidden"); if (onMount) onMount(); },
+    closeModal() { $("modal-overlay").classList.add("hidden"); },
+    showToast(msg) {
+      const el = $("toast"); el.textContent = msg; el.classList.add("show");
+      clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+  };
+
+  let lastTime = 0;
+  function updateSurvival(dt) {
+    const d = Save.data; if (!d) return;
+    d.hunger = clamp(d.hunger - dt * 0.05, 0, d.maxHunger);
+    if (d.hunger <= 0) d.hp = clamp(d.hp - dt * 0.5, 1, d.maxHp);
+    else if (d.hunger > 40 && d.hp < d.maxHp) d.hp = clamp(d.hp + dt * 0.4, 0, d.maxHp);
+    d.playTime += dt;
+  }
+  function loop(ts) {
+    if (!lastTime) lastTime = ts;
+    let dt = (ts - lastTime) / 1000; lastTime = ts; dt = Math.min(dt, 0.05);
+    if (Auth.currentUser && Save.data) {
+      Input.pollKeyboard(); const map = Maps.current(); Player.update(dt, map); updateSurvival(dt);
+      Renderer.render(map); UI.updateHUD();
+      Save.lastAuto += dt;
+      if (Save.lastAuto >= 3) { Save.lastAuto = 0; Save.markDirty(); Save.saveNow(false); }
+    }
+    requestAnimationFrame(loop);
+  }
+  function boot() {
+    Maps.init(); Sprites.init(); Renderer.init(); Input.init(); UI.init();
+    Events.on("action:attack", () => UI.showToast("挥剑！"));
+    Events.on("action:interact", () => {
+      const map = Maps.current(); let nearPortal = null;
+      for (const p of map.portals || []) { if (dist(Player, { x: p.x + p.w / 2, y: p.y + p.h / 2 }) < 44) { nearPortal = p; break; } }
+      if (nearPortal) {
+        Maps.currentId = nearPortal.to; Player.x = nearPortal.tx; Player.y = nearPortal.ty; Player.portalCooldown = 0.8;
+        Save.data.mapId = Maps.currentId; Save.data.x = Player.x; Save.data.y = Player.y;
+        Save.markDirty(); Save.saveNow(true); UI.showToast("进入：" + Maps.current().name);
+      } else UI.showToast("附近没有可互动物体");
+    });
+    const flushSave = () => { if (Auth.currentUser && Save.data) { Save.markDirty(); Save.saveNow(true); } };
+    window.addEventListener("pagehide", flushSave);
+    window.addEventListener("beforeunload", flushSave);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
+    const lastUser = localStorage.getItem(Auth.LAST_KEY);
+    if (lastUser) $("inp-user").value = lastUser;
+    requestAnimationFrame(loop);
+  }
+  window.FishGame = { TILE, T, SOLID, Events, Auth, Save, Maps, Sprites, Player, Input, Renderer, UI, Utils: { clamp, dist }, sha256Str };
+  boot();
+})();
+</script>
+</body>
+</html>
