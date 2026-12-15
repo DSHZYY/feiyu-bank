@@ -8,31 +8,36 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#0f172a;font-family:"Courier New",Consolas,monospace;color:#f8fafc;touch-action:none}
 #game-wrap{position:relative;width:100%;height:100%;background:#1e293b;overflow:hidden}
-canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#3b7a57;display:block;z-index:1}
-.hud-top{position:fixed;top:0;left:0;right:0;padding:6px 8px;background:rgba(15,23,42,.92);border-bottom:3px solid #334155;z-index:20;display:flex;flex-direction:column;gap:4px}
-.bars-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.bar-box{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:bold}
-.bar-bg{width:64px;height:12px;background:#1e293b;border:2px solid #0f172a;position:relative;overflow:hidden}
-.bar-fill{height:100%;width:100%;transition:width .15s}
-#hp-fill{background:#ef4444}#hunger-fill{background:#f59e0b}#stam-fill{background:#38bdf8}
-.gold-tag{background:#422006;border:2px solid #f59e0b;color:#fde047;padding:1px 6px;font-size:11px;font-weight:bold}
-.quest-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;image-rendering:crisp-edges;background:#3b7a57;display:block;z-index:1}
+.hud-top{position:fixed;top:0;left:0;right:0;padding:5px 7px;background:rgba(15,23,42,.92);border-bottom:3px solid #334155;z-index:20;display:flex;flex-direction:column;gap:4px}
+.bars-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.bar-box{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:bold;color:#fff}
+.bar-bg{width:96px;height:16px;background:#1e293b;border:2px solid #fff;position:relative;overflow:hidden;box-shadow:0 0 0 1px #0f172a}
+.bar-fill{height:100%;width:100%}
+#hp-fill{background:#ff2d3f;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+#hunger-fill{background:#f4a261}
+#stam-fill{background:#38bdf8}
+.gold-tag{background:#422006;border:2px solid #f59e0b;color:#fde047;padding:1px 5px;font-size:10px;font-weight:bold;white-space:nowrap}
+.map-tag{background:#0c4a6e;border:2px solid #38bdf8;color:#bae6fd;padding:1px 5px;font-size:10px;font-weight:bold;white-space:nowrap}
+.quest-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px}
 #quest-text{color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.top-btns{display:flex;gap:6px}
-.pix-btn{background:#1e3a8a;color:#fff;border:2px solid #60a5fa;padding:6px 10px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 2px 0 #0f172a}
+.top-btns{display:flex;gap:5px;flex-shrink:0}
+.pix-btn{background:#1e3a8a;color:#fff;border:2px solid #60a5fa;padding:5px 8px;font-size:12px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 2px 0 #0f172a}
 .pix-btn:active{transform:translateY(2px);box-shadow:none}
 .pix-btn.danger{background:#7f1d1d;border-color:#f87171}
 .pix-btn.gold{background:#78350f;border-color:#fbbf24;color:#fef08a}
-.hud-bottom{position:fixed;bottom:0;left:0;right:0;height:136px;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px 14px}
-#joy-zone{width:112px;height:112px;border-radius:50%;background:rgba(15,23,42,.55);border:3px solid rgba(148,163,184,.6);position:relative;pointer-events:auto;touch-action:none}
-#joy-knob{width:48px;height:48px;border-radius:50%;background:rgba(96,165,250,.9);border:3px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-.act-group{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
-.circle-btn{border-radius:50%;border:3px solid #fff;font-family:inherit;font-weight:bold;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.pix-btn.green{background:#14532d;border-color:#4ade80;color:#bbf7d0}
+.hud-bottom{position:fixed;bottom:0;left:0;right:0;height:140px;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px)) 14px}
+#joy-zone{width:calc(116px * var(--ui-scale,1));height:calc(116px * var(--ui-scale,1));border-radius:50%;background:rgba(15,23,42,.58);border:3px solid rgba(148,163,184,.65);position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 10px rgba(92,225,230,.15)}
+#joy-knob{width:48px;height:48px;border-radius:50%;background:#3b82f6;border:3px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.act-group{display:flex;align-items:flex-end;gap:7px;pointer-events:auto}
+.circle-btn{border-radius:50%;border:3px solid #fff;font-family:inherit;font-weight:bold;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.55);padding:0;text-shadow:1px 1px 0 #0f172a}
 .circle-btn:active{transform:scale(.93)}
-#btn-atk{width:72px;height:72px;background:rgba(220,38,38,.88);font-size:15px}
-#btn-int{width:56px;height:56px;background:rgba(37,99,235,.88);font-size:13px}
-#btn-eat{width:48px;height:48px;background:rgba(217,119,6,.88);font-size:12px}
-.overlay{position:fixed;inset:0;background:rgba(2,6,23,.9);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+#btn-atk{width:calc(72px * var(--ui-scale,1));height:calc(72px * var(--ui-scale,1));background:rgba(220,38,38,.9);font-size:15px}
+#btn-block{width:calc(56px * var(--ui-scale,1));height:calc(56px * var(--ui-scale,1));background:rgba(37,99,235,.9);font-size:13px}
+#btn-int{width:calc(56px * var(--ui-scale,1));height:calc(56px * var(--ui-scale,1));background:rgba(14,165,233,.9);font-size:13px}
+#btn-eat{width:calc(44px * var(--ui-scale,1));height:calc(44px * var(--ui-scale,1));background:rgba(217,119,6,.9);font-size:12px}
+.overlay{position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .hidden{display:none!important}
 .panel{width:100%;max-width:360px;background:#1e293b;border:4px solid #60a5fa;padding:16px;box-shadow:0 6px 0 #0f172a}
 .panel h2{font-size:18px;color:#93c5fd;text-align:center;margin-bottom:12px;letter-spacing:2px}
@@ -44,41 +49,74 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
 .auth-tabs button{flex:1}
 .auth-tabs button.active{background:#2563eb;border-color:#93c5fd}
 .msg{font-size:12px;color:#fca5a5;min-height:18px;text-align:center;margin-top:6px}
-.modal-card{width:100%;max-width:400px;max-height:86vh;overflow-y:auto;background:#1e293b;border:4px solid #fbbf24;padding:14px}
+.modal-card{width:100%;max-width:400px;max-height:86vh;overflow-y:auto;background:#1e293b;border:4px solid #fbbf24;padding:14px;box-shadow:0 6px 0 #0f172a}
 .modal-title{font-size:16px;color:#fde047;text-align:center;font-weight:bold;margin-bottom:10px}
-.item-row{display:flex;align-items:center;justify-content:space-between;background:#0f172a;border:2px solid #334155;padding:8px;margin-bottom:6px;font-size:13px}
-#toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);border:2px solid #38bdf8;color:#e0f2fe;padding:6px 12px;font-size:12px;z-index:160;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+.item-row{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0f172a;border:2px solid #334155;padding:7px 8px;margin-bottom:6px;font-size:13px}
+.dlg-text{background:#0f172a;border:2px solid #60a5fa;padding:10px;font-size:13px;line-height:1.5;margin-bottom:10px;min-height:64px}
+.att-row{display:flex;gap:6px;margin-bottom:8px}
+.att-btn{flex:1;padding:8px 4px;font-family:inherit;font-size:12px;font-weight:bold;border:2px solid #0f172a;cursor:pointer;box-shadow:0 2px 0 #0f172a}
+.att-btn:active{transform:translateY(2px);box-shadow:none}
+.att-friendly{background:#22c55e;color:#052e16}
+.att-tough{background:#ef4444;color:#fff}
+.att-ignore{background:#64748b;color:#fff}
+#toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.96);border:2px solid #38bdf8;color:#e0f2fe;padding:6px 12px;font-size:12px;font-weight:bold;z-index:180;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
+#keyhint{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:rgba(226,232,240,.65);z-index:21;pointer-events:none;display:none;text-shadow:0 1px 0 #000}
+@media (hover:hover) and (pointer:fine){#keyhint{display:block}}
+@media (orientation:landscape){
+  .hud-top{padding:3px 7px;gap:2px}
+  .bar-bg{width:48px;height:10px}
+  .hud-bottom{height:104px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  #toast{top:58px}
+}
+/* 技能圆形按钮 */
+#skill-bar{position:fixed;right:14px;bottom:176px;display:flex;align-items:center;gap:8px;z-index:25;pointer-events:auto}
+.skill-btn{width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:rgba(15,23,42,0.45);color:#fff;font-family:inherit;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,0.55);text-shadow:1px 1px 0 #0f172a;position:relative;overflow:hidden;padding:0;touch-action:none;line-height:1.15;text-align:center;opacity:var(--btn-op,1)}
+.skill-btn:active:not(.cooling){transform:translateY(2px) scale(0.96);box-shadow:0 1px 0 rgba(0,0,0,0.55)}
+.skill-btn.cooling{background:rgba(15,23,42,0.72);color:rgba(255,255,255,0.45);border-color:rgba(255,255,255,0.55);cursor:default}
+.skill-btn .cd-text{position:absolute;inset:0;border-radius:50%;background:rgba(15,23,42,0.68);color:#fff;display:none;align-items:center;justify-content:center;font-size:14px;font-weight:bold;text-shadow:1px 1px 0 #0f172a}
+.skill-btn.cooling .cd-text{display:flex}
+.circle-btn{opacity:var(--btn-op,1)}
+#btn-set{border-radius:50%;width:30px;height:30px;padding:0;font-size:16px;line-height:1}
+#side-bars{position:fixed;right:10px;top:38%;display:flex;flex-direction:column;gap:10px;z-index:22;pointer-events:none}
+#side-bars.left{left:10px;right:auto}
+.vbar{width:14px;height:130px;background:rgba(15,23,42,.78);border:2px solid #fff;position:relative;overflow:hidden;border-radius:8px}
+.vfill{position:absolute;left:0;right:0;bottom:0;height:100%}
+#v-hp .vfill{background:#ff2d3f}
+#v-exp .vfill{background:#fbbf24}
+.vbar-lbl{font-size:10px;font-weight:bold;color:#fff;text-align:center;text-shadow:0 1px 0 #000;margin-top:2px}
+#v-hp-wrap,#v-exp-wrap{display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
-<div id="game-wrap"><canvas id="game" width="480" height="640"></canvas></div>
-
+<div id="game-wrap"><canvas id="game" width="360" height="640"></canvas></div>
 <div id="hud-top" class="hud-top hidden">
   <div class="bars-row">
-    <div class="bar-box">HP<div class="bar-bg"><div id="hp-fill" class="bar-fill"></div></div></div>
-    <div class="bar-box">饱<div class="bar-bg"><div id="hunger-fill" class="bar-fill"></div></div></div>
-    <div class="bar-box">力<div class="bar-bg"><div id="stam-fill" class="bar-fill"></div></div></div>
+    <div class="bar-box" id="stam-box">力<div class="bar-bg"><div id="stam-fill" class="bar-fill"></div></div></div>
     <div id="gold-tag" class="gold-tag">金币:0</div>
+    <div id="map-tag" class="map-tag">800×800</div>
+    <div id="weapon-tag" class="gold-tag" style="background:#1e1b4b;border-color:#a78bfa;color:#e9d5ff">单手剑</div>
   </div>
   <div class="quest-row">
     <div id="quest-text">主线：加载中...</div>
     <div class="top-btns">
+      <button type="button" id="btn-map" class="pix-btn" style="background:#0c4a6e;border-color:#38bdf8;color:#bae6fd">地图</button>
+      <button type="button" id="btn-set" class="pix-btn" title="设置">⚙</button>
+      <button type="button" id="btn-gacha" class="pix-btn" style="background:#4c1d95;border-color:#c4b5fd;color:#ede9fe">卡池</button>
       <button type="button" id="btn-bag" class="pix-btn gold">背包</button>
       <button type="button" id="btn-logout" class="pix-btn danger">退出</button>
     </div>
   </div>
 </div>
-
 <div id="hud-bottom" class="hud-bottom hidden">
   <div id="joy-zone"><div id="joy-knob"></div></div>
   <div class="act-group">
     <button type="button" id="btn-eat" class="circle-btn">吃</button>
+    <button type="button" id="btn-block" class="circle-btn">盾</button>
     <button type="button" id="btn-int" class="circle-btn">互动</button>
     <button type="button" id="btn-atk" class="circle-btn">攻击</button>
   </div>
 </div>
-
 <div id="auth-overlay" class="overlay">
   <div class="panel">
     <h2>肥鱼冒险</h2>
@@ -92,24 +130,29 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
     <div id="auth-msg" class="msg"></div>
   </div>
 </div>
-
-<div id="modal-overlay" class="overlay hidden">
-  <div id="modal-card" class="modal-card"></div>
+<div id="modal-overlay" class="overlay hidden"><div id="modal-card" class="modal-card"></div></div>
+<div id="skill-bar" class="hidden">
+  <button type="button" id="btn-skill-1" class="skill-btn" data-skill="1">水弹<span class="cd-text">3.0</span></button>
+  <button type="button" id="btn-skill-2" class="skill-btn" data-skill="2">潮涌<span class="cd-text">6.0</span></button>
+  <button type="button" id="btn-skill-3" class="skill-btn" data-skill="3">鲸潮<span class="cd-text">12.0</span></button>
 </div>
-
+<div id="side-bars">
+  <div id="v-hp-wrap"><div class="vbar" id="v-hp"><div class="vfill" id="v-hp-fill"></div></div><div class="vbar-lbl" id="v-hp-num">100</div></div>
+  <div id="v-exp-wrap"><div class="vbar" id="v-exp"><div class="vfill" id="v-exp-fill"></div></div><div class="vbar-lbl" id="v-exp-num">Lv.1</div></div>
+</div>
 <div id="toast"></div>
+<div id="keyhint">WASD 移动 · Shift 跑 · J/空格 攻击 · K 盾 · E 互动 · F 吃 · M 地图</div>
 <script>
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-
+  function makeCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
   function sha256Bytes(bytes) {
     const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
     const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-    const l = bytes.length, bitLen = l * 8;
-    const totalLen = Math.ceil((l + 9) / 64) * 64;
+    const l = bytes.length, bitLen = l * 8, totalLen = Math.ceil((l + 9) / 64) * 64;
     const msg = new Uint8Array(totalLen); msg.set(bytes); msg[l] = 0x80;
     const dv = new DataView(msg.buffer);
     dv.setUint32(totalLen - 8, Math.floor(bitLen / 0x100000000), false);
@@ -122,7 +165,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
         const s1 = ((w[i-2]>>>17)|(w[i-2]<<15)) ^ ((w[i-2]>>>19)|(w[i-2]<<13)) ^ (w[i-2]>>>10);
         w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
       }
-      let [a,b,c,d,e,f,g,h] = H;
+      let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
       for (let i = 0; i < 64; i++) {
         const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
         const ch = (e & f) ^ (~e & g);
@@ -130,7 +173,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
         const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
         const maj = (a & b) ^ (a & c) ^ (b & c);
         const t2 = (S0 + maj) >>> 0;
-        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
       }
       H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
       H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
@@ -138,27 +181,33 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
     return H.map(x => x.toString(16).padStart(8, "0")).join("");
   }
   const sha256Str = str => sha256Bytes(new TextEncoder().encode(str));
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
   function randomSalt() {
     const arr = new Uint8Array(16);
     if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
     else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
     return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
   }
-
+  const WEAPONS = {
+    sword1: { id:"sword1", name:"单手剑", kind:"melee", dmg:[9,11,22], reach:56, arc:1.25, cd:[0.26,0.26,0.52], color:"#e0f2fe", element:"物理", desc:"快速近战，连击流畅", price:0 },
+    sword2: { id:"sword2", name:"双手剑", kind:"melee", dmg:[14,18,36], reach:68, arc:1.55, cd:[0.42,0.42,0.78], color:"#fde047", element:"物理", desc:"范围大、伤害高、前摇长", price:200 },
+    orb:    { id:"orb",    name:"法球",   kind:"ranged", dmg:[10,12,24], reach:210, cd:[0.30,0.30,0.56], proj:"orb", color:"#a78bfa", element:"水", speed:320, desc:"远程直线弹（水）", price:120 },
+    tome:   { id:"tome",   name:"魔法书", kind:"magic",  dmg:[12,14,28], reach:150, cd:[0.34,0.34,0.62], proj:"fire", color:"#fb923c", element:"火", speed:250, desc:"中距火球（火）", price:150 },
+    staff:  { id:"staff",  name:"法杖",   kind:"magic",  dmg:[9,11,20],  reach:180, cd:[0.26,0.26,0.48], proj:"bolt", color:"#67e8f9", element:"雷", speed:290, desc:"中远程魔弹（雷）", price:100 }
+  };
+  const WEAPON_ORDER = ["sword1","sword2","orb","tome","staff"];
   const Events = {
     map: new Map(),
     on(ev, fn) { if (!this.map.has(ev)) this.map.set(ev, []); this.map.get(ev).push(fn); },
-    emit(ev, payload) {
-      const list = this.map.get(ev);
-      if (!list) return;
-      for (const fn of list) { try { fn(payload); } catch (err) { console.error("[Event]", ev, err); } }
-    }
+    emit(ev, payload) { const list = this.map.get(ev); if (!list) return; for (const fn of list) { try { fn(payload); } catch (e) { console.error(e); } } }
   };
-
   const Auth = {
-    USERS_KEY: "fatfish_users_v1", LAST_KEY: "fatfish_last_user_v1", currentUser: null,
+    USERS_KEY: "fatfish_users_v2", LAST_KEY: "fatfish_last_user_v2", currentUser: null,
     getUsers() { try { return JSON.parse(localStorage.getItem(this.USERS_KEY) || "{}"); } catch { return {}; } },
-    saveUsers(users) { localStorage.setItem(this.USERS_KEY, JSON.stringify(users)); },
+    saveUsers(u) { localStorage.setItem(this.USERS_KEY, JSON.stringify(u)); },
     register(username, password) {
       const u = username.trim();
       if (u.length < 2 || u.length > 16) return { ok: false, msg: "用户名需2~16位" };
@@ -167,8 +216,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
       if (users[u]) return { ok: false, msg: "该用户名已存在，请直接登录" };
       const salt = randomSalt();
       users[u] = { salt, hash: sha256Str(salt + ":" + password), createdAt: Date.now() };
-      this.saveUsers(users);
-      localStorage.setItem(this.LAST_KEY, u);
+      this.saveUsers(users); localStorage.setItem(this.LAST_KEY, u);
       return { ok: true, msg: "注册成功" };
     },
     login(username, password) {
@@ -180,22 +228,29 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
     },
     logout() {
       Save.saveNow(true); this.currentUser = null; Save.data = null;
+      UI.modalOpen = false; UI.closeModal();
+      $("skill-bar").classList.add("hidden"); SkillPatch.remaining[1] = SkillPatch.remaining[2] = SkillPatch.remaining[3] = 0; SkillPatch.syncButtons();
       $("hud-top").classList.add("hidden"); $("hud-bottom").classList.add("hidden");
       $("auth-overlay").classList.remove("hidden"); $("inp-pass").value = "";
       $("auth-msg").textContent = "已退出，可换号登录或注册";
     }
   };
-
+  const WORLD_T = 800, TILE = 32, CENTER_T = 400, DEFAULT_SEED = 20261215;
   function createDefaultSave() {
-    return { version: 1, mapId: "overworld", x: 12 * 32 + 16, y: 14 * 32 + 16, dir: "down",
-      hp: 100, maxHp: 100, hunger: 100, maxHunger: 100, stamina: 100, maxStamina: 100, gold: 15,
-      inventory: { potion: 1, food: 2, key: 0, swordLv: 1 },
-      questStage: 0, questProgress: 0, playTime: 0, flags: {}, lastSaved: Date.now() };
+    return { version: 6, worldSeed: DEFAULT_SEED, mapId: "overworld",
+      x: 400 * TILE + 16, y: 401 * TILE + 16, dir: "down",
+      hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
+      gold: 30, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, swordLv: 1 }, artifacts: [],
+      weaponId: "sword1", ownedWeapons: { sword1: true },
+      questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
+      flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {},
+        attitudes: { elder: "neutral", merchant: "neutral", guard: "neutral" },
+        trust: { elder: 0, merchant: 0, guard: 0 } },
+      lastSaved: Date.now() };
   }
-
   const Save = {
-    data: null, dirty: false, lastAuto: 0,
-    keyFor(user) { return "fatfish_save_v1_" + user; },
+    data: null, dirty: false, autoAcc: 0, expired: false,
+    keyFor(u) { return "fatfish_save_v2_" + u; },
     load(username) {
       try {
         const raw = localStorage.getItem(this.keyFor(username));
@@ -203,7 +258,27 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
         const obj = JSON.parse(raw);
         if (!obj || typeof obj !== "object") return createDefaultSave();
         const def = createDefaultSave();
-        return { ...def, ...obj, inventory: { ...def.inventory, ...(obj.inventory || {}) }, flags: { ...(obj.flags || {}) } };
+        if (obj.lastSaved && Date.now() - obj.lastSaved > 10 * 24 * 3600 * 1000) {
+          Save.expired = true;
+          return def;
+        }
+        const m = Object.assign({}, def, obj);
+        m.artifacts = Array.isArray(obj.artifacts) ? obj.artifacts : [];
+        m.exp = Number(m.exp) || 0; m.level = Number(m.level) || 1; m.expNext = Number(m.expNext) || 50;
+        m.buffs = Object.assign({ atkMul: 1, atkUntil: 0 }, obj.buffs || {});
+        m.inventory = Object.assign({}, def.inventory, obj.inventory || {});
+        m.ownedWeapons = Object.assign({}, def.ownedWeapons, obj.ownedWeapons || {});
+        if (!m.ownedWeapons[m.weaponId]) m.weaponId = "sword1";
+        m.ownedWeapons.sword1 = true;
+        m.flags = Object.assign({}, def.flags, obj.flags || {});
+        m.flags.attitudes = Object.assign({}, def.flags.attitudes, (obj.flags && obj.flags.attitudes) || {});
+        m.flags.trust = Object.assign({}, def.flags.trust, (obj.flags && obj.flags.trust) || {});
+        m.flags.chestsOpened = Object.assign({}, (obj.flags && obj.flags.chestsOpened) || {});
+        m.flags.pickupsTaken = Object.assign({}, (obj.flags && obj.flags.pickupsTaken) || {});
+        m.flags.activated = Object.assign({}, (obj.flags && obj.flags.activated) || {});
+        if (!m.worldSeed) m.worldSeed = DEFAULT_SEED;
+        m.inventory.swordLv = clamp(Number(m.inventory.swordLv) || 1, 1, 10);
+        return m;
       } catch { return createDefaultSave(); }
     },
     saveNow(force) {
@@ -211,141 +286,1044 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
       if (!force && !this.dirty) return;
       this.data.lastSaved = Date.now();
       try { localStorage.setItem(this.keyFor(Auth.currentUser), JSON.stringify(this.data)); this.dirty = false; }
-      catch (err) { console.warn(err); }
+      catch (e) { console.warn("save failed", e); }
     },
     markDirty() { this.dirty = true; }
   };
-
-  const TILE = 32;
-  const T = { GRASS: 0, PATH: 1, STONE: 2, TREE: 3, WATER: 4, HOUSE_WALL: 5, HOUSE_DOOR: 6, INDOOR_FLOOR: 7, INDOOR_WALL: 8, TABLE: 9 };
-  const SOLID = new Set([T.TREE, T.WATER, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE]);
-
-  function buildOverworldGrid() {
-    const w = 25, h = 25;
-    const g = Array.from({ length: h }, () => Array(w).fill(T.GRASS));
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x === 0 || y === 0 || x === w - 1 || y === h - 1) g[y][x] = T.TREE;
-    const trees = [[3,3],[4,3],[3,4],[20,4],[21,4],[21,5],[4,19],[5,20],[19,19],[20,20],[16,3],[17,3],[8,16],[8,17],[18,14],[19,15],[6,8],[7,8],[22,12],[2,14]];
-    for (const [x, y] of trees) g[y][x] = T.TREE;
-    for (let x = 4; x <= 20; x++) g[14][x] = T.PATH;
-    for (let y = 5; y <= 21; y++) g[y][12] = T.PATH;
-    for (let x = 9; x <= 15; x++) g[11][x] = T.PATH;
-    for (const [x, y] of [[17,9],[18,9],[17,10],[18,10],[19,10],[18,11]]) g[y][x] = T.WATER;
-    for (const [x, y] of [[6,11],[7,11],[15,16],[16,16],[14,16],[9,7],[10,7]]) g[y][x] = T.STONE;
-    for (let y = 7; y <= 10; y++) for (let x = 11; x <= 14; x++) g[y][x] = T.HOUSE_WALL;
-    g[10][12] = T.HOUSE_DOOR; g[10][13] = T.HOUSE_DOOR;
-    return g;
+  class PerlinNoise {
+    constructor(seed) {
+      const rand = mulberry32(seed), perm = new Array(256);
+      for (let i = 0; i < 256; i++) perm[i] = i;
+      for (let i = 255; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+      this.p = new Uint8Array(512);
+      for (let i = 0; i < 512; i++) this.p[i] = perm[i & 255];
+    }
+    fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+    lerp(a, b, t) { return a + t * (b - a); }
+    grad(h, x, y) { switch (h & 7) { case 0: return x + y; case 1: return x - y; case 2: return -x + y; case 3: return -x - y; case 4: return x; case 5: return -x; case 6: return y; default: return -y; } }
+    noise2D(x, y) {
+      const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, xf = x - Math.floor(x), yf = y - Math.floor(y);
+      const u = this.fade(xf), v = this.fade(yf), p = this.p;
+      const aa = p[p[X] + Y], ab = p[p[X] + Y + 1], ba = p[p[X + 1] + Y], bb = p[p[X + 1] + Y + 1];
+      const x1 = this.lerp(this.grad(aa, xf, yf), this.grad(ba, xf - 1, yf), u);
+      const x2 = this.lerp(this.grad(ab, xf, yf - 1), this.grad(bb, xf - 1, yf - 1), u);
+      return this.lerp(x1, x2, v);
+    }
+    fbm(x, y, oct, lac, gain) {
+      let amp = 1, freq = 1, sum = 0, norm = 0;
+      for (let i = 0; i < oct; i++) { sum += this.noise2D(x * freq, y * freq) * amp; norm += amp; amp *= gain; freq *= lac; }
+      return sum / norm;
+    }
   }
+  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18 };
+  const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR]);
+  const C = { o:"#12183B", d:"#1E2A68", b:"#3457C4", B:"#4E7AF0", L:"#7BA6FF", c:"#6CE3F5", cD:"#2B8A9E", w:"#FFFFFF", s:"#CFD8F2", k:"#FFE8DC", kp:"#F4B8C0", e:"#16204E", i:"#3F6EE8", g:"#E8B84B", gd:"#A66A1E", y:"#FDE047", r:"#E63946", rd:"#9E1B34", wood:"#8B5A2B", woodL:"#B87D4B", woodD:"#5C3A1E", gray:"#94A3B8", grayL:"#E2E8F0", grayD:"#475569", dark:"#0B1120", purple:"#A855F7", purpleD:"#6B21A8", purpleL:"#D8B4FE", green:"#22C55E", greenD:"#15803D", orange:"#F97316", cyan:"#22D3EE" };
+  function mkSprite(fn) {
+    const c = makeCanvas(32, 32), ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const px = (x, y, w, h, color) => { if (!color || w <= 0 || h <= 0) return; ctx.fillStyle = color; ctx.fillRect(x | 0, y | 0, w | 0, h | 0); };
+    const clr = (x, y, w, h) => ctx.clearRect(x | 0, y | 0, w | 0, h | 0);
+    fn(px, clr, ctx);
+    return c;
+  }
+  function tintSprite(src, color) {
+    const w = src.width || 32, h = src.height || 32;
+    const c = makeCanvas(w, h), ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(src, 0, 0);
+    ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = color; ctx.fillRect(0, 0, w, h);
+    return c;
+  }
+  function drawFishFront(px, step) {
+    const bob = step === 1 ? 1 : 0;
+    px(15,1-bob,3,3,C.o); px(16,2-bob,2,3,C.B); px(17,3-bob,1,1,C.L);
+    px(8,4-bob,17,5,C.o); px(9,5-bob,15,4,C.w); px(10,6-bob,13,2,C.s); px(11,5-bob,11,1,C.w);
+    px(3,10-bob,6,5,C.o); px(23,10-bob,6,5,C.o); px(4,11-bob,5,3,C.B); px(23,11-bob,5,3,C.B);
+    px(4,13-bob,5,1,C.c); px(23,13-bob,5,1,C.c); px(5,12-bob,2,1,C.L); px(24,12-bob,2,1,C.L);
+    px(7,6-bob,19,18,C.o); px(8,7-bob,17,16,C.B); px(9,6-bob,15,2,C.B); px(10,7-bob,10,3,C.L); px(11,8-bob,6,2,C.L);
+    px(19,9-bob,6,9,C.b); px(7,11-bob,3,15,C.B); px(23,11-bob,3,15,C.B); px(7,22-bob,3,4,C.c); px(23,22-bob,3,4,C.c); px(7,19-bob,3,4,C.L);
+    px(10,12-bob,13,8,C.o); px(11,13-bob,11,6,C.k); px(11,16-bob,2,2,C.kp); px(20,16-bob,2,2,C.kp);
+    px(12,14-bob,3,3,C.e); px(18,14-bob,3,3,C.e); px(13,14-bob,1,2,C.i); px(19,14-bob,1,2,C.i); px(13,14-bob,1,1,C.w); px(19,14-bob,1,1,C.w);
+    px(11,11-bob,12,3,C.B); px(12,11-bob,4,2,C.L); px(16,11-bob,3,3,C.B); px(19,11-bob,4,2,C.L); px(13,13-bob,1,1,C.B); px(19,13-bob,1,1,C.B);
+    px(16,17-bob,2,1,C.o);
+    px(9,19-bob,15,11,C.o); px(10,20-bob,13,8,C.d); px(11,20-bob,11,3,C.b);
+    px(12,21-bob,9,6,C.w); px(13,21-bob,7,1,C.s); px(12,26-bob,9,1,C.s);
+    px(14,23-bob,5,3,C.c); px(15,22-bob,3,1,C.c); px(19,22-bob,1,2,C.c); px(15,23-bob,1,1,C.o);
+    px(10,25-bob,13,1,C.g); px(10,26-bob,2,1,C.g); px(21,26-bob,2,1,C.g);
+    px(9,27-bob,15,2,C.w); px(10,28-bob,2,1,C.s); px(14,28-bob,2,1,C.s); px(18,28-bob,2,1,C.s);
+    px(7,20-bob,4,5,C.o); px(21,20-bob,4,5,C.o); px(8,21-bob,2,3,C.d); px(22,21-bob,2,3,C.d); px(8,23-bob,2,1,C.k); px(22,23-bob,2,1,C.k);
+    const l1 = step === 1 ? 1 : 0, l2 = step === 2 ? 1 : 0;
+    px(11,29-l1,3,2,C.o); px(12,29-l1,1,1,C.w); px(18,29-l2,3,2,C.o); px(19,29-l2,1,1,C.w);
+  }
+  function drawFishSide(px, step) {
+    const bob = step === 1 ? 1 : 0;
+    px(13,1-bob,3,3,C.o); px(14,2-bob,2,2,C.B);
+    px(9,4-bob,14,5,C.o); px(10,5-bob,12,3,C.w); px(11,6-bob,10,2,C.s);
+    px(7,6-bob,19,18,C.o); px(8,7-bob,17,16,C.B); px(9,6-bob,14,3,C.B); px(10,7-bob,8,3,C.L); px(11,8-bob,5,1,C.L);
+    px(17,12-bob,8,11,C.B); px(19,15-bob,5,8,C.b); px(18,22-bob,7,4,C.c); px(21,24-bob,4,2,C.L);
+    px(24,11-bob,6,5,C.o); px(25,12-bob,4,2,C.B); px(25,13-bob,4,1,C.w); px(25,14-bob,4,1,C.c);
+    px(8,11-bob,8,8,C.o); px(8,12-bob,7,6,C.k);
+    px(9,14-bob,3,3,C.e); px(10,14-bob,1,2,C.i); px(10,14-bob,1,1,C.w);
+    px(9,11-bob,9,3,C.B); px(10,11-bob,4,2,C.L); px(8,16-bob,2,1,C.kp); px(8,17-bob,1,1,C.o);
+    px(8,19-bob,13,11,C.o); px(9,20-bob,11,8,C.d); px(9,21-bob,5,7,C.w); px(10,21-bob,3,1,C.s);
+    px(10,23-bob,3,2,C.c); px(12,22-bob,1,1,C.c); px(9,25-bob,11,1,C.g); px(8,27-bob,13,2,C.w);
+    px(13,21-bob,3,4,C.d); px(14,24-bob,2,2,C.k);
+    const l1 = step === 1 ? 1 : 0, l2 = step === 2 ? 1 : 0;
+    px(11,29-l1,4,2,C.o); px(17,29-l2,4,2,C.o); px(12,29-l1,2,1,C.w); px(18,29-l2,2,1,C.w);
+  }
+  function drawFishBack(px, step) {
+    const bob = step === 1 ? 1 : 0;
+    px(9,3-bob,14,22,C.o); px(7,6-bob,18,18,C.o); px(5,9-bob,22,12,C.o);
+    px(10,4-bob,12,21,C.B); px(8,7-bob,16,16,C.B); px(6,10-bob,20,10,C.B);
+    px(10,5-bob,6,3,C.L); px(8,8-bob,4,4,C.L); px(12,4-bob,3,1,C.L); px(20,8-bob,4,10,C.b); px(22,12-bob,3,6,C.b); px(17,18-bob,5,5,C.b);
+    px(2,10-bob,7,5,C.o); px(3,11-bob,5,3,C.B); px(3,13-bob,5,2,C.w); px(3,14-bob,5,1,C.c);
+    px(23,10-bob,7,5,C.o); px(24,11-bob,5,3,C.B); px(24,13-bob,5,2,C.w); px(24,14-bob,5,1,C.c);
+    px(6,21-bob,20,4,C.o); px(7,21-bob,4,4,C.L); px(11,22-bob,4,4,C.c); px(15,21-bob,4,4,C.L); px(19,22-bob,4,4,C.c); px(22,21-bob,3,4,C.L);
+    px(8,25-bob,16,2,C.o); px(9,24-bob,3,2,C.c); px(13,25-bob,3,1,C.c); px(17,24-bob,3,2,C.c); px(20,25-bob,3,1,C.c);
+    const l1 = step === 1 ? 1 : 0, l2 = step === 2 ? 1 : 0;
+    px(11,27,4,4-l1,C.o); px(18,27,4,4-l2,C.o); px(12,28,2,2-l1,C.d); px(19,28,2,2-l2,C.d);
+  }
+  function drawShield16(px) {
+    // 16×16：铁边 + 木心 + 铆钉
+    px(2,1,12,14,C.o); px(1,3,14,10,C.o);
+    px(2,2,12,12,C.grayL);
+    px(3,3,10,10,C.wood);
+    px(4,3,1,10,C.woodL); px(6,3,1,10,C.woodL); px(8,3,1,10,C.woodD); px(10,3,1,10,C.woodD); px(12,3,1,10,C.woodL);
+    px(3,7,10,1,"#5C3A1E");
+    // 铁包角
+    px(3,3,3,3,C.gray); px(10,3,3,3,C.gray); px(3,10,3,3,C.gray); px(10,10,3,3,C.gray);
+    px(4,4,1,1,C.w); px(11,4,1,1,C.w); px(4,11,1,1,C.w); px(11,11,1,1,C.w);
+    // 中央铁钉
+    px(7,7,2,2,C.gray); px(7,7,1,1,C.w);
+  }
+  function drawWaypoint(px) {
+    px(12,26,8,3,C.o); px(9,28,14,2,C.o);
+    px(13,4,6,3,C.o); px(11,6,10,2,C.o); px(10,8,12,2,C.o); px(12,10,8,2,C.o);
+    px(13,5,6,3,C.cyan); px(11,7,10,2,C.c); px(12,9,8,2,C.cyan);
+    px(14,11,4,17,C.o); px(15,12,2,16,C.grayL); px(15,14,1,12,C.cyan);
+    px(11,24,10,3,C.o); px(12,25,8,2,C.gray);
+  }
+  function drawSword(px) {
+    for (let i = 0; i < 11; i++) px(22-i-1, 3+i-1, 4, 4, C.o);
+    for (let i = 0; i < 10; i++) { const x = 22-i, y = 4+i; px(x,y,2,2,C.grayL); px(x,y,1,1,C.w); px(x+1,y+1,1,1,C.gray); }
+    px(22,3,2,2,C.w); px(23,4,1,1,C.grayL);
+    px(9,14,9,3,C.o); px(10,15,7,1,C.g); px(13,14,2,3,C.g); px(11,15,1,1,C.y);
+    px(8,17,4,7,C.o); px(9,18,2,5,C.wood); px(9,18,1,2,C.woodL);
+    px(7,23,6,3,C.o); px(8,24,4,1,C.g); px(9,25,2,1,C.gd);
+  }
+  function drawPotion(px) {
+    px(12,7,8,4,C.o); px(10,10,12,2,C.o); px(8,12,16,12,C.o); px(10,24,12,4,C.o);
+    px(13,6,6,3,C.o); px(14,7,4,2,C.y); px(15,7,2,1,C.w); px(13,9,6,3,C.w); px(14,9,4,2,C.c);
+    px(9,13,14,11,C.grayL); px(10,12,12,2,C.w); px(9,17,14,7,C.r); px(10,19,12,5,C.r); px(11,24,10,2,C.rd);
+    px(11,18,3,3,C.w); px(12,18,2,1,C.w); px(16,20,4,2,C.r); px(18,21,2,2,C.rd); px(11,13,2,3,C.w);
+  }
+  function drawChest(px, open) {
+    if (!open) {
+      px(6,11,20,15,C.o); px(8,9,16,4,C.o); px(5,16,22,3,C.o);
+      px(8,11,16,5,C.wood); px(9,10,14,2,C.woodL); px(10,11,5,2,C.woodL); px(17,12,6,3,C.woodD);
+      px(8,10,3,7,C.g); px(21,10,3,7,C.g); px(9,11,1,4,C.y); px(22,11,1,4,C.y);
+      px(7,17,18,8,C.wood); px(8,17,6,7,C.woodL); px(18,18,6,6,C.woodD);
+      px(7,17,3,8,C.g); px(22,17,3,8,C.g);
+      px(13,15,6,7,C.o); px(14,16,4,5,C.g); px(15,17,2,2,C.cyan); px(16,18,1,1,C.w); px(14,21,4,1,C.gd);
+    } else {
+      px(6,8,20,18,C.o); px(7,16,18,9,C.wood); px(8,17,6,7,C.woodL); px(18,18,6,6,C.woodD);
+      px(7,16,3,9,C.g); px(22,16,3,9,C.g); px(10,17,12,4,C.dark); px(11,18,4,2,C.y); px(17,19,3,2,C.g);
+      px(8,6,16,4,C.o); px(9,7,14,3,C.wood); px(10,7,6,2,C.woodL); px(9,7,3,3,C.g); px(20,7,3,3,C.g);
+    }
+  }
+  function drawKey(px, clr) {
+    px(8,4,16,16,C.o); px(9,5,14,14,C.g); px(10,6,12,2,C.y); px(11,8,10,8,C.o); clr(12,9,8,6);
+    px(10,14,4,2,C.gd); px(12,18,9,2,C.o); px(13,19,7,1,C.y);
+    px(14,17,5,13,C.o); px(15,18,3,11,C.g); px(15,18,1,10,C.y);
+    px(17,22,8,4,C.o); px(18,23,6,2,C.g); px(18,23,5,1,C.y);
+    px(17,27,8,3,C.o); px(18,28,6,1,C.g);
+  }
+  function drawStele(px) {
+    px(11,6,10,22,C.o); px(9,20,14,8,C.o); px(8,26,16,4,C.o);
+    px(12,7,8,20,C.gray); px(10,21,12,6,C.grayD); px(11,22,10,4,C.gray);
+    px(12,8,2,18,C.grayL); px(13,10,6,14,C.grayD);
+    // 发光符文
+    px(14,11,4,2,C.cyan); px(13,14,6,2,C.c); px(15,17,2,3,C.cyan); px(14,21,4,2,C.c);
+    px(15,12,2,1,C.w); px(16,18,1,1,C.w);
+  }
+  function drawCrystal(px) {
+    px(14,4,4,3,C.o); px(12,7,8,3,C.o); px(11,10,10,10,C.o); px(13,20,6,4,C.o); px(15,24,2,2,C.o);
+    px(15,5,2,2,C.cyan); px(13,8,6,2,C.c); px(12,11,8,8,C.cyan); px(14,20,4,3,C.cD); px(16,24,1,1,C.cD);
+    px(13,9,2,5,C.w); px(14,10,1,3,C.w); px(19,13,2,4,C.cD);
+  }
+  function drawCoin(px) {
+    px(11,5,10,2,C.o); px(7,7,18,2,C.o); px(5,11,22,10,C.o); px(7,21,18,2,C.o); px(11,23,10,2,C.o);
+    px(10,7,12,2,C.g); px(8,9,16,2,C.g); px(7,11,18,10,C.g); px(9,21,14,2,C.g); px(11,23,10,1,C.gd);
+    px(9,10,8,6,C.y); px(10,9,7,5,C.w); px(11,10,4,3,C.w); px(18,14,6,6,C.gd); px(10,22,8,1,C.gd);
+  }
+  function drawBread(px) {
+    px(8,11,16,4,C.o); px(5,13,22,10,C.o); px(7,22,18,3,C.o);
+    px(9,12,14,3,C.woodL); px(7,14,18,8,C.wood); px(8,21,16,2,C.woodD);
+    px(10,13,8,3,C.g); px(11,13,5,2,C.y); px(13,11,2,3,C.woodD); px(17,12,2,3,C.woodD);
+  }
+  function drawTorch(px) {
+    px(14,14,5,15,C.o); px(15,15,3,13,C.wood); px(15,15,1,12,C.woodL);
+    px(12,11,9,6,C.o); px(13,12,7,4,C.woodD);
+    px(13,4,6,7,C.o); px(11,7,10,6,C.o); px(14,5,4,5,C.orange); px(13,8,6,4,C.orange); px(15,6,2,4,C.y); px(14,9,4,2,C.y); px(16,7,1,2,C.w);
+  }
+  function drawSlime(px, col, horns) {
+    const b = col.body, d = col.dark, h = col.shine;
+    if (horns) {
+      // 两只白色小角（高血量精英）
+      px(9,1,3,6,C.o); px(10,2,2,5,C.w); px(10,2,1,3,C.s);
+      px(20,1,3,6,C.o); px(21,2,2,5,C.w); px(21,2,1,3,C.s);
+    }
+    // 椭圆身子，深色描边
+    px(12,6,8,2,C.o); px(9,8,14,2,C.o);
+    px(6,10,4,2,C.o); px(22,10,4,2,C.o);
+    px(3,12,4,8,C.o); px(25,12,4,8,C.o);
+    px(5,20,4,2,C.o); px(23,20,4,2,C.o);
+    px(8,22,16,2,C.o); px(11,24,10,2,C.o);
+    // 填充
+    px(12,8,8,2,b); px(9,10,14,2,b); px(6,12,20,8,b); px(8,20,16,2,b); px(11,22,10,2,b);
+    // 顶部浅色斑块 + 高光
+    px(8,9,4,2,h); px(13,8,5,2,h); px(7,11,2,3,h); px(18,10,4,1,h);
+    // 红圈大眼（白底粉心）
+    px(9,13,5,6,C.rd); px(18,13,5,6,C.rd);
+    px(10,14,3,4,C.w); px(19,14,3,4,C.w);
+    px(11,15,1,2,C.kp); px(20,15,1,2,C.kp);
+    // 腮红和嘴
+    px(7,19,2,1,C.kp); px(23,19,2,1,C.kp);
+    px(15,20,2,1,C.o);
+  }
+  const SLIME_ELEMENTS = {
+    water:   { name:"水史莱姆", body:"#3B9BFF", dark:"#1E4FB8", shine:"#CFE8FF", color:"#38BDF8" },
+    fire:    { name:"火史莱姆", body:"#FF6B3D", dark:"#B91C1C", shine:"#FFD9A0", color:"#F97316" },
+    grass:   { name:"草史莱姆", body:"#7ED957", dark:"#2E7D32", shine:"#B4F08A", color:"#22C55E" },
+    thunder: { name:"雷史莱姆", body:"#B45CFF", dark:"#6B21A8", shine:"#F3E8FF", color:"#A855F7" },
+    ice:     { name:"冰史莱姆", body:"#E8FBFF", dark:"#67C7E8", shine:"#FFFFFF", color:"#A5F3FC" }
+  };
+  // 元素反应：攻击元素 + 目标元素
+  function getReaction(atkElem, defElem) {
+    if (!atkElem || !defElem || atkElem === "物理" || atkElem === defElem) return null;
+    const a = atkElem, d = defElem;
+    const key = (x, y) => (x + "|" + y);
+    const T = {
+      "水|火": { name:"蒸发", mult:1.5 }, "火|水": { name:"蒸发", mult:1.5 },
+      "火|冰": { name:"融化", mult:1.5 }, "冰|火": { name:"融化", mult:1.5 },
+      "火|雷": { name:"超载", mult:1.2, aoe:26 }, "雷|火": { name:"超载", mult:1.2, aoe:26 },
+      "水|雷": { name:"感电", mult:1.1, chain:22 }, "雷|水": { name:"感电", mult:1.1, chain:22 },
+      "水|草": { name:"绽放", mult:1.1, bloom:26 }, "草|水": { name:"绽放", mult:1.1, bloom:26 },
+      "火|草": { name:"燃烧", mult:1.05, burn:3 }, "草|火": { name:"燃烧", mult:1.05, burn:3 },
+      "水|冰": { name:"冻结", mult:1.05, freeze:2.5 }, "冰|水": { name:"冻结", mult:1.05, freeze:2.5 },
+      "雷|冰": { name:"超导", mult:1.1, aoe:18 }, "冰|雷": { name:"超导", mult:1.1, aoe:18 }
+    };
+    return T[key(a, d)] || null;
+  }
+  function drawBat(px) {
+    px(2,9,10,3,C.o); px(20,9,10,3,C.o); px(1,12,13,6,C.o); px(18,12,13,6,C.o);
+    px(4,10,7,2,C.purple); px(21,10,7,2,C.purple); px(3,12,10,4,C.purple); px(19,12,10,4,C.purple);
+    px(5,11,5,1,C.purpleL); px(22,11,5,1,C.purpleL); px(4,14,7,2,C.purpleD); px(21,14,7,2,C.purpleD);
+    px(11,8,10,8,C.o); px(12,6,3,4,C.o); px(17,6,3,4,C.o); px(12,10,8,5,C.purple);
+    px(13,7,1,3,C.purple); px(18,7,1,3,C.purple); px(13,12,2,2,C.y); px(17,12,2,2,C.y);
+    px(13,13,1,1,C.o); px(18,13,1,1,C.o); px(14,15,1,2,C.w); px(17,15,1,2,C.w);
+    px(13,16,6,7,C.o); px(14,17,4,5,C.purpleD); px(15,18,2,3,C.purple);
+  }
+  function drawSkeleton(px) {
+    px(10,5,12,10,C.o); px(11,6,10,8,C.grayL); px(12,7,3,2,C.w); px(12,9,3,3,C.o); px(17,9,3,3,C.o);
+    px(13,10,1,1,C.r); px(18,10,1,1,C.r); px(15,12,2,1,C.o); px(13,14,6,1,C.o); px(14,13,1,1,C.o); px(17,13,1,1,C.o);
+    px(12,15,8,2,C.grayL); px(10,17,12,3,C.o); px(11,17,10,2,C.grayL);
+    px(12,20,8,2,C.o); px(13,20,6,1,C.grayL); px(12,22,8,2,C.o); px(13,22,6,1,C.grayL);
+    px(15,17,2,11,C.o); px(15,18,1,9,C.grayL);
+    px(7,18,3,7,C.o); px(8,19,1,5,C.grayL); px(22,18,3,7,C.o); px(23,19,1,5,C.grayL);
+    px(11,26,4,5,C.o); px(12,27,2,3,C.grayL); px(17,26,4,5,C.o); px(18,27,2,3,C.grayL);
+    px(24,15,2,10,C.o); px(25,16,1,8,C.grayL);
+  }
+  function drawElder(px) {
+    px(10,4,12,10,C.o); px(11,5,10,8,C.s); px(10,9,12,6,C.o); px(11,10,10,5,C.w);
+    px(12,11,3,2,C.e); px(17,11,3,2,C.e); px(13,12,1,1,C.w); px(18,12,1,1,C.w);
+    px(15,13,2,1,C.kp); px(13,15,6,4,C.w); px(12,18,8,2,C.s);
+    px(10,18,12,10,C.o); px(11,19,10,8,C.b); px(12,19,8,4,C.B); px(14,21,4,3,C.c); px(15,21,2,1,C.g);
+    px(11,26,10,1,C.g); px(9,20,3,6,C.o); px(10,21,1,4,C.b); px(20,20,3,6,C.o); px(21,21,1,4,C.b);
+    px(23,12,2,16,C.o); px(24,13,1,14,C.wood); px(22,10,4,3,C.g); px(12,28,3,3,C.o); px(17,28,3,3,C.o);
+  }
+  function drawMerchant(px) {
+    px(9,4,14,4,C.o); px(10,5,12,2,C.g); px(11,6,10,1,C.y);
+    px(10,8,12,9,C.o); px(11,9,10,7,C.woodL); px(12,10,3,2,C.e); px(17,10,3,2,C.e); px(13,11,1,1,C.w); px(18,11,1,1,C.w); px(15,13,2,2,C.kp);
+    px(10,17,12,11,C.o); px(11,18,10,9,C.greenD); px(12,18,8,5,C.green); px(11,21,10,2,C.woodD); px(15,21,2,2,C.g);
+    px(11,26,10,1,C.g); px(8,19,3,6,C.o); px(9,20,1,4,C.green); px(21,19,3,6,C.o); px(22,20,1,4,C.green); px(12,28,3,3,C.o); px(17,28,3,3,C.o);
+  }
+  function drawGuard(px) {
+    px(9,4,14,4,C.o); px(10,5,12,2,C.grayL); px(11,6,10,1,C.w);
+    px(10,8,12,9,C.o); px(11,9,10,7,C.k); px(12,10,3,2,C.e); px(17,10,3,2,C.e); px(13,11,1,1,C.w); px(18,11,1,1,C.w); px(15,13,2,1,C.kp);
+    px(10,17,12,11,C.o); px(11,18,10,9,C.cD); px(12,18,8,4,C.c); px(14,20,4,3,C.g); px(15,20,2,1,C.y);
+    px(11,26,10,1,C.g); px(8,19,3,6,C.o); px(9,20,1,4,C.cD); px(21,19,3,6,C.o); px(22,20,1,4,C.cD);
+    px(24,8,2,20,C.o); px(25,9,1,18,C.woodL); px(23,7,4,3,C.g); px(12,28,3,3,C.o); px(17,28,3,3,C.o);
+  }
+  /* 瓦片 */
+  function drawGrassTile(px) {
+    px(0,0,32,32,"#3b7a57");
+    const pts = [[2,4],[9,2],[17,5],[25,3],[5,11],[13,10],[22,12],[29,9],[3,18],[11,17],[19,19],[27,16],[7,25],[15,24],[23,26],[30,23]];
+    for (const [x,y] of pts) { px(x,y,2,3,"#4e9a6b"); px(x+1,y-1,1,1,"#6bbf87"); px(x,y+3,1,1,"#2d5f43"); }
+    px(14,7,2,2,"#4e9a6b"); px(21,21,2,2,"#4e9a6b"); px(4,29,3,1,"#2d5f43"); px(26,28,2,1,"#2d5f43");
+  }
+  function drawFlowerTile(px) {
+    drawGrassTile(px);
+    for (const [x,y,col] of [[6,6,"#FFFFFF"],[22,8,"#FDE047"],[13,20,"#F9A8D4"],[26,23,"#67E8F9"]]) {
+      px(x,y+1,2,2,"#2d5f43"); px(x-1,y,2,2,col); px(x+1,y,2,2,col); px(x,y-1,2,2,col); px(x,y+1,2,2,col); px(x,y,1,1,"#F59E0B");
+    }
+  }
+  function drawPathTile(px) {
+    px(0,0,32,32,"#8a5a36");
+    for (const [x,y] of [[3,5],[12,3],[22,7],[7,14],[17,15],[26,13],[4,23],[13,24],[23,22],[28,28]]) { px(x,y,2,2,"#6e4527"); px(x+1,y+1,1,1,"#56341c"); }
+    for (const [x,y] of [[6,8],[15,6],[24,10],[10,17],[20,19],[2,27],[17,27]]) { px(x,y,2,2,"#a4724c"); px(x,y,1,1,"#bd8a62"); }
+  }
+  function drawSandTile(px) {
+    px(0,0,32,32,"#c2a370");
+    for (let i = 0; i < 8; i++) { const x = (i*7+3)%28, y = (i*11+5)%28; px(x,y,2,1,"#d9be8c"); px(x+3,y+4,1,2,"#a38756"); }
+  }
+  function drawWaterTile(px, frame) {
+    px(0,0,32,32,"#1e5aa8");
+    const off = frame ? 4 : 0;
+    for (let i = 0; i < 5; i++) { const x = (i*7+off)%27, y = (i*6+4)%28; px(x,y,5,2,"#3b7dd8"); px(x+1,y,3,1,"#5ce1e6"); px((x+2)%28,y+4,4,1,"#174a8c"); }
+  }
+  function drawDeepTile(px) {
+    px(0,0,32,32,"#143c7a");
+    for (let i = 0; i < 4; i++) { const x = (i*9+4)%26, y = (i*8+6)%26; px(x,y,5,2,"#1d4f9c"); px(x+1,y,2,1,"#2b66bd"); }
+  }
+  function drawStoneTile(px) {
+    drawGrassTile(px);
+    px(5,8,22,18,"#141830"); px(6,9,20,16,"#566c86"); px(8,10,12,6,"#94b0c2"); px(9,11,6,3,"#cbd8f0"); px(8,20,16,4,"#334155"); px(18,14,6,3,"#475569");
+  }
+  function drawTreeTile(px) {
+    drawGrassTile(px);
+    px(13,20,7,10,"#141830"); px(14,21,5,8,"#7a4812"); px(15,22,2,5,"#9c6b3f");
+    px(4,4,24,20,"#141830"); px(7,2,18,24,"#141830"); px(6,5,20,18,"#1f6f43"); px(8,6,14,10,"#2e9b5c");
+    px(10,8,4,3,"#5ce1e6"); px(16,11,3,3,"#7ed957"); px(9,14,5,3,"#166534");
+  }
+  function drawBrickTile(px) {
+    px(0,0,32,32,"#5a2820");
+    for (let row = 0; row < 4; row++) {
+      const y = row*8+1, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) {
+        px(x+1,y,14,6,"#8f4034"); px(x+1,y,14,1,"#b35745"); px(x+1,y+5,14,1,"#6e2f26");
+        px(x+4,y+2,2,1,"#6e2f26"); px(x+9,y+3,1,1,"#b35745"); px(x+11,y+2,1,1,"#6e2f26");
+      }
+    }
+  }
+  function drawHouseDoorTile(px) {
+    px(0,0,32,32,"#4a2c16"); px(2,2,28,28,"#7a4e28"); px(4,3,24,26,"#9c6b3f");
+    px(9,3,2,26,"#6b4220"); px(16,3,2,26,"#6b4220"); px(23,3,2,26,"#6b4220");
+    px(5,3,1,26,"#b88352"); px(12,3,1,26,"#b88352"); px(19,3,1,26,"#b88352");
+    px(3,9,26,2,"#5c3a1e"); px(3,21,26,2,"#5c3a1e");
+    px(21,15,4,4,"#d9a036"); px(22,16,2,2,"#fde047"); px(23,17,1,1,"#ffffff");
+    px(0,0,32,2,"#2b180c"); px(0,30,32,2,"#2b180c"); px(0,0,2,32,"#2b180c"); px(30,0,2,32,"#2b180c");
+  }
+  function drawLockedDoorTile(px) {
+    px(0,0,32,32,"#4a2c16"); px(2,2,28,28,"#3b3f4a"); px(4,3,24,26,"#525a68");
+    px(9,3,2,26,"#2b313c"); px(21,3,2,26,"#2b313c"); px(3,9,26,2,"#2b313c"); px(3,21,26,2,"#2b313c");
+    // 锁
+    px(13,12,6,2,C.o); px(12,14,8,7,C.o); px(13,15,6,5,C.g); px(15,16,2,3,C.gd);
+    px(14,17,2,1,C.y); px(15,18,2,1,C.y);
+  }
+  function drawWoodFloorTile(px) {
+    px(0,0,32,32,"#5c3a1e");
+    for (let x = 1; x < 32; x += 8) { px(x,0,7,32,"#9c6b3f"); px(x,0,1,32,"#b88352"); px(x+5,0,1,32,"#7a4e28"); }
+    px(0,10,32,1,"#5c3a1e"); px(0,21,32,1,"#5c3a1e");
+    px(3,4,2,1,"#7a4e28"); px(12,7,2,1,"#c89663"); px(21,15,2,1,"#7a4e28"); px(9,25,2,1,"#c89663");
+  }
+  function drawIndoorWallTile(px) {
+    px(0,0,32,32,"#334155"); px(2,2,28,28,"#475569"); px(4,4,24,10,"#64748b"); px(6,6,10,3,"#94a3b8");
+    px(4,16,24,2,"#1e293b"); px(4,22,24,2,"#1e293b");
+  }
+  function drawTableTile(px) {
+    drawWoodFloorTile(px);
+    px(2,4,28,24,"#141830"); px(4,6,24,16,"#9c6b3f"); px(5,7,22,4,"#b88352");
+    px(7,9,8,5,"#e2e8f0"); px(8,10,6,2,"#cbd5e1"); px(18,10,6,6,"#5ce1e6"); px(19,11,4,2,"#cffafe");
+    px(4,22,4,6,"#5c3a1e"); px(24,22,4,6,"#5c3a1e");
+  }
+  function drawBedTile(px) {
+    drawWoodFloorTile(px);
+    px(2,4,28,26,"#141830"); px(4,6,24,22,"#8b5a2b"); px(5,7,22,8,"#e2e8f0"); px(6,8,20,5,"#ffffff");
+    px(5,16,22,11,"#3b82f6"); px(6,17,20,3,"#60a5fa"); px(6,24,20,2,"#1e3a8a");
+  }
+  function drawCaveFloorTile(px) {
+    px(0,0,32,32,"#2a3346");
+    px(4,5,3,2,"#3b4861"); px(14,4,2,2,"#1e293b"); px(22,9,3,2,"#3b4861"); px(8,16,2,3,"#1e293b"); px(18,19,3,2,"#3b4861"); px(6,26,2,2,"#1e293b"); px(25,25,2,2,"#3b4861");
+  }
+  function drawCaveWallTile(px) {
+    px(0,0,32,32,"#0f172a"); px(1,1,30,30,"#1e293b");
+    px(3,3,12,10,"#334155"); px(17,3,12,10,"#334155"); px(3,17,12,12,"#334155"); px(17,17,12,12,"#334155");
+    px(4,4,6,2,"#475569"); px(18,4,6,2,"#475569"); px(4,18,6,2,"#475569"); px(18,18,6,2,"#475569");
+  }
+  function drawCaveExitTile(px) {
+    px(0,0,32,32,"#334155"); px(2,2,28,28,"#475569"); px(5,6,22,24,"#141830"); px(7,9,18,21,"#0b1120");
+    px(8,10,4,3,"#1e293b"); px(14,8,4,2,"#5ce1e6"); px(4,4,3,3,"#64748b"); px(25,4,3,3,"#64748b");
+  }
+  function drawBridgeTile(px) {
+    drawWaterTile(px, 0);
+    px(0,4,32,24,"#3b4a5c");
+    for (let row = 0; row < 3; row++) {
+      const y = 5 + row * 8, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) {
+        px(x+1,y,14,7,"#8d99ab"); px(x+1,y,14,1,"#b9c3d1"); px(x+1,y+6,14,1,"#5b6678");
+        px(x+4,y+2,2,2,"#6b7688"); px(x+10,y+4,2,1,"#b9c3d1");
+      }
+    }
+    px(0,4,32,2,"#4a5568"); px(0,26,32,2,"#4a5568");
+  }
+  function recolorSprite(src, color, alpha) {
+    const c = makeCanvas(32, 32), ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, 0, 0);
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 32, 32);
+    return c;
+  }
+  const ARTIFACT_SLOTS = [
+    { slot:"生之花", main:"生命", unit:"%", base: 4.7 },
+    { slot:"死之羽", main:"攻击", unit:"%", base: 5.1 },
+    { slot:"时之沙", main:"攻击", unit:"%", base: 4.9 },
+    { slot:"空之杯", main:"攻击", unit:"%", base: 5.3 },
+    { slot:"理之冠", main:"暴击", unit:"%", base: 3.2 }
+  ];
+  const ARTIFACT_SETS = ["水仙", "猎人", "绝缘", "角斗", "流浪", "宗室", "魔女", "冰风"];
+  const ARTIFACT_NAMES = {
+    "生之花": ["生之花·铭记", "生之花·誓言"],
+    "死之羽": ["死之羽·追忆", "死之羽·旧梦"],
+    "时之沙": ["时之沙·流年", "时之沙·停驻"],
+    "空之杯": ["空之杯·沉水", "空之杯·余温"],
+    "理之冠": ["理之冠·裁决", "理之冠·星辉"]
+  };
+  function rollArtifact() {
+    const slot = ARTIFACT_SLOTS[Math.floor(Math.random() * ARTIFACT_SLOTS.length)];
+    const set = ARTIFACT_SETS[Math.floor(Math.random() * ARTIFACT_SETS.length)];
+    const names = ARTIFACT_NAMES[slot.slot];
+    const name = names[Math.floor(Math.random() * names.length)];
+    const val = (slot.base + Math.random() * 3).toFixed(1);
+    const grade = Math.random() < 0.2 ? "五星" : (Math.random() < 0.5 ? "四星" : "三星");
+    return { id: "ar_" + Date.now() + "_" + Math.floor(Math.random() * 9999), set, slot: slot.slot, main: slot.main, val: val + slot.unit, grade, name };
+  }
+  const Sprites = {
+    fish: { front: [], side: [], back: [] }, fishFlash: { front: [], side: [], back: [] },
+    items: {}, monsters: {}, monstersFlash: {}, npcs: {}, tiles: {}, waterFrames: [],
+    init() {
+      const mkImg = src => { const i = new Image(); i.src = src; return i; };
+      const imgFront = mkImg("img/front.png"), imgSide = mkImg("img/side.png"), imgBack = mkImg("img/back.png");
+      for (let step = 0; step < 3; step++) {
+        this.fish.front.push(imgFront); this.fish.side.push(imgSide); this.fish.back.push(imgBack);
+      }
+      const bakeFlash = () => {
+        this.fishFlash.front = [0,1,2].map(() => tintSprite(imgFront, "#ffffff"));
+        this.fishFlash.side = [0,1,2].map(() => tintSprite(imgSide, "#ffffff"));
+        this.fishFlash.back = [0,1,2].map(() => tintSprite(imgBack, "#ffffff"));
+      };
+      let loaded = 0;
+      const onLoad = () => { if (++loaded >= 3) bakeFlash(); };
+      [imgFront, imgSide, imgBack].forEach(i => { if (i.complete) onLoad(); else i.addEventListener("load", onLoad); });
+      this.items = { sword: mkSprite(drawSword), shield: mkSprite(drawShield16), waypoint: mkSprite(drawWaypoint), shard: mkSprite(drawCrystal), stele: mkSprite(drawStele), potion: mkSprite(drawPotion), chest: mkSprite(px => drawChest(px, false)), chestOpen: mkSprite(px => drawChest(px, true)), key: mkSprite(drawKey), coin: mkSprite(drawCoin), bread: mkSprite(drawBread), torch: mkSprite(drawTorch) };
+      const mBat = mkSprite(drawBat), mSkel = mkSprite(drawSkeleton);
+      const slimes = {}, slimesFlash = {};
+      for (const k of Object.keys(SLIME_ELEMENTS)) {
+        const sp = mkSprite(px => drawSlime(px, SLIME_ELEMENTS[k], false));
+        const sph = mkSprite(px => drawSlime(px, SLIME_ELEMENTS[k], true));
+        slimes[k] = sp; slimesFlash[k] = tintSprite(sp, "#ffffff");
+        slimes[k + "_horn"] = sph; slimesFlash[k + "_horn"] = tintSprite(sph, "#ffffff");
+      }
+      this.monsters = {}; this.monstersFlash = {};
+      for (const k of Object.keys(slimes)) { this.monsters["slime_" + k] = slimes[k]; this.monstersFlash["slime_" + k] = slimesFlash[k]; }
+      for (const [type, base] of [["bat", mBat], ["skeleton", mSkel]]) {
+        for (const el of Object.keys(SLIME_ELEMENTS)) {
+          const col = SLIME_ELEMENTS[el].color;
+          const sp = recolorSprite(base, col, 0.45);
+          this.monsters[type + "_" + el] = sp;
+          this.monstersFlash[type + "_" + el] = tintSprite(sp, "#ffffff");
+        }
+      }
+      this.npcs = { elder: mkSprite(drawElder), merchant: mkSprite(drawMerchant), guard: mkSprite(drawGuard) };
+      this.waterFrames = [mkSprite(px => drawWaterTile(px, 0)), mkSprite(px => drawWaterTile(px, 1))];
+      this.tiles[T.DEEP] = mkSprite(drawDeepTile); this.tiles[T.WATER] = this.waterFrames[0]; this.tiles[T.SAND] = mkSprite(drawSandTile);
+      this.tiles[T.GRASS] = mkSprite(drawGrassTile); this.tiles[T.FLOWER] = mkSprite(drawFlowerTile); this.tiles[T.PATH] = mkSprite(drawPathTile);
+      this.tiles[T.BRIDGE] = mkSprite(drawBridgeTile); this.tiles[T.STONE] = mkSprite(drawStoneTile); this.tiles[T.TREE] = mkSprite(drawTreeTile);
+      this.tiles[T.HOUSE_WALL] = mkSprite(drawBrickTile); this.tiles[T.HOUSE_DOOR] = mkSprite(drawHouseDoorTile);
+      this.tiles[T.INDOOR_FLOOR] = mkSprite(drawWoodFloorTile); this.tiles[T.INDOOR_WALL] = mkSprite(drawIndoorWallTile);
+      this.tiles[T.TABLE] = mkSprite(drawTableTile); this.tiles[T.BED] = mkSprite(drawBedTile);
+      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile);
+    },
+    tileFor(t, tx, ty, nowSec) {
+      if (t === T.WATER) return this.waterFrames[(Math.floor(nowSec * 2) + tx + ty) & 1];
+      return this.tiles[t] || this.tiles[T.GRASS];
+    }
+  };
+  const Terrain = {
+    seed: DEFAULT_SEED, tiles: null, minimap: null, worldChests: [], worldPickups: [], cache: {},
+    generate(seed) {
+      const s = seed >>> 0;
+      if (this.cache[s]) { const c = this.cache[s]; this.seed = s; this.tiles = c.tiles; this.minimap = c.minimap; this.worldChests = c.worldChests; this.worldPickups = c.worldPickups; return; }
+      this.seed = s;
+      const N = WORLD_T, tiles = new Uint8Array(N * N);
+      const elevNoise = new PerlinNoise(s), moistNoise = new PerlinNoise(s ^ 0x9e3779b9), detailNoise = new PerlinNoise(s ^ 0x85ebca6b);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const edge = Math.min(x, y, N - 1 - x, N - 1 - y), edgeFactor = clamp(edge / 26, 0, 1);
+          let e = 0.5 + 0.5 * elevNoise.fbm(x * 0.009, y * 0.009, 4, 2.0, 0.5);
+          e = e * edgeFactor + 0.12 * (1 - edgeFactor);
+          const m = 0.5 + 0.5 * moistNoise.fbm(x * 0.013 + 40, y * 0.013 + 40, 3, 2.0, 0.5);
+          let t;
+          if (e < 0.22) t = T.DEEP; else if (e < 0.32) t = T.WATER; else if (e < 0.37) t = T.SAND; else if (e > 0.73) t = T.STONE;
+          else {
+            const d = detailNoise.fbm(x * 0.07, y * 0.07, 2, 2.0, 0.5);
+            if (e > 0.65 && d > 0.12) t = T.STONE;
+            else if (m > 0.57 || (m > 0.47 && d > 0.24)) t = T.TREE;
+            else if (m < 0.39 && d > -0.12) t = T.FLOWER;
+            else t = T.GRASS;
+          }
+          tiles[y * N + x] = t;
+        }
+      }
+      // 地噪里的零散水坑改成沙地，水只留给河
+      for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.WATER || tiles[i] === T.DEEP) tiles[i] = T.SAND;
+      // 河流（横贯原野北部，宽 7 格，村北 20 多格）
+      for (let x = 2; x < N - 2; x++) {
+        const cy = Math.round(345 + 25 * Math.sin(x * 0.02) + 10 * Math.sin(x * 0.05 + 1.3));
+        for (let d = -3; d <= 3; d++) {
+          const ty = cy + d;
+          if (ty < 1 || ty >= N - 1) continue;
+          if (Math.abs(d) <= 2) tiles[ty * N + x] = T.WATER;
+          else tiles[ty * N + x] = T.WATER;
+        }
+      }
+      for (let dy = -16; dy <= 16; dy++) for (let dx = -16; dx <= 16; dx++) {
+        const tx = CENTER_T + dx, ty = CENTER_T + dy;
+        if (tx < 1 || ty < 1 || tx >= N - 1 || ty >= N - 1) continue;
+        const h = (Math.sin(tx * 12.9898 + ty * 78.233) * 43758.5453) % 1;
+        tiles[ty * N + tx] = Math.abs(h) > 0.72 ? T.FLOWER : T.GRASS;
+      }
+      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) tiles[(CENTER_T + dy) * N + (CENTER_T + dx)] = T.PATH;
+      for (let y = 392; y <= 395; y++) for (let x = 395; x <= 398; x++) tiles[y * N + x] = (y === 395 && (x === 396 || x === 397)) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+      for (let y = 396; y <= 398; y++) { tiles[y * N + 396] = T.PATH; tiles[y * N + 397] = T.PATH; }
+      for (let y = 392; y <= 394; y++) for (let x = 405; x <= 407; x++) tiles[y * N + x] = T.WATER;
+      for (const [x, y] of [[391,395],[391,396],[409,393],[409,394],[394,408],[407,407]]) tiles[y * N + x] = T.TREE;
+      for (const [x, y] of [[404,408],[394,408],[408,394],[392,398],[409,398],[394,405],[402,404],[398,405],[406,403]]) tiles[y * N + x] = T.GRASS;
+      for (let y = 24; y < N - 24; y++) for (let x = 399; x <= 400; x++) { const cur = tiles[y * N + x]; tiles[y * N + x] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.PATH; }
+      for (let x = 24; x < N - 24; x++) for (let y = 399; y <= 400; y++) { const cur = tiles[y * N + x]; tiles[y * N + x] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.PATH; }
+      for (let k = 100; k < N; k += 100) {
+        if (Math.abs(k - CENTER_T) < 8) continue;
+        for (let i = 24; i < N - 24; i++) {
+          const c1 = tiles[k * N + i]; if (c1 !== T.WATER && c1 !== T.DEEP) tiles[k * N + i] = T.PATH;
+          const c2 = tiles[i * N + k]; if (c2 !== T.WATER && c2 !== T.DEEP) tiles[i * N + k] = T.PATH;
+        }
+      }
+      for (let y = 397; y <= 402; y++) for (let x = 433; x <= 440; x++) tiles[y * N + x] = T.STONE;
+      for (let y = 399; y <= 400; y++) for (let x = 436; x <= 437; x++) tiles[y * N + x] = T.CAVE_EXIT;
+      for (let x = 405; x <= 432; x++) for (let y = 399; y <= 400; y++) { const cur = tiles[y * N + x]; tiles[y * N + x] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.PATH; }
+      const rand = mulberry32(s ^ 0x51ed270b), walkable = new Set([T.GRASS, T.FLOWER, T.SAND, T.STONE]);
+      const chests = []; let tries = 0;
+      while (chests.length < 14 && tries < 5000) {
+        tries++;
+        const tx = 40 + Math.floor(rand() * (N - 80)), ty = 40 + Math.floor(rand() * (N - 80));
+        if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 28) continue;
+        if (Math.abs(tx - CENTER_T) < 4 || Math.abs(ty - CENTER_T) < 4) continue;
+        if (!walkable.has(tiles[ty * N + tx])) continue;
+        chests.push({ id: "wc_" + chests.length, x: tx * TILE + 16, y: ty * TILE + 16, gold: 30 + Math.floor(rand() * 50), item: rand() < 0.45 ? "potion" : (rand() < 0.6 ? "food" : "key"), qty: 1 });
+      }
+      const pickups = []; tries = 0;
+      while (pickups.length < 26 && tries < 5000) {
+        tries++;
+        const tx = 30 + Math.floor(rand() * (N - 60)), ty = 30 + Math.floor(rand() * (N - 60));
+        if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 10) continue;
+        if (!walkable.has(tiles[ty * N + tx])) continue;
+        const kr = rand();
+        const kind = kr < 0.58 ? "coin" : (kr < 0.82 ? "bread" : "shard");
+        pickups.push({ id: "wp_" + pickups.length, x: tx * TILE + 16, y: ty * TILE + 16, kind, qty: kind === "coin" ? 8 + Math.floor(rand() * 15) : 1 });
+      }
+      const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
+      const colors = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#b88352",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7" };
+      for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) { const t = tiles[Math.min(N - 1, my * 8) * N + Math.min(N - 1, mx * 8)]; mctx.fillStyle = colors[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1); }
+      this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
+      this.cache[s] = { tiles, minimap: mm, worldChests: chests, worldPickups: pickups };
+    },
+    tileAt(tx, ty) { if (!this.tiles || tx < 0 || ty < 0 || tx >= WORLD_T || ty >= WORLD_T) return T.DEEP; return this.tiles[ty * WORLD_T + tx]; }
+  };
   function buildHouseGrid() {
-    const w = 13, h = 11;
-    const g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
+    const w = 13, h = 11, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
     for (let x = 0; x < w; x++) { g[0][x] = T.INDOOR_WALL; g[h - 1][x] = T.INDOOR_WALL; }
     for (let y = 0; y < h; y++) { g[y][0] = T.INDOOR_WALL; g[y][w - 1] = T.INDOOR_WALL; }
     g[h - 1][6] = T.HOUSE_DOOR;
     g[3][3] = T.TABLE; g[3][4] = T.TABLE; g[4][3] = T.TABLE; g[4][4] = T.TABLE;
-    g[6][6] = T.PATH; g[7][6] = T.PATH;
+    g[3][9] = T.BED; g[3][10] = T.BED; g[4][9] = T.BED; g[4][10] = T.BED;
+    // 右上角上锁的小房间
+    for (let x = 7; x <= 11; x++) { g[2][x] = T.INDOOR_WALL; g[5][x] = T.INDOOR_WALL; }
+    for (let y = 2; y <= 5; y++) { g[y][7] = T.INDOOR_WALL; g[y][11] = T.INDOOR_WALL; }
+    for (let y = 3; y <= 4; y++) for (let x = 8; x <= 10; x++) g[y][x] = T.INDOOR_FLOOR;
+    g[5][9] = T.LOCKED_DOOR;
+    return g;
+  }
+  function buildCaveGrid() {
+    const w = 20, h = 16, g = Array.from({ length: h }, () => Array(w).fill(T.CAVE_FLOOR));
+    for (let x = 0; x < w; x++) { g[0][x] = T.CAVE_WALL; g[h - 1][x] = T.CAVE_WALL; }
+    for (let y = 0; y < h; y++) { g[y][0] = T.CAVE_WALL; g[y][w - 1] = T.CAVE_WALL; }
+    g[h - 1][9] = T.CAVE_EXIT; g[h - 1][10] = T.CAVE_EXIT;
+    for (const [x, y] of [[5,3],[5,4],[14,3],[14,4],[3,10],[16,11]]) g[y][x] = T.CAVE_WALL;
     return g;
   }
   const Maps = {
     defs: {}, currentId: "overworld",
     init() {
-      this.defs.overworld = { id: "overworld", name: "鲸鱼草地", w: 25, h: 25, tileSize: TILE, grid: buildOverworldGrid(),
-        spawn: { x: 12 * TILE + 16, y: 14 * TILE + 16 },
-        portals: [{ x: 12 * TILE, y: 10 * TILE, w: TILE * 2, h: TILE, to: "house", tx: 6 * TILE + 16, ty: 8 * TILE + 16, label: "进屋" }], entitySlots: [] };
-      this.defs.house = { id: "house", name: "肥鱼小屋", w: 13, h: 11, tileSize: TILE, grid: buildHouseGrid(),
-        spawn: { x: 6 * TILE + 16, y: 8 * TILE + 16 },
-        portals: [{ x: 6 * TILE, y: 10 * TILE, w: TILE, h: TILE, to: "overworld", tx: 12 * TILE + 16, ty: 12 * TILE + 16, label: "出门" }], entitySlots: [] };
+      this.defs.overworld = {
+        id: "overworld", name: "鲸鱼原野", w: WORLD_T, h: WORLD_T, procedural: true,
+        portals: [
+          { x: 396 * TILE, y: 395 * TILE, w: TILE * 2, h: TILE, to: "house", tx: 6 * TILE + 16, ty: 8 * TILE + 16 },
+          { x: 436 * TILE, y: 399 * TILE, w: TILE * 2, h: TILE * 2, to: "cave", tx: 9 * TILE + 16, ty: 13 * TILE + 16 }
+        ],
+        npcs: [
+          { id: "elder", name: "村长老·鲸伯", x: 396 * TILE + 16, y: 402 * TILE + 16 },
+          { id: "merchant", name: "杂货商·小螺", x: 405 * TILE + 16, y: 402 * TILE + 16 },
+          { id: "guard", name: "守卫·鳍叔", x: 402 * TILE + 16, y: 396 * TILE + 16 }
+        ],
+        chests: [
+          { id: "ow_c1", x: 392 * TILE + 16, y: 398 * TILE + 16, gold: 35, item: "key", qty: 1 },
+          { id: "ow_c2", x: 409 * TILE + 16, y: 398 * TILE + 16, gold: 50, item: "potion", qty: 2 },
+          { id: "ow_c3", x: 394 * TILE + 16, y: 405 * TILE + 16, gold: 40, item: "food", qty: 2 }
+        ],
+        stele: { id: "stele", name: "鲸愿石碑", x: 403 * TILE + 16, y: 405 * TILE + 16 },
+        waypoints: [
+          { id: "tp_village", name: "村口锚点", x: 397 * TILE + 16, y: 404 * TILE + 16 },
+          { id: "tp_cave", name: "矿洞口锚点", x: 434 * TILE + 16, y: 401 * TILE + 16 },
+          { id: "tp_north", name: "河岸锚点", x: 400 * TILE + 16, y: 382 * TILE + 16 }
+        ],
+        pickups: [
+          { id: "ow_p1", x: 402 * TILE + 16, y: 404 * TILE + 16, kind: "coin", qty: 12 },
+          { id: "ow_p2", x: 398 * TILE + 16, y: 405 * TILE + 16, kind: "bread", qty: 1 },
+          { id: "ow_p3", x: 406 * TILE + 16, y: 403 * TILE + 16, kind: "coin", qty: 18 }
+        ]
+      };
+      this.defs.house = {
+        id: "house", name: "肥鱼小屋", w: 13, h: 11, tileSize: TILE, grid: buildHouseGrid(),
+        portals: [{ x: 6 * TILE, y: 10 * TILE, w: TILE, h: TILE, to: "overworld", tx: 397 * TILE + 16, ty: 397 * TILE + 16 }],
+        npcs: [],
+        chests: [{ id: "house_c1", x: 8 * TILE + 16, y: 3 * TILE + 16, gold: 60, item: "fish", qty: 2 }],
+        pickups: [{ id: "house_p1", x: 10 * TILE + 16, y: 3 * TILE + 16, kind: "coin", qty: 20 }],
+        waypoints: [], clueTable: { x: 3 * TILE + 16, y: 4 * TILE + 16 }
+      };
+      this.defs.cave = {
+        id: "cave", name: "回声矿洞", w: 20, h: 16, tileSize: TILE, grid: buildCaveGrid(), dark: true,
+        portals: [{ x: 9 * TILE, y: 15 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: 436 * TILE + 32, ty: 403 * TILE }],
+        npcs: [],
+        chests: [{ id: "cave_c1", x: 16 * TILE + 16, y: 4 * TILE + 16, gold: 80, item: "potion", qty: 2 }],
+        pickups: [{ id: "cave_p1", x: 4 * TILE + 16, y: 8 * TILE + 16, kind: "coin", qty: 25 }], waypoints: []
+      };
     },
     current() { return this.defs[this.currentId] || this.defs.overworld; },
-    tileAt(map, tx, ty) { if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return T.TREE; return map.grid[ty][tx]; },
-    isSolidPixel(map, px, py) { return SOLID.has(this.tileAt(map, Math.floor(px / TILE), Math.floor(py / TILE))); },
-    canOccupy(map, x, y, hw, hh) {
-      for (const [px, py] of [[x-hw,y-hh],[x+hw,y-hh],[x-hw,y+hh],[x+hw,y+hh]]) {
-        if (px < 0 || py < 0 || px >= map.w * TILE || py >= map.h * TILE) return false;
-        if (this.isSolidPixel(map, px, py)) return false;
+    tileAt(map, tx, ty) {
+      if (map.procedural) return Terrain.tileAt(tx, ty);
+      if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return T.INDOOR_WALL;
+      return map.grid[ty][tx];
+    },
+    isSolidTile(map, tx, ty) { return SOLID.has(this.tileAt(map, tx, ty)); },
+    canOccupy(map, x, y, hw, up, down) {
+      for (const p of [[x - hw, y - up], [x + hw, y - up], [x - hw, y + down], [x + hw, y + down]]) {
+        const tx = Math.floor(p[0] / TILE), ty = Math.floor(p[1] / TILE);
+        if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return false;
+        if (this.isSolidTile(map, tx, ty)) return false;
       }
       return true;
-    }
-  };
-  const Sprites = {
-    fishFront: null, fishFrontWalk: null, fishSide: null, fishBack: null, fishBackWalk: null, tiles: {},
-    load(url){ const i=new Image(); i.src=url; return i; },
-    init(){
-      this.fishFront=this.load('img/front.png'); this.fishFrontWalk=this.fishFront;
-      this.fishSide=this.load('img/side.png');
-      this.fishBack=this.load('img/back.png'); this.fishBackWalk=this.fishBack;
-      this.buildTiles();
     },
-    buildTiles(){
-      const mk=fn=>{const c=document.createElement('canvas');c.width=32;c.height=32;fn(c.getContext('2d'));return c;};
-      this.tiles[T.GRASS]=mk(ctx=>{ctx.fillStyle='#3b7a57';ctx.fillRect(0,0,32,32);ctx.fillStyle='#4e9a6b';for(let i=0;i<6;i++){const x=(i*7+3)%30,y=(i*11+5)%30;ctx.fillRect(x,y,2,3);ctx.fillRect(x+1,y-1,1,1);}ctx.fillStyle='#2d5f43';for(let i=0;i<4;i++){const x=(i*9+11)%30,y=(i*13+9)%30;ctx.fillRect(x,y,3,1);}});
-      this.tiles[T.PATH]=mk(ctx=>{ctx.fillStyle='#b86f50';ctx.fillRect(0,0,32,32);ctx.fillStyle='#d98a4b';ctx.fillRect(2,3,5,3);ctx.fillRect(18,8,6,3);ctx.fillRect(9,20,5,3);ctx.fillStyle='#8f563b';ctx.fillRect(12,5,4,2);ctx.fillRect(4,14,5,2);ctx.fillRect(22,22,5,3);});
-      this.tiles[T.STONE]=mk(ctx=>{ctx.fillStyle='#3b7a57';ctx.fillRect(0,0,32,32);ctx.fillStyle='#141830';ctx.fillRect(5,8,22,18);ctx.fillStyle='#566c86';ctx.fillRect(6,9,20,16);ctx.fillStyle='#94b0c2';ctx.fillRect(8,10,12,6);ctx.fillStyle='#cbd8f0';ctx.fillRect(9,11,6,3);ctx.fillStyle='#334155';ctx.fillRect(8,20,16,4);});
-      this.tiles[T.TREE]=mk(ctx=>{ctx.fillStyle='#3b7a57';ctx.fillRect(0,0,32,32);ctx.fillStyle='#141830';ctx.fillRect(13,20,7,10);ctx.fillStyle='#7a4812';ctx.fillRect(14,21,5,8);ctx.fillStyle='#141830';ctx.fillRect(4,4,24,20);ctx.fillRect(7,2,18,24);ctx.fillStyle='#1f6f43';ctx.fillRect(6,5,20,18);ctx.fillStyle='#2e9b5c';ctx.fillRect(8,6,14,10);ctx.fillStyle='#5ce1e6';ctx.fillRect(10,8,4,3);ctx.fillRect(16,11,3,3);});
-      this.tiles[T.WATER]=mk(ctx=>{ctx.fillStyle='#1e5aa8';ctx.fillRect(0,0,32,32);ctx.fillStyle='#3b7dd8';ctx.fillRect(2,4,12,3);ctx.fillRect(18,12,10,3);ctx.fillRect(6,22,14,3);ctx.fillStyle='#5ce1e6';ctx.fillRect(4,5,5,1);ctx.fillRect(20,13,4,1);});
-      this.tiles[T.HOUSE_WALL]=mk(ctx=>{ctx.fillStyle='#141830';ctx.fillRect(0,0,32,32);ctx.fillStyle='#23325c';ctx.fillRect(2,2,28,28);ctx.fillStyle='#3f60c4';ctx.fillRect(4,4,24,12);ctx.fillStyle='#6894f0';ctx.fillRect(6,6,12,4);ctx.fillStyle='#ffcd75';ctx.fillRect(4,18,24,3);ctx.fillStyle='#d9a036';ctx.fillRect(4,21,24,6);});
-      this.tiles[T.HOUSE_DOOR]=mk(ctx=>{ctx.fillStyle='#141830';ctx.fillRect(0,0,32,32);ctx.fillStyle='#7a4812';ctx.fillRect(3,2,26,28);ctx.fillStyle='#b86f50';ctx.fillRect(5,4,22,24);ctx.fillStyle='#d98a4b';ctx.fillRect(7,6,8,20);ctx.fillStyle='#ffcd75';ctx.fillRect(21,15,4,4);});
-      this.tiles[T.INDOOR_FLOOR]=mk(ctx=>{ctx.fillStyle='#8f563b';ctx.fillRect(0,0,32,32);ctx.fillStyle='#b86f50';ctx.fillRect(0,2,32,6);ctx.fillRect(0,14,32,6);ctx.fillStyle='#663931';ctx.fillRect(0,9,32,2);ctx.fillRect(0,21,32,2);ctx.fillRect(15,2,2,7);ctx.fillRect(7,14,2,7);});
-      this.tiles[T.INDOOR_WALL]=mk(ctx=>{ctx.fillStyle='#141830';ctx.fillRect(0,0,32,32);ctx.fillStyle='#334155';ctx.fillRect(2,2,28,28);ctx.fillStyle='#475569';ctx.fillRect(4,4,24,12);ctx.fillStyle='#64748b';ctx.fillRect(6,6,10,4);});
-      this.tiles[T.TABLE]=mk(ctx=>{ctx.fillStyle='#8f563b';ctx.fillRect(0,0,32,32);ctx.fillStyle='#141830';ctx.fillRect(3,5,26,22);ctx.fillStyle='#b86f50';ctx.fillRect(5,7,22,16);ctx.fillStyle='#ffcd75';ctx.fillRect(7,9,8,4);ctx.fillStyle='#5ce1e6';ctx.fillRect(18,10,6,5);});
+    findSafeSpot(map, x, y, hw, up, down) {
+      if (this.canOccupy(map, x, y, hw, up, down)) return { x, y };
+      const maxR = Math.max(map.w, map.h);
+      for (let r = 1; r <= maxR; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        const nx = x + dx * TILE, ny = y + dy * TILE;
+        if (nx < 0 || ny < 0 || nx >= map.w * TILE || ny >= map.h * TILE) continue;
+        if (this.canOccupy(map, nx, ny, hw, up, down)) return { x: nx, y: ny };
+      }
+      return { x, y };
+    },
+    getChests(map) { return map.id === "overworld" ? (map.chests || []).concat(Terrain.worldChests || []) : (map.chests || []); },
+    getPickups(map) { return map.id === "overworld" ? (map.pickups || []).concat(Terrain.worldPickups || []) : (map.pickups || []); }
+  };
+  const AudioFX = {
+    ctx: null,
+    init() { if (this.ctx) return; try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } catch (e) { this.ctx = null; } },
+    tone(freq1, freq2, dur, type, vol) {
+      if (!this.ctx) return;
+      if (this.ctx.state === "suspended") { try { this.ctx.resume(); } catch (e) {} }
+      try {
+        const t = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = type || "square"; osc.frequency.setValueAtTime(freq1, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq2), t + dur);
+        gain.gain.setValueAtTime(vol || 0.06, t); gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(t); osc.stop(t + dur + 0.02);
+      } catch (e) {}
+    },
+    play(name) {
+      this.init(); if (!this.ctx) return;
+      const map = { attack:[340,160,0.08,"square",0.05], heavy:[120,60,0.14,"sawtooth",0.08], hit:[190,90,0.06,"sawtooth",0.05], hurt:[150,70,0.14,"sawtooth",0.06], block:[420,300,0.09,"square",0.06], coin:[880,1320,0.1,"sine",0.05], pickup:[660,880,0.08,"square",0.05], buy:[660,660,0.08,"sine",0.05], eat:[240,340,0.1,"square",0.05], potion:[520,820,0.14,"triangle",0.06], quest:[523,784,0.22,"square",0.06], chest:[440,990,0.18,"square",0.06], up:[600,1200,0.18,"triangle",0.06], error:[160,120,0.1,"square",0.05] };
+      const c = map[name] || map.pickup; this.tone(c[0], c[1], c[2], c[3], c[4]);
     }
   };
-
+  const DIGITS = { "0":["111","101","101","101","111"],"1":["010","110","010","010","111"],"2":["111","001","111","100","111"],"3":["111","001","111","001","111"],"4":["101","101","111","001","001"],"5":["111","100","111","001","111"],"6":["111","100","111","101","111"],"7":["111","001","010","010","010"],"8":["111","101","111","101","111"],"9":["111","101","111","001","111"],"-":["000","000","111","000","000"],"+":["000","010","111","010","000"] };
+  function makeMonster(id, type, x, y, mapId) {
+    const base = { slime:{ hp:26, atk:6, speed:32, gold:9, name:"史莱姆" }, bat:{ hp:20, atk:8, speed:56, gold:11, name:"蝙蝠" }, skeleton:{ hp:48, atk:13, speed:36, gold:22, name:"骷髅" } }[type] || { hp:26, atk:6, speed:32, gold:9, name:"史莱姆" };
+    let name = base.name, spriteKey = type, element = null, horned = false, maxHp = base.hp;
+    const keys = Object.keys(SLIME_ELEMENTS);
+    element = keys[Math.floor(Math.random() * keys.length)];
+    if (type === "slime") {
+      horned = Math.random() < 0.25;
+      if (horned) { maxHp = base.hp * 2; name = "大" + SLIME_ELEMENTS[element].name; }
+      else name = SLIME_ELEMENTS[element].name;
+      spriteKey = "slime_" + element + (horned ? "_horn" : "");
+    } else {
+      const elName = { water:"水", fire:"火", grass:"草", thunder:"雷", ice:"冰" }[element];
+      name = elName + base.name;
+      spriteKey = type + "_" + element;
+    }
+    return { id, mapId, type, name, element, spriteKey, x, y, spawnX: x, spawnY: y, hp: maxHp, maxHp, atk: base.atk, speed: base.speed, gold: horned ? base.gold * 2 : base.gold, alive: true, hitCd: 0, aiTimer: 0, flash: 0, phase: Math.random() * 6, frozen: 0, burn: 0 };
+  }
+  function getAtkMul() {
+    const d = Save.data;
+    if (d && d.buffs && d.buffs.atkUntil && Date.now() < d.buffs.atkUntil) return d.buffs.atkMul || 1;
+    return 1;
+  }
+  function applyFoodBuff(which) {
+    const d = Save.data; if (!d) return;
+    if (!d.buffs) d.buffs = { atkMul: 1, atkUntil: 0 };
+    if (which === "food") { d.buffs.atkMul = 1.2; d.buffs.atkUntil = Date.now() + 60000; UI.showToast("吃面包：攻击+20%（60秒）"); }
+    else { d.buffs.atkMul = 1.35; d.buffs.atkUntil = Date.now() + 90000; d.hp = clamp(d.hp + 30, 0, d.maxHp); UI.showToast("吃烤鱼：攻击+35%（90秒），生命+30"); }
+    AudioFX.play("eat"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+  }
+  function gainExp(n) {
+    const d = Save.data; if (!d) return;
+    d.exp = (d.exp || 0) + n;
+    while (d.exp >= d.expNext) {
+      d.exp -= d.expNext; d.level++; d.expNext = 50 + (d.level - 1) * 30;
+      d.maxHp += 12; d.hp = d.maxHp; d.maxStamina += 6; d.stamina = d.maxStamina;
+      UI.showToast("升级！Lv." + d.level + " 生命上限+12 体力上限+6");
+      AudioFX.play("up");
+      Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: 70, arc: Math.PI * 2, color: "#fde047" });
+      for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; Combat.addParticle(Player.x + Math.cos(a) * 30, Player.y - 10 + Math.sin(a) * 30, "#fde047", 2); }
+    }
+    Save.markDirty();
+  }
+  const Combat = {
+    monsters: [], particles: [], floats: [], projectiles: [], slashes: [],
+    attackCd: 0, attackAnim: 0, attackDir: "down", spawnTimer: 0,
+    loadMapMonsters(map) {
+      this.monsters = []; this.particles = []; this.floats = []; this.projectiles = []; this.slashes = []; this.spawnTimer = 0;
+      if (map.id === "overworld") {
+        this.monsters.push(makeMonster("ow_s1", "slime", 404 * TILE + 16, 408 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("ow_s2", "slime", 394 * TILE + 16, 408 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("ow_s3", "slime", 408 * TILE + 16, 394 * TILE + 16, map.id));
+      } else if (map.id === "cave") {
+        this.monsters.push(makeMonster("cv_b1", "bat", 6 * TILE + 16, 4 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("cv_s1", "skeleton", 13 * TILE + 16, 6 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("cv_s2", "skeleton", 15 * TILE + 16, 10 * TILE + 16, map.id));
+      }
+    },
+    addParticle(x, y, color, count) {
+      for (let i = 0; i < count; i++) this.particles.push({ x, y, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70 - 15, life: 0.3 + Math.random() * 0.25, maxLife: 0.55, color });
+    },
+    addFloat(text, x, y, color) { this.floats.push({ text: String(text), x, y, color: color || "#ffffff", life: 0.65, maxLife: 0.65 }); },
+    attack() {
+      if (UI.modalOpen) return;
+      if (this.attackCd > 0) return;
+      const d = Save.data; if (!d) return;
+      if (Player.blocking) { UI.showToast("格挡中无法攻击"); return; }
+      const w = WEAPONS[d.weaponId] || WEAPONS.sword1;
+      const step = Player.comboTimer > 0 ? (Player.comboStep + 1) % 3 : 0;
+      this.attackCd = w.cd[step];
+      Player.comboStep = step; Player.comboTimer = w.cd[step] + 0.5;
+      this.attackAnim = 0.18; this.attackDir = Player.dir;
+      AudioFX.play(step === 2 ? "heavy" : "attack");
+      Renderer.shake(step === 2 ? 3 : 1, step === 2 ? 0.14 : 0.07);
+      Renderer.addSlash(Player.x, Player.y - 10, Player.dir, step, w);
+      const dmg = Math.round(((w.dmg[step] || w.dmg[0]) + (d.inventory.swordLv - 1) * 2) * getAtkMul());
+      const dv = Player.getDirVec();
+      if (w.kind === "melee") {
+        const reach = w.reach * (step === 2 ? 1.18 : 1), halfArc = (w.arc * (step === 2 ? 1.15 : 1)) / 2;
+        let hitAny = false;
+        const map = Maps.current();
+        for (const m of this.monsters) {
+          if (!m.alive) continue;
+          const dx = m.x - Player.x, dy = m.y - Player.y, dd = Math.hypot(dx, dy);
+          if (dd > reach + 10) continue;
+          const dot = dd < 22 ? 1 : (dx * dv.x + dy * dv.y) / Math.max(1, dd);
+          if (Math.acos(clamp(dot, -1, 1)) > halfArc) continue;
+          hitAny = true; this.damageMonster(m, dmg, dv, step, map, w.element);
+        }
+        if (!hitAny) this.addParticle(Player.x + dv.x * 20, Player.y - 10 + dv.y * 20, "#ffffff", 3);
+      } else {
+        const count = step === 2 ? 3 : 1;
+        for (let i = 0; i < count; i++) {
+          const ang = step === 2 ? (i - 1) * 0.22 : 0;
+          const cs = Math.cos(ang), sn = Math.sin(ang);
+          this.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * w.speed, vy: (dv.x * sn + dv.y * cs) * w.speed, life: 1.3, radius: step === 2 ? 9 : 7, dmg, color: w.color, element: w.element, heavy: step === 2 });
+        }
+      }
+      Save.markDirty();
+    },
+    damageMonster(m, dmg, dv, step, map, atkElem) {
+      const d = Save.data;
+      const rx = getReaction(atkElem, m.element);
+      let total = dmg;
+      if (rx) {
+        total = Math.round(dmg * (rx.mult || 1));
+        const rcol = { "蒸发":"#93c5fd", "融化":"#f9a8d4", "超载":"#fb7185", "感电":"#c084fc", "绽放":"#86efac", "燃烧":"#fb923c", "冻结":"#7dd3fc", "超导":"#e9d5ff" }[rx.name] || "#fde047";
+        this.addFloat(rx.name, m.x, m.y - 44, rcol);
+        this.addParticle(m.x, m.y - 10, rcol, 14);
+        if (rx.freeze) m.frozen = Math.max(m.frozen || 0, rx.freeze);
+        if (rx.burn) m.burn = Math.max(m.burn || 0, rx.burn);
+        if (rx.aoe || rx.bloom) {
+          const rr = rx.aoe || rx.bloom;
+          for (const o of this.monsters) {
+            if (o === m || !o.alive) continue;
+            if (dist(o, m) < 70) { o.hp -= Math.round(total * 0.5); o.flash = 0.14; this.addFloat("-" + Math.round(total * 0.5), o.x, o.y - 22, rcol); }
+          }
+        }
+        if (rx.chain) {
+          let n = 0;
+          for (const o of this.monsters) {
+            if (o === m || !o.alive || n >= 2) continue;
+            if (dist(o, m) < 90) { o.hp -= rx.chain; o.flash = 0.14; this.addFloat("-" + rx.chain, o.x, o.y - 22, "#c084fc"); n++; }
+          }
+        }
+        Renderer.shake(2, 0.1);
+      }
+      m.hp -= total; m.flash = 0.14;
+      this.addParticle(m.x, m.y - 10, step === 2 ? "#fde047" : "#e0f2fe", step === 2 ? 12 : 6);
+      this.addFloat((total > 0 ? "-" : "") + total, m.x, m.y - 22, "#fde047");
+      AudioFX.play("hit");
+      const knock = step === 2 ? 18 : 10, dd = Math.hypot(dv.x, dv.y) || 1;
+      const kx = (dv.x / dd) * knock, ky = (dv.y / dd) * knock;
+      if (Maps.canOccupy(map, m.x + kx, m.y, 6, 10, 2)) m.x += kx;
+      if (Maps.canOccupy(map, m.x, m.y + ky, 6, 10, 2)) m.y += ky;
+      if (m.hp <= 0) {
+        m.alive = false;
+        d.gold += m.gold;
+        gainExp(m.type === "skeleton" ? 18 : (m.type === "bat" ? 10 : 8));
+        Quest.onMonsterKilled(m.type);
+        this.addFloat("+" + m.gold, m.x, m.y - 32, "#fde047");
+        this.addParticle(m.x, m.y - 10, "#5ce1e6", 10);
+        const roll = Math.random();
+        let extra = "";
+        if (roll < 0.3) { d.inventory.potion++; extra = "，掉落红药水"; }
+        else if (roll < 0.55) { d.inventory.food++; extra = "，掉落面包"; }
+        else if (roll < 0.65) { d.inventory.key++; extra = "，掉落钥匙"; }
+        else if (roll < 0.78) { d.artifacts.push(rollArtifact()); extra = "，掉落圣遗物"; }
+        else if (roll < 0.98) { d.inventory.stamina = (d.inventory.stamina || 0) + 1; extra = "，掉落体力结晶"; }
+        UI.showToast("击败" + m.name + "！金币+" + m.gold + extra);
+        AudioFX.play("coin"); Save.markDirty();
+      } else UI.showToast((rx ? rx.name + "！" : "") + (step === 2 ? "重击命中" : "命中") + m.name + " -" + total);
+    },
+    trySpawnNearPlayer(map) {
+      if (map.id !== "overworld") return;
+      if (this.monsters.filter(m => m.alive).length >= 7) return;
+      const d = Save.data, safeRadius = 10.5 * TILE;
+      if (dist(Player, { x: CENTER_T * TILE + 16, y: CENTER_T * TILE + 16 }) < safeRadius) return;
+      const ang = Math.random() * Math.PI * 2, r = (5 + Math.random() * 6) * TILE;
+      const sx = Player.x + Math.cos(ang) * r, sy = Player.y + Math.sin(ang) * r;
+      const t = Maps.tileAt(map, Math.floor(sx / TILE), Math.floor(sy / TILE));
+      if (!new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.BRIDGE]).has(t)) return;
+      let type = "slime"; const roll = Math.random();
+      if (d.questStage === 2) type = roll < 0.85 ? "slime" : "bat";
+      else if (d.questStage === 4) type = roll < 0.78 ? "skeleton" : "bat";
+      else type = roll < 0.45 ? "slime" : (roll < 0.78 ? "bat" : "skeleton");
+      this.monsters.push(makeMonster("dyn_" + Date.now() + "_" + Math.floor(Math.random() * 9999), type, sx, sy, map.id));
+    },
+    update(dt, map) {
+      if (this.attackCd > 0) this.attackCd -= dt;
+      if (this.attackAnim > 0) this.attackAnim -= dt;
+      const d = Save.data;
+      for (let i = this.projectiles.length - 1; i >= 0; i--) {
+        const p = this.projectiles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        let hit = false;
+        for (const m of this.monsters) {
+          if (m.alive && Math.hypot(m.x - p.x, m.y - p.y) < p.radius + 11) {
+            const len = Math.hypot(p.vx, p.vy) || 1;
+            this.damageMonster(m, p.dmg, { x: p.vx / len, y: p.vy / len }, p.heavy ? 2 : 0, map, p.element); hit = true; break;
+          }
+        }
+        const out = p.x < 0 || p.y < 0 || p.x >= map.w * TILE || p.y >= map.h * TILE;
+        if (hit || p.life <= 0 || out || Maps.isSolidTile(map, Math.floor(p.x / TILE), Math.floor(p.y / TILE))) {
+          if (hit || p.life <= 0) this.addParticle(p.x, p.y, p.color, 6);
+          this.projectiles.splice(i, 1);
+        }
+      }
+      if (map.id === "overworld") {
+        this.spawnTimer += dt;
+        if (this.spawnTimer > 1.6) { this.spawnTimer = 0; this.trySpawnNearPlayer(map); }
+        for (let i = this.monsters.length - 1; i >= 0; i--) if (dist(Player, this.monsters[i]) > 26 * TILE) this.monsters.splice(i, 1);
+      }
+      for (const m of this.monsters) {
+        if (!m.alive) continue;
+        if (m.flash > 0) m.flash -= dt;
+        if (m.hitCd > 0) m.hitCd -= dt;
+        if (m.burn > 0) {
+          m.burn -= dt;
+          m.burnTick = (m.burnTick || 0) + dt;
+          if (m.burnTick >= 0.5) { m.burnTick -= 0.5; m.hp -= 5; m.flash = 0.1; this.addFloat("-5", m.x, m.y - 20, "#fb923c"); if (m.hp <= 0) { m.alive = false; d.gold += m.gold; Quest.onMonsterKilled(m.type); continue; } }
+        }
+        if (m.frozen > 0) { m.frozen -= dt; continue; }
+        const dm = dist(Player, m);
+        if (dm < 145) {
+          const dx = Player.x - m.x, dy = Player.y - m.y, len = Math.max(1, Math.hypot(dx, dy));
+          const nx = m.x + (dx / len) * m.speed * dt, ny = m.y + (dy / len) * m.speed * dt;
+          if (m.type === "bat" || Maps.canOccupy(map, nx, m.y, 6, 10, 2)) m.x = nx;
+          if (m.type === "bat" || Maps.canOccupy(map, m.x, ny, 6, 10, 2)) m.y = ny;
+          if (dm < 24 && m.hitCd <= 0 && Player.invuln <= 0) {
+            m.hitCd = 1.0;
+            let dmg = m.atk;
+            if (Player.blocking && d.stamina > 0) {
+              dmg = Math.max(1, Math.round(dmg * 0.25));
+              d.stamina = clamp(d.stamina - 8, 0, d.maxStamina);
+              Player.invuln = 0.35;
+              this.addFloat("格挡 -" + dmg, Player.x, Player.y - 30, "#93c5fd");
+              AudioFX.play("block"); Renderer.shake(2, 0.1);
+              UI.showToast("盾牌格挡！仅受 " + dmg + " 伤害");
+            } else {
+              Player.invuln = 0.55; Player.hurtFlash = 0.25;
+              this.addParticle(Player.x, Player.y - 10, "#ef4444", 8);
+              this.addFloat("-" + dmg, Player.x, Player.y - 30, "#ff7b89");
+              AudioFX.play("hurt"); UI.showToast(m.name + "攻击你 -" + dmg);
+            }
+            d.hp = clamp(d.hp - dmg, 0, d.maxHp);
+            if (d.hp <= 0) {
+              d.hp = Math.floor(d.maxHp * 0.5); d.gold = Math.max(0, d.gold - 5);
+              Player.x = 400 * TILE + 16; Player.y = 401 * TILE + 16;
+              Maps.currentId = "overworld"; d.mapId = "overworld"; d.x = Player.x; d.y = Player.y;
+              Combat.loadMapMonsters(Maps.current());
+              UI.showToast("肥鱼倒下被救回村庄！损失5金币，永不结束");
+            }
+            Save.markDirty();
+          }
+        }
+        if (m.type === "bat") {
+          m.aiTimer += dt;
+          if (m.aiTimer > 2.2) { m.aiTimer = 0; m.x += (Math.random() - 0.5) * 18; m.y += (Math.random() - 0.5) * 18; }
+        }
+      }
+      for (let i = this.particles.length - 1; i >= 0; i--) { const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) this.particles.splice(i, 1); }
+      for (let i = this.floats.length - 1; i >= 0; i--) { const f = this.floats[i]; f.y -= 18 * dt; f.life -= dt; if (f.life <= 0) this.floats.splice(i, 1); }
+      for (let i = Renderer.slashes.length - 1; i >= 0; i--) { const s = Renderer.slashes[i]; s.t += dt; if (s.t >= s.dur) Renderer.slashes.splice(i, 1); }
+    }
+  };
   const Player = {
-    x: 12 * TILE + 16, y: 14 * TILE + 16, speed: 120, halfW: 8, halfH: 8,
-    dir: "down", moving: false, animTime: 0, portalCooldown: 0,
-    syncFromSave() { if (!Save.data) return; this.x = Save.data.x; this.y = Save.data.y; this.dir = Save.data.dir || "down"; },
+    x: 400 * TILE + 16, y: 401 * TILE + 16, speed: 125, dir: "down", moving: false, animTime: 0,
+    portalCooldown: 0, hurtFlash: 0, invuln: 0, blocking: false, comboStep: 0, comboTimer: 0, swimming: false,
+    syncFromSave() {
+      if (!Save.data) return;
+      this.x = Save.data.x; this.y = Save.data.y; this.dir = Save.data.dir || "down";
+      this.hurtFlash = 0; this.invuln = 0; this.portalCooldown = 0.5; this.comboStep = 0; this.comboTimer = 0; this.blocking = false;
+      const map = Maps.current(), safe = Maps.findSafeSpot(map, this.x, this.y, 7, 10, 2);
+      this.x = safe.x; this.y = safe.y;
+    },
+    getDirVec() {
+      if (this.dir === "up") return { x: 0, y: -1 };
+      if (this.dir === "down") return { x: 0, y: 1 };
+      if (this.dir === "left") return { x: -1, y: 0 };
+      return { x: 1, y: 0 };
+    },
+    changeMap(toId, tx, ty) {
+      const destMap = Maps.defs[toId] || Maps.defs.overworld;
+      const safe = Maps.findSafeSpot(destMap, tx, ty, 7, 10, 2);
+      Maps.currentId = destMap.id; this.x = safe.x; this.y = safe.y; this.portalCooldown = 0.9;
+      Save.data.mapId = destMap.id; Save.data.x = safe.x; Save.data.y = safe.y;
+      Combat.loadMapMonsters(destMap);
+      Save.markDirty(); Save.saveNow(true);
+      UI.showToast("进入：" + destMap.name);
+      AudioFX.play("quest");
+    },
     update(dt, map) {
       if (this.portalCooldown > 0) this.portalCooldown -= dt;
+      if (this.hurtFlash > 0) this.hurtFlash -= dt;
+      if (this.invuln > 0) this.invuln -= dt;
+      if (this.comboTimer > 0) { this.comboTimer -= dt; if (this.comboTimer <= 0) { this.comboStep = 0; this.comboTimer = 0; } }
+      const d = Save.data;
+      if (Input.blockHeld && d.stamina > 1) { this.blocking = true; d.stamina = clamp(d.stamina - dt * 12, 0, d.maxStamina); }
+      else this.blocking = false;
       const mx = Input.moveX, my = Input.moveY, mag = Math.hypot(mx, my);
-      if (mag > 0.08 && Save.data.stamina > 1) {
-        const nx = mx / Math.max(1, mag), ny = my / Math.max(1, mag);
-        const dx = nx * this.speed * dt, dy = ny * this.speed * dt;
-        if (Math.abs(dx) > Math.abs(dy)) this.dir = dx > 0 ? "right" : "left"; else this.dir = dy > 0 ? "down" : "up";
-        if (Maps.canOccupy(map, this.x + dx, this.y, this.halfW, this.halfH)) this.x += dx;
-        if (Maps.canOccupy(map, this.x, this.y + dy, this.halfW, this.halfH)) this.y += dy;
+      const feetTile = Maps.tileAt(map, Math.floor(this.x / TILE), Math.floor((this.y + 2) / TILE));
+      this.swimming = (feetTile === T.WATER || feetTile === T.DEEP);
+      const running = this.swimming ? false : (this.blocking ? false : (mag > 0.6 || Input.runHeld));
+      this.running = running && mag > 0.08;
+      if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 6 : 2.5), 0, d.maxStamina);
+      if (mag > 0.08 && d.stamina > 1) {
+        const nxv = mx / Math.max(1, mag), nyv = my / Math.max(1, mag);
+        let slow = this.running ? 1.55 : 1;
+        if (this.swimming) slow = 0.55;
+        if (this.blocking) slow = 0.55; else if (d.stamina < 5) slow = 0.65;
+        if (this.swimming && d.stamina <= 1) slow = 0.3;
+        const dx = nxv * this.speed * slow * dt, dy = nyv * this.speed * slow * dt;
+        if (!this.blocking) { if (Math.abs(dx) > Math.abs(dy)) this.dir = dx > 0 ? "right" : "left"; else this.dir = dy > 0 ? "down" : "up"; }
+        if (Maps.canOccupy(map, this.x + dx, this.y, 7, 10, 2)) this.x += dx;
+        if (Maps.canOccupy(map, this.x, this.y + dy, 7, 10, 2)) this.y += dy;
         this.moving = true; this.animTime += dt * 8;
-        Save.data.stamina = clamp(Save.data.stamina - dt * 2.5, 0, Save.data.maxStamina);
+        if (this.blocking) d.stamina = clamp(d.stamina - dt * 4, 0, d.maxStamina);
+        if (this.running) d.stamina = clamp(d.stamina - dt * 9, 0, d.maxStamina);
       } else {
         this.moving = false; this.animTime = 0;
-        Save.data.stamina = clamp(Save.data.stamina + dt * 8, 0, Save.data.maxStamina);
+        if (!this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 9, 0, d.maxStamina);
       }
       if (this.portalCooldown <= 0) {
         for (const p of map.portals || []) {
-          if (this.x >= p.x && this.x <= p.x + p.w && this.y >= p.y && this.y <= p.y + p.h) {
-            Maps.currentId = p.to; this.x = p.tx; this.y = p.ty; this.portalCooldown = 0.8;
-            Save.data.mapId = Maps.currentId; Save.data.x = this.x; Save.data.y = this.y;
-            Save.markDirty(); Save.saveNow(true); UI.showToast("进入：" + Maps.current().name); break;
-          }
+          if (this.x >= p.x && this.x <= p.x + p.w && this.y >= p.y - 6 && this.y <= p.y + p.h + 4) { this.changeMap(p.to, p.tx, p.ty); break; }
+        }
+      }
+      if (this.swimming && mag > 0.08) {
+        // 靠近岸边自动上岸
+        const nxv = mx / Math.max(1, mag), nyv = my / Math.max(1, mag);
+        const nx = Math.floor((this.x + nxv * (TILE * 0.9)) / TILE), ny = Math.floor((this.y + nyv * (TILE * 0.9)) / TILE);
+        const nt = Maps.tileAt(map, nx, ny);
+        if (!SOLID.has(nt) && nt !== T.WATER && nt !== T.DEEP) {
+          const cxp = (Math.floor((this.x + nxv * TILE) / TILE)) * TILE + TILE / 2;
+          const cyp = (Math.floor((this.y + nyv * TILE) / TILE)) * TILE + TILE / 2;
+          if (Maps.canOccupy(map, cxp, cyp, 7, 10, 2)) { this.x = cxp; this.y = cyp; }
         }
       }
       Save.data.x = this.x; Save.data.y = this.y; Save.data.dir = this.dir;
     }
   };
   const Input = {
-    moveX: 0, moveY: 0, keys: {}, joyActive: false, joyId: null,
+    moveX: 0, moveY: 0, keys: {}, joyActive: false, joyId: null, blockHeld: false, runHeld: false,
     init() {
-      const zone = $("joy-zone"), knob = $("joy-knob"), maxR = 34;
+      const zone = $("joy-zone"), knob = $("joy-knob"), maxR = 34, dead = 0.12;
       const updateJoy = (cx0, cy0) => {
-        const rect = zone.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-        let dx = cx0 - cx, dy = cy0 - cy; const d = Math.hypot(dx, dy);
-        if (d > maxR) { dx = dx / d * maxR; dy = dy / d * maxR; }
-        knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-        this.moveX = dx / maxR; this.moveY = dy / maxR;
+        const rect = zone.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        let dx = cx0 - cx, dy = cy0 - cy; const dd = Math.hypot(dx, dy);
+        if (dd > maxR) { dx = dx / dd * maxR; dy = dy / dd * maxR; }
+        knob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
+        let nx = dx / maxR, ny = dy / maxR; const nm = Math.hypot(nx, ny);
+        if (nm < dead) { nx = 0; ny = 0; } else { const sc = (nm - dead) / (1 - dead); nx = (nx / nm) * sc; ny = (ny / nm) * sc; }
+        this.moveX = nx; this.moveY = ny;
       };
       const resetJoy = () => { this.joyActive = false; this.joyId = null; this.moveX = 0; this.moveY = 0; knob.style.transform = "translate(-50%, -50%)"; };
-      zone.addEventListener("pointerdown", e => { e.preventDefault(); this.joyActive = true; this.joyId = e.pointerId; zone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+      zone.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); this.joyActive = true; this.joyId = e.pointerId; try { zone.setPointerCapture(e.pointerId); } catch (err) {} updateJoy(e.clientX, e.clientY); });
       zone.addEventListener("pointermove", e => { if (!this.joyActive || e.pointerId !== this.joyId) return; updateJoy(e.clientX, e.clientY); });
       zone.addEventListener("pointerup", e => { if (e.pointerId === this.joyId) resetJoy(); });
       zone.addEventListener("pointercancel", e => { if (e.pointerId === this.joyId) resetJoy(); });
-      window.addEventListener("keydown", e => { this.keys[e.key.toLowerCase()] = true; });
-      window.addEventListener("keyup", e => { this.keys[e.key.toLowerCase()] = false; });
-      $("btn-atk").addEventListener("click", () => Events.emit("action:attack"));
-      $("btn-int").addEventListener("click", () => Events.emit("action:interact"));
-      $("btn-eat").addEventListener("click", () => UI.useFood());
+      const bindAct = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; fn(); });
+      bindAct($("btn-atk"), () => Combat.attack());
+      bindAct($("btn-int"), () => GameInteract());
+      bindAct($("btn-eat"), () => UI.useFood());
+      const blockBtn = $("btn-block");
+      blockBtn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.blockHeld = true; blockBtn.style.background = "rgba(37,99,235,.85)"; try { blockBtn.setPointerCapture(e.pointerId); } catch (err) {} });
+      const unblock = () => { this.blockHeld = false; blockBtn.style.background = "rgba(37,99,235,.9)"; };
+      blockBtn.addEventListener("pointerup", unblock); blockBtn.addEventListener("pointercancel", unblock); blockBtn.addEventListener("pointerleave", unblock);
+      window.addEventListener("blur", () => { this.blockHeld = false; });
+      window.addEventListener("keydown", e => {
+        const k = e.key.toLowerCase(); this.keys[k] = true;
+        if (k === "escape" && UI.modalOpen) { UI.closeModal(); return; }
+        if (k === "k") this.blockHeld = true;
+        if (k === "shift") this.runHeld = true;
+        if (e.repeat || UI.modalOpen || !Auth.currentUser) return;
+        AudioFX.init();
+        if (k === " " || k === "j") { e.preventDefault(); Combat.attack(); }
+        else if (k === "e") GameInteract();
+        else if (k === "f") UI.useFood();
+        else if (k === "m") UI.openMap();
+      });
+      window.addEventListener("keyup", e => { const k = e.key.toLowerCase(); this.keys[k] = false; if (k === "k") this.blockHeld = false; if (k === "shift") this.runHeld = false; });
     },
     pollKeyboard() {
       if (this.joyActive) return;
+      if (UI.modalOpen || !Auth.currentUser) { this.moveX = 0; this.moveY = 0; return; }
       let x = 0, y = 0;
       if (this.keys["a"] || this.keys["arrowleft"]) x -= 1;
       if (this.keys["d"] || this.keys["arrowright"]) x += 1;
@@ -355,57 +1333,621 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
       this.moveX = m > 0 ? x / m : 0; this.moveY = m > 0 ? y / m : 0;
     }
   };
-
+  const STORY = {
+    elderIntro: [
+      { who:"村长老·鲸伯", text:"肥鱼，你可算来了。" },
+      { who:"村长老·鲸伯", text:"这几个月原野不太对劲：夜里总有东西在林子里走动，连灯都亮得邪门。" },
+      { who:"村长老·鲸伯", text:"我年纪大了，走不动远路。年轻一辈里，能指望的只有你。" },
+      { who:"村长老·鲸伯", text:"先回你北边那间小屋，桌上留着一张旧纸条。看完再来找我。" },
+      { who:"村长老·鲸伯", text:"记住，别一个人往东边矿洞跑。" }
+    ],
+    clueNote: [
+      { who:"旧纸条", text:"（纸角发黄，字迹很急）" },
+      { who:"旧纸条", text:"「矿洞的灯又亮了，不是我们点的。」" },
+      { who:"旧纸条", text:"「有人在洞里埋了东西，别让长老知道。」" },
+      { who:"旧纸条", text:"（背面画着一个歪歪的鲸鱼记号）" }
+    ],
+    elderReport: [
+      { who:"村长老·鲸伯", text:"旧纸条？让我看看……" },
+      { who:"村长老·鲸伯", text:"这字是小螺的父亲留下的。他十年前进过矿洞，再没出来。" },
+      { who:"村长老·鲸伯", text:"看来洞里确实有东西。你愿意的话，去外围清几只史莱姆，先练练手。" },
+      { who:"村长老·鲸伯", text:"回来找我。后面的事，我慢慢跟你说。" }
+    ],
+    elderWait: [
+      { who:"村长老·鲸伯", text:"小屋就在北边，门口有土路。先去把那张纸条找出来。" }
+    ],
+    npcStage1: {
+      merchant: [
+        { who:"杂货商·小螺", text:"长老让你去小屋？那屋子的抽屉里有故事哦。" },
+        { who:"杂货商·小螺", text:"看完记得回来，我这有新到的货。" }
+      ],
+      guard: [
+        { who:"守卫·鳍叔", text:"矿洞那边最近晚上有动静，你小心点。" },
+        { who:"守卫·鳍叔", text:"真要去，先跟我说一声，我陪你走一段。" }
+      ]
+    }
+  };
+  const Dialogue = {
+    currentNpc: null,
+    script: null,
+    playScript(lines, onDone) {
+      this.script = { lines, index: 0, onDone };
+      this.renderScript();
+    },
+    renderScript() {
+      const sc = this.script; if (!sc) return;
+      const cur = sc.lines[sc.index];
+      const last = sc.index >= sc.lines.length - 1;
+      const html = `
+        <div class="modal-title">${cur.who}</div>
+        <div class="dlg-text" style="min-height:80px">${cur.text}</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="script-next" class="pix-btn green" style="flex:1">${last ? "结束" : "继续"}</button>
+          <button type="button" id="script-skip" class="pix-btn danger" style="flex:1">跳过</button>
+        </div>`;
+      UI.openModal(html, () => {
+        $("script-next").addEventListener("click", () => {
+          if (sc.index >= sc.lines.length - 1) { this.script = null; UI.closeModal(); if (sc.onDone) sc.onDone(); }
+          else { sc.index++; this.renderScript(); }
+        });
+        $("script-skip").addEventListener("click", () => { this.script = null; UI.closeModal(); if (sc.onDone) sc.onDone(); });
+      });
+    },
+    open(npc) {
+      this.currentNpc = npc;
+      const d = Save.data, att = d.flags.attitudes[npc.id] || "neutral", trust = d.flags.trust[npc.id] || 0;
+      let desc = "";
+      if (d.questStage <= 1 && STORY.npcStage1[npc.id]) {
+        UI.closeModal();
+        Dialogue.playScript(STORY.npcStage1[npc.id]);
+        return;
+      }
+      if (npc.id === "elder") desc = "村长老鲸伯抚摸胡须看着你：「肥鱼，这片 800×800 的原野很大，选个态度跟老夫说话吧。」";
+      else if (npc.id === "merchant") desc = "杂货商小螺笑眯眯地说：「看看货？态度好点给你打折哦！新到了几件武器！」";
+      else desc = "守卫鳍叔紧握长矛：「东边十字土路尽头是回声矿洞，保持礼貌我能帮帮你。」";
+      const html = `
+        <div class="modal-title">${npc.name}</div>
+        <div class="dlg-text"><div>${desc}</div>
+          <div style="margin-top:6px;color:#93c5fd;font-size:12px">当前态度：${att}（信任：${trust}）</div></div>
+        <div class="att-row">
+          <button type="button" class="att-btn att-friendly" id="att-f">友好</button>
+          <button type="button" class="att-btn att-tough" id="att-t">强硬</button>
+          <button type="button" class="att-btn att-ignore" id="att-i">不理</button>
+        </div>
+        <div id="dlg-actions" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" id="dlg-close" class="pix-btn" style="flex:1">关闭对话</button>
+        </div>`;
+      UI.openModal(html, () => {
+        $("att-f").addEventListener("click", () => this.setAttitude("friendly"));
+        $("att-t").addEventListener("click", () => this.setAttitude("hostile"));
+        $("att-i").addEventListener("click", () => { UI.closeModal(); UI.showToast("你转身离开了"); });
+        $("dlg-close").addEventListener("click", () => UI.closeModal());
+        this.renderActions();
+      });
+    },
+    openStele() { GameInteract(); },
+    openTeleport() {
+      const map = Maps.current();
+      const d = Save.data;
+      const all = (map.waypoints || []).filter(wp => d.flags.activated[wp.id]).slice();
+      if (map.stele && d.flags.activated.stel) all.push({ id: "stele", name: "鲸愿石碑", x: map.stele.x, y: map.stele.y });
+      if (!all.length) { UI.showToast("还没有激活任何传送点，去地图上找锚点/石碑激活"); return; }
+      const cx = Math.floor(Player.x / TILE), cy = Math.floor(Player.y / TILE);
+      Dialogue.choose("传送锚点 · 要去哪？<br><span style='color:#22d3ee'>当前位置：(" + cx + "," + cy + ")</span>", all.map(t => ({
+        label: t.name + " (" + Math.floor(t.x / TILE) + "," + Math.floor(t.y / TILE) + ")",
+        run: () => Dialogue.confirmTeleport(t)
+      })));
+    },
+    confirmTeleport(t) {
+      const cx = Math.floor(Player.x / TILE), cy = Math.floor(Player.y / TILE);
+      const tx = Math.floor(t.x / TILE), ty = Math.floor(t.y / TILE);
+      const html = `<div class="modal-title">确认传送</div>
+        <div class="dlg-text" style="text-align:center">
+          <div>当前：(${cx},${cy}) → 目标：${t.name} (${tx},${ty})</div>
+          <div style="margin-top:8px;color:#fde047">要现在传送过去吗？</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" id="tp-yes" class="pix-btn green" style="flex:1">确认传送</button>
+          <button type="button" id="tp-back" class="pix-btn" style="flex:1">返回列表</button>
+          <button type="button" id="tp-no" class="pix-btn danger" style="flex:1">取消</button>
+        </div>`;
+      UI.openModal(html, () => {
+        $("tp-yes").addEventListener("click", () => {
+          UI.closeModal();
+          Player.x = t.x; Player.y = t.y; Player.portalCooldown = 0.6;
+          Save.data.x = t.x; Save.data.y = t.y; Save.markDirty(); Save.saveNow(true);
+          Combat.addParticle(t.x, t.y - 10, "#22d3ee", 16);
+          UI.showToast("已传送到：" + t.name); AudioFX.play("quest");
+        });
+        $("tp-back").addEventListener("click", () => this.openTeleport());
+        $("tp-no").addEventListener("click", () => UI.closeModal());
+      });
+    },
+    choose(question, options) {
+      const html = `<div class="modal-title">对话</div>
+        <div class="dlg-text">${question}</div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="choice-list"></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="choice-close" class="pix-btn danger" style="flex:1">离开</button></div>`;
+      UI.openModal(html, () => {
+        const box = $("choice-list");
+        box.innerHTML = "";
+        options.forEach((op, i) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "pix-btn"; b.textContent = op.label;
+          b.addEventListener("click", () => { op.run(); });
+          box.appendChild(b);
+        });
+        $("choice-close").addEventListener("click", () => UI.closeModal());
+      });
+    },
+    setAttitude(att) {
+      const npc = this.currentNpc; if (!npc || !Save.data) return;
+      Save.data.flags.attitudes[npc.id] = att;
+      const cur = Save.data.flags.trust[npc.id] || 0;
+      Save.data.flags.trust[npc.id] = att === "friendly" ? cur + 1 : (att === "hostile" ? cur - 1 : cur);
+      Save.markDirty(); Save.saveNow(true); this.renderActions();
+      AudioFX.play("buy");
+      UI.showToast("对" + npc.name + "态度：" + (att === "friendly" ? "友好" : att === "hostile" ? "强硬" : "不理"));
+    },
+    renderActions() {
+      const npc = this.currentNpc, box = $("dlg-actions");
+      if (!npc || !box) return;
+      const d = Save.data, att = d.flags.attitudes[npc.id] || "neutral";
+      let btns = [];
+      if (npc.id === "elder") {
+        btns.push(`<button type="button" class="pix-btn green" id="act-quest">${Quest.getElderButtonLabel()}</button>`);
+        btns.push(`<button type="button" class="pix-btn" id="act-ask">问问原野的事</button>`);
+        if (att === "friendly") btns.push(`<button type="button" class="pix-btn" id="act-heal">长老祝福：回满生命、饥饿、体力</button>`);
+      } else if (npc.id === "merchant") {
+        btns.push(`<button type="button" class="pix-btn gold" id="act-shop">打开杂货商店（当前态度：${att}）</button>`);
+      } else {
+        btns.push(`<button type="button" class="pix-btn" id="act-guard-help">请守卫协助（友好时回血并给钥匙）</button>`);
+      }
+      box.innerHTML = btns.join("");
+      const qBtn = $("act-quest"); if (qBtn) qBtn.addEventListener("click", () => Quest.elderInteract());
+      const askBtn = $("act-ask");
+      if (askBtn) askBtn.addEventListener("click", () => this.choose("你想问什么？", [
+        { label: "原野有什么危险", run: () => { UI.closeModal(); Dialogue.playScript([{ who:"村长老·鲸伯", text:"林子深处有蝙蝠，矿洞口附近有骷髅。史莱姆到处都是，但脾气不大。" }, { who:"村长老·鲸伯", text:"那些软团子各有属性，记得用相反的元素打它们。" }]); } },
+        { label: "矿洞在哪", run: () => { UI.closeModal(); Dialogue.playScript([{ who:"村长老·鲸伯", text:"从村子往东走上土路，尽头那座石山就是矿洞。" }, { who:"村长老·鲸伯", text:"洞里黑，带火把或者别忘了带钱买药。" }]); } },
+        { label: "没什么了", run: () => { UI.closeModal(); } }
+      ]));
+      const hBtn = $("act-heal");
+      if (hBtn) hBtn.addEventListener("click", () => { d.hp = d.maxHp; d.stamina = d.maxStamina; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("potion"); UI.showToast("长老祝福：生命与体力全满！"); });
+      const sBtn = $("act-shop"); if (sBtn) sBtn.addEventListener("click", () => Shop.open(att));
+      const gBtn = $("act-guard-help");
+      if (gBtn) gBtn.addEventListener("click", () => {
+        if (att === "friendly") { d.hp = clamp(d.hp + 35, 0, d.maxHp); d.inventory.key++; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("potion"); UI.showToast("守卫赠予 1 把钥匙并为你包扎（HP+35）"); }
+        else if (att === "hostile") UI.showToast("守卫冷哼一声拒绝协助");
+        else UI.showToast("守卫说：先对我友好一点再说");
+      });
+    }
+  };
+  const Shop = {
+    open(att) {
+      const d = Save.data;
+      let mult = 1, refuse = false;
+      if (att === "friendly") mult = 0.75; else if (att === "hostile") { mult = 1.5; refuse = true; }
+      const price = base => Math.round(base * mult);
+      const weaponRows = WEAPON_ORDER.filter(id => id !== "sword1").map(id => {
+        const w = WEAPONS[id], owned = !!d.ownedWeapons[id];
+        return `<div class="item-row"><span>${w.name}（${w.desc}）</span>${owned ? `<span style="color:#4ade80">已拥有</span>` : `<button type="button" class="pix-btn gold" data-buy-weapon="${id}">${price(w.price)}金</button>`}</div>`;
+      }).join("");
+      const html = `
+        <div class="modal-title">小螺杂货铺</div>
+        <div class="dlg-text">${refuse ? "小螺脸色很差：「你之前态度太强硬了，现在买可以，但要加价50%！」" : (att === "friendly" ? "小螺开心道：「好朋友全场75折！」" : "小螺：「随便看看吧。」")}
+          <br>当前金币：<strong style="color:#fde047">${d.gold}</strong></div>
+        <div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" data-buy="potion">${price(12)}金</button></div>
+        <div class="item-row"><span>面包（攻击+20% 60秒）</span><button type="button" class="pix-btn" data-buy="food">${price(8)}金</button></div>
+        <div class="item-row"><span>烤鱼（攻击+35% 90秒，生命+30）</span><button type="button" class="pix-btn" data-buy="fish">${price(18)}金</button></div>
+        <div class="item-row"><span>钥匙</span><button type="button" class="pix-btn" data-buy="key">${price(25)}金</button></div>
+        <div class="item-row"><span>火把</span><button type="button" class="pix-btn" data-buy="torch">${price(15)}金</button></div>
+        <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
+        ${weaponRows}
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="shop-close" class="pix-btn danger" style="flex:1">离开商店</button></div>`;
+      UI.openModal(html, () => {
+        document.querySelectorAll("[data-buy]").forEach(btn => btn.addEventListener("click", () => {
+          const item = btn.dataset.buy, costs = { potion: price(12), food: price(8), fish: price(18), key: price(25), torch: price(15) }, cost = costs[item];
+          if (d.gold < cost) { UI.showToast("金币不足！"); return; }
+          d.gold -= cost; d.inventory[item]++; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("购买成功！"); Shop.open(att);
+        }));
+        document.querySelectorAll("[data-buy-weapon]").forEach(btn => btn.addEventListener("click", () => {
+          const id = btn.dataset.buyWeapon, w = WEAPONS[id], cost = price(w.price);
+          if (d.gold < cost) { UI.showToast("金币不足！"); return; }
+          d.gold -= cost; d.ownedWeapons[id] = true; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("购买武器：" + w.name + "！可在背包切换"); Shop.open(att);
+        }));
+        $("shop-close").addEventListener("click", () => UI.closeModal());
+      });
+    }
+  };
+  const Quest = {
+    getElderButtonLabel() {
+      const d = Save.data; if (!d) return "对话";
+      if (d.questStage === 0) return "接取主线：初到鲸鱼原野";
+      if (d.questStage === 1) return "交付：小屋调查进度";
+      if (d.questStage === 2) return "交付：讨伐史莱姆进度";
+      if (d.questStage === 3) return "交付：秘宝开启进度";
+      if (d.questStage === 4) return "交付：骷髅讨伐进度";
+      return "领取循环悬赏奖励并刷新";
+    },
+    elderInteract() {
+      const d = Save.data;
+      if (d.questStage === 0) {
+        UI.closeModal();
+        Dialogue.playScript(STORY.elderIntro, () => {
+          d.questStage = 1; d.questProgress = 0;
+          UI.showToast("接取主线：进入北边肥鱼小屋调查桌子线索");
+          AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+        });
+        return;
+      }
+      else if (d.questStage === 1) {
+        if (d.flags.houseClue) {
+          UI.closeModal();
+          Dialogue.playScript(STORY.elderReport, () => {
+            d.questStage = 2; d.questProgress = 0; d.gold += 20;
+            UI.showToast("主线推进！获得20金币。下一目标：击败2只史莱姆");
+            AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+          });
+          return;
+        }
+        else { UI.closeModal(); Dialogue.playScript(STORY.elderWait); }
+      } else if (d.questStage === 2) {
+        if (d.questProgress >= 2) { d.questStage = 3; d.questProgress = 0; d.inventory.key++; d.gold += 30; UI.showToast("主线推进！获得30金币+1钥匙。下一目标：开启任意隐藏宝箱"); AudioFX.play("quest"); }
+        else UI.showToast("史莱姆讨伐进度：" + d.questProgress + "/2");
+      } else if (d.questStage === 3) {
+        if (d.questProgress >= 1) { d.questStage = 4; d.questProgress = 0; d.inventory.potion++; d.gold += 40; UI.showToast("主线推进！获得40金币+1药水。下一目标：击败1只骷髅"); AudioFX.play("quest"); }
+        else UI.showToast("尚未开启隐藏宝箱（靠近宝箱按互动，需要钥匙）");
+      } else if (d.questStage === 4) {
+        if (d.questProgress >= 1) { d.questStage = 5; d.questProgress = 0; d.inventory.swordLv++; d.gold += 80; UI.showToast("主线全部完成！获得80金币+武器强化！开启无尽循环悬赏"); AudioFX.play("up"); }
+        else UI.showToast("骷髅讨伐进度：" + d.questProgress + "/1（东边矿洞或远处原野有骷髅）");
+      } else {
+        if (d.questProgress >= 3) { d.questProgress = 0; d.loopCount++; const reward = 30 + d.loopCount * 10; d.gold += reward; d.inventory.potion++; UI.showToast("完成第" + d.loopCount + "轮悬赏！奖励" + reward + "金币+1药水"); AudioFX.play("up"); }
+        else UI.showToast("本轮长线悬赏进度：" + d.questProgress + "/3（击败任意怪物或开宝箱累计）");
+      }
+      Save.markDirty(); Save.saveNow(true); UI.updateHUD(); Dialogue.renderActions();
+    },
+    onMonsterKilled(type) {
+      const d = Save.data;
+      if (d.questStage === 2 && type === "slime") d.questProgress++;
+      else if (d.questStage === 4 && type === "skeleton") d.questProgress++;
+      else if (d.questStage >= 5) d.questProgress++;
+      Save.markDirty();
+    },
+    onChestOpened() { const d = Save.data; if (d.questStage === 3) d.questProgress = 1; else if (d.questStage >= 5) d.questProgress++; Save.markDirty(); },
+    getHudText() {
+      const d = Save.data; if (!d) return "";
+      if (d.questStage === 0) return "主线：找村长老鲸伯接任务（村庄中心西侧）";
+      if (d.questStage === 1) return d.flags.houseClue ? "主线：回村长老处交付小屋调查" : "主线：进入北边肥鱼小屋并调查桌子线索";
+      if (d.questStage === 2) return "主线：击败史莱姆 (" + d.questProgress + "/2)";
+      if (d.questStage === 3) return "主线：开启任意隐藏宝箱 (" + d.questProgress + "/1)";
+      if (d.questStage === 4) return "主线：击败骷髅 (" + d.questProgress + "/1)";
+      return "长线悬赏第" + (d.loopCount + 1) + "轮：击败任意怪物 (" + d.questProgress + "/3) 永不结束";
+    }
+  };
+  function GameInteract() {
+    if (!Save.data) return;
+    const map = Maps.current(), d = Save.data;
+    for (const npc of map.npcs || []) if (dist(Player, npc) < 48) { Dialogue.open(npc); return; }
+    for (const c of Maps.getChests(map)) {
+      if (d.flags.chestsOpened[c.id]) continue;
+      if (dist(Player, c) < 46) {
+        if (d.inventory.key <= 0) { UI.showToast("需要钥匙才能开启宝箱！"); return; }
+        d.inventory.key--; d.flags.chestsOpened[c.id] = true; d.gold += c.gold || 0; gainExp(15);
+        if (c.item && d.inventory[c.item] !== undefined) d.inventory[c.item] += (c.qty || 1);
+        Combat.addParticle(c.x, c.y - 12, "#fde047", 12); Combat.addFloat("+" + (c.gold || 0), c.x, c.y - 26, "#fde047"); if (Math.random() < 0.6) { d.artifacts.push(rollArtifact()); UI.showToast("开启宝箱！金币+" + (c.gold || 0) + "，掉落圣遗物！"); }
+        if (Math.random() < 0.35) { d.inventory.key++; UI.showToast("宝箱里还有一把钥匙！"); }
+        if (Math.random() < 0.4) { d.inventory.stamina = (d.inventory.stamina || 0) + 1; UI.showToast("宝箱里有一颗体力结晶！"); }
+        Quest.onChestOpened(); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+        AudioFX.play("chest"); UI.showToast("开启宝箱！金币+" + (c.gold || 0)); return;
+      }
+    }
+    if (map.grid) {
+      const ptx = Math.floor(Player.x / TILE), pty = Math.floor((Player.y + 8) / TILE);
+      for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) {
+        const tx2 = ptx + dx, ty2 = pty + dy;
+        if (tx2 < 0 || ty2 < 0 || tx2 >= map.w || ty2 >= map.h) continue;
+        if (map.grid[ty2][tx2] === T.LOCKED_DOOR) {
+          if (d.inventory.key <= 0) { UI.showToast("门锁着，需要钥匙！"); return; }
+          d.inventory.key--; map.grid[ty2][tx2] = T.HOUSE_DOOR;
+          Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+          Combat.addParticle(tx2 * TILE + 16, ty2 * TILE + 16, "#fde047", 12);
+          AudioFX.play("chest"); UI.showToast("用钥匙打开了锁住的房间！");
+          return;
+        }
+      }
+    }
+    if (map.stele && dist(Player, map.stele) < 50) {
+      const st = map.stele;
+      if (!d.flags.activated.stel) {
+        Dialogue.choose("这块石碑还没被唤醒。<br>要激活它吗？", [
+          { label: "激活石碑", run: () => {
+              UI.closeModal();
+              d.flags.activated.stel = true; Save.markDirty(); Save.saveNow(true);
+              Combat.addParticle(st.x, st.y - 20, "#c084fc", 20); AudioFX.play("up");
+              UI.showToast("石碑已激活！可在此上交结晶和传送");
+            } },
+          { label: "先不激活", run: () => UI.closeModal() }
+        ]);
+        return;
+      }
+      const crystals = d.inventory.stamina || 0;
+      Dialogue.choose("石碑亮着微光，上面刻着鲸鱼记号。要做点什么？", [
+        { label: "上交体力结晶（" + crystals + "/3）：体力上限+10、生命上限+5", run: () => {
+            if (crystals < 3) { UI.showToast("结晶不够，需要3个（当前" + crystals + "）"); return; }
+            if (d.maxStamina >= 220) { UI.showToast("体力上限已到顶(220)"); return; }
+            d.inventory.stamina -= 3; d.maxStamina = clamp(d.maxStamina + 10, 0, 220);
+            d.maxHp = clamp(d.maxHp + 5, 0, 999); d.hp = d.maxHp; d.stamina = d.maxStamina;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
+            Combat.addParticle(st.x, st.y - 20, "#22d3ee", 18);
+            UI.showToast("石碑回应：体力上限+10，生命上限+5"); Dialogue.openStele();
+          } },
+        { label: "传送", run: () => { UI.closeModal(); Dialogue.openTeleport(); } },
+        { label: "离开", run: () => UI.closeModal() }
+      ]);
+      return;
+    }
+    for (const wp of map.waypoints || []) {
+      if (dist(Player, wp) < 46) {
+        if (!d.flags.activated[wp.id]) {
+          Dialogue.choose("传送锚点「" + wp.name + "」还没激活。<br>靠近它按确认就能点亮。", [
+            { label: "激活锚点", run: () => {
+                UI.closeModal();
+                d.flags.activated[wp.id] = true; Save.markDirty(); Save.saveNow(true);
+                Combat.addParticle(wp.x, wp.y - 10, "#22d3ee", 20); AudioFX.play("up");
+                UI.showToast("锚点已激活：" + wp.name);
+              } },
+            { label: "先不激活", run: () => UI.closeModal() }
+          ]);
+          return;
+        }
+        Dialogue.openTeleport(); return;
+      }
+    }
+    if (map.id === "house" && map.clueTable && dist(Player, map.clueTable) < 62) {
+      if (!d.flags.houseClue) {
+        Dialogue.playScript(STORY.clueNote, () => {
+          d.flags.houseClue = true; d.gold += 15; Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+          AudioFX.play("quest"); UI.showToast("调查桌子发现旧线索与15金币！快回去找长老");
+        });
+      }
+      else UI.showToast("桌子已经调查过了");
+      return;
+    }
+    for (const p of map.portals || []) if (dist(Player, { x: p.x + p.w / 2, y: p.y + p.h / 2 }) < 46) { Player.changeMap(p.to, p.tx, p.ty); return; }
+    UI.showToast("附近没有可互动物体");
+  }
   const Renderer = {
-    canvas: null, ctx: null, camX: 0, camY: 0, viewW: 480, viewH: 640,
+    canvas: null, ctx: null, viewW: 360, viewH: 640, camX: 0, camY: 0, shakeT: 0, shakeDur: 0.001, shakeMag: 0, slashes: [],
     init() { this.canvas = $("game"); this.ctx = this.canvas.getContext("2d"); this.ctx.imageSmoothingEnabled = false; this.resize(); window.addEventListener("resize", () => this.resize()); },
     resize() {
-      const ww = window.innerWidth || 480, wh = window.innerHeight || 640;
-      const targetH = 440, scale = wh / targetH;
-      const lw = clamp(Math.round(ww / scale), 300, 560);
-      this.viewW = lw; this.viewH = targetH; this.canvas.width = lw; this.canvas.height = targetH;
-      this.ctx.imageSmoothingEnabled = false;
+      const ww = window.innerWidth || 390, wh = window.innerHeight || 844, targetW = ww >= wh ? 480 : 360;
+      this.viewW = targetW; this.viewH = clamp(Math.round(targetW * wh / ww), 180, 1000);
+      this.canvas.width = this.viewW; this.canvas.height = this.viewH; this.ctx.imageSmoothingEnabled = false;
     },
+    shake(mag, dur) { this.shakeMag = mag; this.shakeDur = dur; this.shakeT = dur; },
+    addSlash(x, y, dir, stage, w) { this.slashes.push({ x, y, dir, stage, t: 0, dur: stage === 2 ? 0.30 : 0.20, color: stage === 2 ? "#fde047" : w.color, reach: w.kind === "melee" ? w.reach : Math.min(120, w.reach * 0.7), arc: w.kind === "melee" ? w.arc : 1.0 }); },
     updateCamera(map) {
       const mw = map.w * TILE, mh = map.h * TILE;
-      let tx = Player.x - this.viewW / 2, ty = Player.y - this.viewH / 2;
+      let tx = Player.x - this.viewW / 2, ty = Player.y - this.viewH / 2 - 10;
       tx = mw <= this.viewW ? (mw - this.viewW) / 2 : clamp(tx, 0, mw - this.viewW);
       ty = mh <= this.viewH ? (mh - this.viewH) / 2 : clamp(ty, 0, mh - this.viewH);
       this.camX = tx; this.camY = ty;
     },
-    render(map) {
-      const ctx = this.ctx;
-      this.updateCamera(map);
-      ctx.fillStyle = Maps.currentId === "house" ? "#141830" : "#2d5f43";
-      ctx.fillRect(0, 0, this.viewW, this.viewH);
-      const sx = Math.max(0, Math.floor(this.camX / TILE)), sy = Math.max(0, Math.floor(this.camY / TILE));
-      const ex = Math.min(map.w - 1, Math.ceil((this.camX + this.viewW) / TILE)), ey = Math.min(map.h - 1, Math.ceil((this.camY + this.viewH) / TILE));
-      for (let y = sy; y <= ey; y++) for (let x = sx; x <= ex; x++) {
-        const spr = Sprites.tiles[map.grid[y][x]] || Sprites.tiles[T.GRASS];
-        ctx.drawImage(spr, Math.round(x * TILE - this.camX), Math.round(y * TILE - this.camY));
+    drawPixelNumber(ctx, text, x, y, color) {
+      const str = String(text); let cx = Math.round(x); const cy = Math.round(y);
+      ctx.fillStyle = color;
+      for (let i = 0; i < str.length; i++) {
+        const g = DIGITS[str[i]]; if (!g) { cx += 4; continue; }
+        for (let gy = 0; gy < 5; gy++) for (let gx = 0; gx < 3; gx++) if (g[gy][gx] === "1") ctx.fillRect(cx + gx * 2, cy + gy * 2, 2, 2);
+        cx += 8;
       }
-      for (const p of map.portals || []) { ctx.fillStyle = "rgba(92,225,230,0.25)"; ctx.fillRect(p.x - this.camX, p.y - this.camY, p.w, p.h); }
-      const step = Math.floor(Player.animTime) % 2 === 0;
-      let frame = Sprites.fishFront, flipX = false;
-      if (Player.dir === "up") frame = Player.moving && step ? Sprites.fishBackWalk : Sprites.fishBack;
-      else if (Player.dir === "left" || Player.dir === "right") { frame = Sprites.fishSide; flipX = Player.dir === "right"; }
-      else frame = Player.moving && step ? Sprites.fishFrontWalk : Sprites.fishFront;
-      const dx = Math.round(Player.x - 16 - this.camX), dy = Math.round(Player.y - 26 - this.camY) + (Player.moving && step ? -1 : 0);
-      ctx.save();
-      if (flipX) { ctx.translate(dx + 32, dy); ctx.scale(-1, 1); ctx.drawImage(frame, 0, 0); } else ctx.drawImage(frame, dx, dy);
-      ctx.restore();
+    },
+    drawBlockyDarkness(ctx, lx, ly, radius, darkness) {
+      const B = 16, cols = Math.ceil(this.viewW / B), rows = Math.ceil(this.viewH / B);
+      for (let ry = 0; ry < rows; ry++) for (let cx = 0; cx < cols; cx++) {
+        const bx = cx * B + B / 2, by = ry * B + B / 2, d = Math.hypot(bx - lx, by - ly);
+        let f = 1; if (d < radius * 0.35) f = 0; else if (d < radius * 0.65) f = 0.35; else if (d < radius) f = 0.72;
+        if (f <= 0) continue;
+        ctx.fillStyle = "rgba(8,12,28," + (darkness * f).toFixed(2) + ")";
+        ctx.fillRect(cx * B, ry * B, B, B);
+      }
+    },
+    render(map, nowSec) {
+      const ctx = this.ctx;
+      if (this.shakeT > 0) this.shakeT -= 1 / 60;
+      this.updateCamera(map);
+      let sx0 = 0, sy0 = 0;
+      if (this.shakeT > 0) { const k = this.shakeT / Math.max(0.001, this.shakeDur); sx0 = Math.round((Math.random() - 0.5) * 2 * this.shakeMag * k); sy0 = Math.round((Math.random() - 0.5) * 2 * this.shakeMag * k); }
+      const camX = this.camX + sx0, camY = this.camY + sy0;
+      ctx.fillStyle = "#141830"; ctx.fillRect(0, 0, this.viewW, this.viewH);
+      const x0 = Math.max(0, Math.floor(camX / TILE)), y0 = Math.max(0, Math.floor(camY / TILE));
+      const x1 = Math.min(map.w - 1, Math.ceil((camX + this.viewW) / TILE)), y1 = Math.min(map.h - 1, Math.ceil((camY + this.viewH) / TILE));
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+        const spr = Sprites.tileFor(Maps.tileAt(map, tx, ty), tx, ty, nowSec);
+        ctx.drawImage(spr, Math.round(tx * TILE - camX), Math.round(ty * TILE - camY));
+      }
+      const pulse = 0.18 + 0.1 * Math.sin(nowSec * 5);
+      for (const p of map.portals || []) {
+        ctx.fillStyle = "rgba(92,225,230," + pulse.toFixed(2) + ")"; ctx.fillRect(Math.round(p.x - camX), Math.round(p.y - camY), p.w, p.h);
+        ctx.strokeStyle = "#5ce1e6"; ctx.lineWidth = 1; ctx.strokeRect(Math.round(p.x - camX) + 0.5, Math.round(p.y - camY) + 0.5, p.w - 1, p.h - 1);
+      }
+      const drawables = [], d = Save.data;
+      const shadow = (x, y) => { ctx.fillStyle = "rgba(10,15,35,0.32)"; ctx.fillRect(Math.round(x - 8 - camX), Math.round(y - 3 - camY), 16, 4); };
+      for (const c of Maps.getChests(map)) {
+        if (c.x < camX - 40 || c.x > camX + this.viewW + 40 || c.y < camY - 60 || c.y > camY + this.viewH + 60) continue;
+        drawables.push({ y: c.y, draw: () => { shadow(c.x, c.y); ctx.drawImage(d.flags.chestsOpened[c.id] ? Sprites.items.chestOpen : Sprites.items.chest, Math.round(c.x - 16 - camX), Math.round(c.y - 30 - camY)); } });
+      }
+      for (const pk of Maps.getPickups(map)) {
+        if (d.flags.pickupsTaken[pk.id]) continue;
+        if (pk.x < camX - 40 || pk.x > camX + this.viewW + 40 || pk.y < camY - 60 || pk.y > camY + this.viewH + 60) continue;
+        drawables.push({ y: pk.y, draw: () => {
+          const bob = Math.round(Math.sin(nowSec * 4 + pk.x * 0.05) * 2);
+          shadow(pk.x, pk.y);
+          ctx.drawImage(pk.kind === "bread" ? Sprites.items.bread : (pk.kind === "shard" ? Sprites.items.shard : Sprites.items.coin), Math.round(pk.x - 16 - camX), Math.round(pk.y - 30 - camY + bob));
+        } });
+      }
+      if (map.stele) {
+        const st = map.stele;
+        if (!(st.x < camX - 50 || st.x > camX + this.viewW + 50 || st.y < camY - 70 || st.y > camY + this.viewH + 70)) {
+          drawables.push({ y: st.y, draw: () => {
+            shadow(st.x, st.y);
+            const glow = 0.12 + 0.08 * Math.sin(nowSec * 3);
+            ctx.fillStyle = "rgba(34,211,238," + glow.toFixed(2) + ")";
+            ctx.fillRect(Math.round(st.x - 20 - camX), Math.round(st.y - 36 - camY), 40, 44);
+            ctx.drawImage(Sprites.items.stele, Math.round(st.x - 16 - camX), Math.round(st.y - 30 - camY));
+          } });
+        }
+      }
+      for (const wp of map.waypoints || []) {
+        if (wp.x < camX - 40 || wp.x > camX + this.viewW + 40 || wp.y < camY - 60 || wp.y > camY + this.viewH + 60) continue;
+        drawables.push({ y: wp.y, draw: () => {
+          const bob = Math.round(Math.sin(nowSec * 2.5 + wp.x) * 1.5);
+          shadow(wp.x, wp.y);
+          ctx.drawImage(Sprites.items.waypoint, Math.round(wp.x - 16 - camX), Math.round(wp.y - 30 - camY + bob));
+          ctx.fillStyle = "rgba(34,211,238,0.18)"; ctx.fillRect(Math.round(wp.x - 10 - camX), Math.round(wp.y - 4 - camY), 20, 6);
+        } });
+      }
+      for (const npc of map.npcs || []) {
+        drawables.push({ y: npc.y, draw: () => {
+          const sx = Math.round(npc.x - 16 - camX), sy = Math.round(npc.y - 30 - camY);
+          shadow(npc.x, npc.y); ctx.drawImage(Sprites.npcs[npc.id], sx, sy);
+          let mc = npc.id === "merchant" ? "#fbbf24" : (npc.id === "guard" ? "#4ade80" : ((d.questStage === 0 || (d.questStage === 1 && d.flags.houseClue) || (d.questStage === 2 && d.questProgress >= 2) || (d.questStage === 3 && d.questProgress >= 1) || (d.questStage === 4 && d.questProgress >= 1) || (d.questStage >= 5 && d.questProgress >= 3)) ? "#fde047" : "#60a5fa"));
+          const bounce = Math.round(Math.sin(nowSec * 4) * 2);
+          ctx.fillStyle = "#12183B"; ctx.fillRect(sx + 12, sy - 8 + bounce, 8, 8);
+          ctx.fillStyle = mc; ctx.fillRect(sx + 13, sy - 7 + bounce, 6, 6);
+        } });
+      }
+      for (const m of Combat.monsters) {
+        if (!m.alive) continue;
+        if (m.x < camX - 40 || m.x > camX + this.viewW + 40 || m.y < camY - 60 || m.y > camY + this.viewH + 60) continue;
+        drawables.push({ y: m.y, draw: () => {
+          const sx = Math.round(m.x - 16 - camX), sy = Math.round(m.y - 30 - camY);
+          shadow(m.x, m.y);
+          const key = m.spriteKey || (m.type === "slime" ? "slime_water" : m.type);
+          const spr = m.flash > 0 ? Sprites.monstersFlash[key] : Sprites.monsters[key];
+          if (m.type === "slime") {
+            // 软糯弹跳：竖向拉长、横向压扁，落地在脚底
+            const t = nowSec * 5 + m.phase;
+            const stretch = Math.sin(t);
+            const syScale = 1 + 0.22 * Math.max(0, stretch) - 0.12 * Math.max(0, -stretch);
+            const sxScale = 1 - 0.14 * Math.max(0, stretch) + 0.10 * Math.max(0, -stretch);
+            const hop = Math.max(0, stretch) * 3;
+            ctx.save();
+            ctx.translate(sx + 16, sy + 32 - hop);
+            ctx.scale(sxScale, syScale);
+            ctx.drawImage(spr, -16, -32);
+            ctx.restore();
+          } else {
+            const bob = m.type === "bat" ? Math.round(Math.sin(nowSec * 7 + m.phase) * 2) : 0;
+            ctx.drawImage(spr, sx, sy + bob);
+          }
+          if (m.hp < m.maxHp || dist(Player, m) < 120) {
+            const bx = Math.round(m.x - 13 - camX), by = Math.round(m.y - 36 - camY);
+            ctx.fillStyle = "#0f172a"; ctx.fillRect(bx - 1, by - 1, 28, 6);
+            ctx.fillStyle = "#334155"; ctx.fillRect(bx, by, 26, 4);
+            ctx.fillStyle = "#ef4444"; ctx.fillRect(bx, by, Math.round(26 * clamp(m.hp / m.maxHp, 0, 1)), 4);
+          }
+        } });
+      }
+      drawables.push({ y: Player.y, draw: () => {
+        const sx = Math.round(Player.x - 16 - camX), sy = Math.round(Player.y - 30 - camY);
+        shadow(Player.x, Player.y);
+        let step = 0;
+        if (Player.moving) step = (Math.floor(Player.animTime * 1.5) % 2) + 1;
+        if (step > 2) step = 0;
+        const set = Player.hurtFlash > 0 ? Sprites.fishFlash : Sprites.fish;
+        let img, flip = false;
+        if (Player.dir === "up") img = set.back[step];
+        else if (Player.dir === "left") img = set.side[step];
+        else if (Player.dir === "right") { img = set.side[step]; flip = true; }
+        else img = set.front[step];
+        const Hh = 46, Ww = Math.round(Hh * (img.width || 32) / (img.height || 32));
+        const bx = Math.round(Player.x - camX), by = Math.round(Player.y + 4 - camY);
+        ctx.save();
+        ctx.translate(bx, by);
+        if (flip) ctx.scale(-1, 1);
+        ctx.imageSmoothingEnabled = false;
+        if (Player.swimming) {
+          // 只画上半身，下半截在水里
+          ctx.drawImage(img, Math.round(-Ww / 2), -Hh, Ww, Hh);
+          ctx.fillStyle = "rgba(30,90,168,0.88)";
+          ctx.fillRect(-Ww, Math.round(-Hh * 0.52), Ww * 2, Hh);
+          ctx.fillStyle = "rgba(92,225,230,0.35)";
+          ctx.fillRect(-Ww, Math.round(-Hh * 0.52), Ww * 2, 2);
+        } else {
+          ctx.drawImage(img, Math.round(-Ww / 2), -Hh, Ww, Hh);
+        }
+        ctx.restore();
+
+      } });
+      if (Player.blocking) {
+        const sh = Sprites.items.shield;
+        const dir = Player.dir;
+        // y 决定绘制顺序：sort 升序，y 大 = 后画 = 盖在上层
+        let shX = Player.x, shY = Player.y;
+        if (dir === "up") { shX = Player.x; shY = Player.y - 34; }        // 在人物上方，y 小 → 人物盖住盾
+        else if (dir === "down") { shX = Player.x; shY = Player.y + 6; }   // 人物下方，盾盖住人物下半
+        else if (dir === "left") { shX = Player.x - 18; shY = Player.y + 2; }
+        else { shX = Player.x + 18; shY = Player.y + 2; }
+        drawables.push({ y: shY, draw: () => {
+          ctx.drawImage(sh, Math.round(shX - 8 - camX), Math.round(shY - 8 - camY));
+        } });
+      }
+      drawables.sort((a, b) => a.y - b.y);
+      for (const it of drawables) it.draw();
+      for (const p of Combat.projectiles) {
+        const x = Math.round(p.x - camX), y = Math.round(p.y - camY), r = p.radius;
+        ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x - r - 4, y - r - 4, (r + 4) * 2, (r + 4) * 2);
+        ctx.fillStyle = p.color || "#a78bfa"; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x - Math.max(1, r - 4), y - Math.max(1, r - 4), 3, 3);
+      }
+      for (const s of this.slashes) {
+        const k = 1 - s.t / s.dur, cx = s.x - camX, cy = s.y - camY;
+        let base = 0;
+        if (s.dir === "right") base = 0; else if (s.dir === "left") base = Math.PI; else if (s.dir === "down") base = Math.PI / 2; else base = -Math.PI / 2;
+        const half = s.arc / 2, sweep = (1 - k) * 0.5, a0 = base - half + sweep, a1 = base + half - sweep;
+        ctx.save(); ctx.globalAlpha = clamp(k, 0, 1);
+        ctx.strokeStyle = s.color; ctx.lineWidth = s.stage === 2 ? 5 : 3;
+        ctx.beginPath(); ctx.arc(cx, cy, s.reach * (0.92 + (1 - k) * 0.08), a0, a1); ctx.stroke();
+        if (s.stage === 2) { ctx.globalAlpha = clamp(k * 0.7, 0, 1); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, s.reach * 0.96, a0 + 0.1, a1 - 0.1); ctx.stroke(); }
+        ctx.restore();
+      }
+      for (const p of Combat.particles) { ctx.fillStyle = p.color; const sz = p.life > 0.2 ? 4 : 2; ctx.fillRect(Math.round(p.x - camX), Math.round(p.y - camY), sz, sz); }
+      for (const f of Combat.floats) { const a = clamp(f.life / f.maxLife, 0, 1); if (a > 0.15) this.drawPixelNumber(ctx, f.text, f.x - camX - f.text.length * 3, f.y - camY, f.color); }
+      const dayCycle = (nowSec % 240) / 240, isNight = dayCycle > 0.7, isCave = map.id === "cave";
+      if (isCave || isNight) {
+        const hasTorch = Save.data.inventory.torch > 0;
+        this.drawBlockyDarkness(ctx, Player.x - camX, Player.y - 14 - camY, isCave ? (hasTorch ? 155 : 98) : (hasTorch ? 130 : 86), isCave ? 0.78 : 0.52);
+      }
+      if (Terrain.minimap) {
+        const mmS = 68, mmX = this.viewW - mmS - 8, mmY = 86;
+        ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.fillRect(mmX - 3, mmY - 3, mmS + 6, mmS + 6);
+        ctx.fillStyle = "#60a5fa"; ctx.fillRect(mmX - 3, mmY - 3, mmS + 6, 1); ctx.fillRect(mmX - 3, mmY + mmS + 2, mmS + 6, 1); ctx.fillRect(mmX - 3, mmY - 3, 1, mmS + 6); ctx.fillRect(mmX + mmS + 2, mmY - 3, 1, mmS + 6);
+        ctx.drawImage(Terrain.minimap, mmX, mmY, mmS, mmS);
+        const worldPx = WORLD_T * TILE, pxm = mmX + Math.round(Player.x / worldPx * mmS), pym = mmY + Math.round(Player.y / worldPx * mmS);
+        ctx.fillStyle = "#12183B"; ctx.fillRect(pxm - 3, pym - 3, 6, 6); ctx.fillStyle = "#fde047"; ctx.fillRect(pxm - 2, pym - 2, 4, 4);
+        for (const npc of map.npcs || []) { const nx = mmX + Math.round(npc.x / worldPx * mmS), ny = mmY + Math.round(npc.y / worldPx * mmS); ctx.fillStyle = "#38bdf8"; ctx.fillRect(nx - 1, ny - 1, 3, 3); }
+        ctx.fillStyle = "#a855f7"; ctx.fillRect(mmX + Math.round(436 / WORLD_T * mmS) - 1, mmY + Math.round(400 / WORLD_T * mmS) - 1, 3, 3);
+        const actNow = Save.data.flags.activated || {};
+        if (map.stele) { ctx.fillStyle = actNow.stel ? "#c084fc" : "#64748b"; ctx.fillRect(mmX + Math.round(map.stele.x / worldPx * mmS) - 2, mmY + Math.round(map.stele.y / worldPx * mmS) - 2, 4, 4); }
+        for (const wp of map.waypoints || []) { ctx.fillStyle = actNow[wp.id] ? "#22d3ee" : "#64748b"; ctx.fillRect(mmX + Math.round(wp.x / worldPx * mmS) - 1, mmY + Math.round(wp.y / worldPx * mmS) - 1, 3, 3); }
+      }
     }
   };
-
   const UI = {
-    toastTimer: null, authMode: "login",
+    toastTimer: null, authMode: "login", modalOpen: false,
     init() {
       $("tab-login").addEventListener("click", () => this.setAuthMode("login"));
       $("tab-reg").addEventListener("click", () => this.setAuthMode("register"));
       $("btn-auth-submit").addEventListener("click", () => this.submitAuth());
       $("btn-logout").addEventListener("click", () => Auth.logout());
       $("btn-bag").addEventListener("click", () => this.openBag());
-      $("modal-overlay").addEventListener("click", e => { if (e.target.id === "modal-overlay") this.closeModal(); });
+      $("btn-gacha").addEventListener("click", () => this.openGacha());
+      $("btn-map").addEventListener("click", () => this.openMap());
+      $("btn-set").addEventListener("click", () => this.openSettings());
+      $("inp-pass").addEventListener("keydown", e => { if (e.key === "Enter") this.submitAuth(); });
+      $("inp-user").addEventListener("keydown", e => { if (e.key === "Enter") $("inp-pass").focus(); });
     },
     setAuthMode(mode) {
       this.authMode = mode;
@@ -419,46 +1961,72 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
       if (!u || !p) { msgEl.textContent = "请输入用户名和密码"; return; }
       const res = this.authMode === "register" ? Auth.register(u, p) : Auth.login(u, p);
       if (!res.ok) { msgEl.textContent = res.msg; return; }
-      Auth.currentUser = u; this.startSession();
+      Auth.currentUser = u; AudioFX.init(); this.startSession();
     },
     startSession() {
+      Save.expired = false;
       Save.data = Save.load(Auth.currentUser);
+      Terrain.generate(Save.data.worldSeed || DEFAULT_SEED);
       Maps.currentId = Save.data.mapId || "overworld";
       if (!Maps.defs[Maps.currentId]) Maps.currentId = "overworld";
       Player.syncFromSave();
-      $("auth-overlay").classList.add("hidden"); $("hud-top").classList.remove("hidden"); $("hud-bottom").classList.remove("hidden");
-      this.showToast("欢迎，" + Auth.currentUser + "！已读取存档"); this.updateHUD();
+      Combat.loadMapMonsters(Maps.current());
+      $("auth-overlay").classList.add("hidden"); $("hud-top").classList.remove("hidden"); $("hud-bottom").classList.remove("hidden"); $("skill-bar").classList.remove("hidden");
+      this.modalOpen = false;
+      this.showToast(Save.expired ? "存档超过十天已过期，重新开始" : "欢迎，" + Auth.currentUser + "！800×800 世界已载入");
+      AudioFX.play("quest"); this.updateHUD();
     },
     updateHUD() {
-      if (!Save.data) return; const d = Save.data;
-      $("hp-fill").style.width = clamp(d.hp / d.maxHp * 100, 0, 100) + "%";
-      $("hunger-fill").style.width = clamp(d.hunger / d.maxHunger * 100, 0, 100) + "%";
+      if (!Save.data) return;
+      const d = Save.data;
+      $("v-hp-fill").style.height = clamp(d.hp / d.maxHp * 100, 0, 100) + "%";
+      $("v-hp-num").textContent = "❤" + Math.ceil(d.hp);
+      $("v-exp-fill").style.height = clamp((d.exp || 0) / (d.expNext || 50) * 100, 0, 100) + "%";
+      $("v-exp-num").textContent = "Lv." + (d.level || 1);
+      const sb = $("side-bars");
+      if (localStorage.getItem("fatfish_bar_side") === "left") sb.classList.add("left"); else sb.classList.remove("left");
       $("stam-fill").style.width = clamp(d.stamina / d.maxStamina * 100, 0, 100) + "%";
+      $("stam-box").style.display = (Player.swimming || d.stamina < d.maxStamina - 0.5) ? "" : "none";
       $("gold-tag").textContent = "金币:" + d.gold;
-      let q = "主线：自由探索鲸鱼草地，前往右上方肥鱼小屋";
-      if (d.questStage > 0) q = "主线阶段 " + d.questStage;
-      $("quest-text").textContent = q;
+      $("map-tag").textContent = "800×800 (" + Math.floor(Player.x / TILE) + "," + Math.floor(Player.y / TILE) + ")";
+      const w = WEAPONS[d.weaponId] || WEAPONS.sword1;
+      let buffTxt = "";
+      if (Save.data.buffs && Save.data.buffs.atkUntil && Date.now() < Save.data.buffs.atkUntil) buffTxt = " 攻+" + Math.round((Save.data.buffs.atkMul - 1) * 100) + "%(" + Math.ceil((Save.data.buffs.atkUntil - Date.now()) / 1000) + "s)";
+      $("weapon-tag").textContent = w.name + (Player.comboStep > 0 ? "·" + (Player.comboStep + 1) + "段" : "") + (Player.swimming ? " · 游泳" : "") + buffTxt;
+      $("quest-text").textContent = Quest.getHudText();
     },
     useFood() {
-      if (!Save.data) return;
+      if (!Save.data || !Auth.currentUser) return;
       if (Save.data.inventory.food <= 0) { this.showToast("没有面包了！"); return; }
-      if (Save.data.hunger >= Save.data.maxHunger) { this.showToast("现在还不饿"); return; }
-      Save.data.inventory.food--; Save.data.hunger = clamp(Save.data.hunger + 35, 0, Save.data.maxHunger);
-      Save.data.hp = clamp(Save.data.hp + 10, 0, Save.data.maxHp); Save.markDirty(); Save.saveNow(true); this.updateHUD();
-      this.showToast("吃面包：饥饿+35，生命+10");
+      Save.data.inventory.food--;
+      applyFoodBuff("food");
     },
     openBag() {
-      if (!Save.data) return; const d = Save.data;
-      const html = `<div class="modal-title">背包 · ${Auth.currentUser}</div>
+      if (!Save.data) return;
+      const d = Save.data, upCost = 30 * d.inventory.swordLv;
+      const weaponRows = WEAPON_ORDER.filter(id => d.ownedWeapons[id]).map(id => {
+        const w = WEAPONS[id], cur = d.weaponId === id;
+        return `<div class="item-row"><span>${w.name} <span style="color:#94a3b8">${w.desc}｜范围 ${w.reach}</span></span>${cur ? `<span style="color:#4ade80">使用中</span>` : `<button type="button" class="pix-btn" data-w="${id}">切换</button>`}</div>`;
+      }).join("");
+      const html = `
+        <div class="modal-title">背包 · ${Auth.currentUser}</div>
         <div class="item-row"><span>红药水</span><span>x ${d.inventory.potion}</span></div>
         <div class="item-row"><span>面包</span><span>x ${d.inventory.food}</span></div>
+        <div class="item-row"><span>烤鱼</span><span>x ${d.inventory.fish || 0}</span></div>
         <div class="item-row"><span>钥匙</span><span>x ${d.inventory.key}</span></div>
-        <div class="item-row"><span>铁剑等级</span><span>Lv.${d.inventory.swordLv}</span></div>
+        <div class="item-row"><span>火把</span><span>x ${d.inventory.torch}</span></div>
+        <div class="item-row"><span>体力结晶（去村中石碑上交，3个一换）</span><span>x ${d.inventory.stamina || 0}</span></div>
+        <div class="item-row"><span>武器强化</span><span>Lv.${d.inventory.swordLv}（攻击加成 +${(d.inventory.swordLv - 1) * 2}）</span></div>
         <div class="item-row"><span>金币</span><span>${d.gold}</span></div>
         <div class="item-row"><span>游玩时间</span><span>${Math.floor(d.playTime)} 秒</span></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button type="button" id="modal-use-potion" class="pix-btn" style="flex:1">使用药水</button>
+        <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
+        ${weaponRows}
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+          <button type="button" id="modal-use-potion" class="pix-btn" style="flex:1">喝药水</button>
           <button type="button" id="modal-use-food" class="pix-btn gold" style="flex:1">吃面包</button>
+          <button type="button" id="modal-use-fish" class="pix-btn gold" style="flex:1">吃烤鱼</button>
+          <button type="button" id="modal-art" class="pix-btn" style="flex:1">圣遗物</button>
+          <button type="button" id="modal-up-sword" class="pix-btn green" style="flex:1">强化(${upCost})</button>
           <button type="button" id="modal-close" class="pix-btn danger" style="flex:1">关闭</button>
         </div>`;
       this.openModal(html, () => {
@@ -466,51 +2034,258 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
           if (Save.data.inventory.potion <= 0) { this.showToast("没有药水"); return; }
           if (Save.data.hp >= Save.data.maxHp) { this.showToast("生命已满"); return; }
           Save.data.inventory.potion--; Save.data.hp = clamp(Save.data.hp + 45, 0, Save.data.maxHp);
-          Save.markDirty(); Save.saveNow(true); this.updateHUD(); this.openBag(); this.showToast("使用红药水：生命+45");
+          Save.markDirty(); Save.saveNow(true); AudioFX.play("potion"); this.updateHUD(); this.openBag();
+          this.showToast("使用红药水：生命+45");
         });
         $("modal-use-food").addEventListener("click", () => { this.useFood(); this.openBag(); });
+        $("modal-use-fish").addEventListener("click", () => {
+          if ((Save.data.inventory.fish || 0) <= 0) { this.showToast("没有烤鱼"); return; }
+          Save.data.inventory.fish--;
+          applyFoodBuff("fish"); this.openBag();
+        });
+        $("modal-art").addEventListener("click", () => this.openArtifacts());
+        $("modal-up-sword").addEventListener("click", () => {
+          if (Save.data.inventory.swordLv >= 10) { this.showToast("武器已满级"); return; }
+          if (Save.data.gold < upCost) { this.showToast("金币不足！"); return; }
+          Save.data.gold -= upCost; Save.data.inventory.swordLv++;
+          Save.markDirty(); Save.saveNow(true); AudioFX.play("up"); this.updateHUD(); this.openBag();
+          this.showToast("武器强化至 Lv." + Save.data.inventory.swordLv);
+        });
+        document.querySelectorAll("[data-w]").forEach(btn => btn.addEventListener("click", () => {
+          const id = btn.dataset.w; if (!Save.data.ownedWeapons[id]) return;
+          Save.data.weaponId = id; Player.comboStep = 0; Player.comboTimer = 0;
+          Save.markDirty(); Save.saveNow(true); AudioFX.play("pickup"); this.updateHUD(); this.openBag();
+          this.showToast("切换武器：" + WEAPONS[id].name);
+        }));
         $("modal-close").addEventListener("click", () => this.closeModal());
       });
     },
-    openModal(html, onMount) { $("modal-card").innerHTML = html; $("modal-overlay").classList.remove("hidden"); if (onMount) onMount(); },
-    closeModal() { $("modal-overlay").classList.add("hidden"); },
-    showToast(msg) {
-      const el = $("toast"); el.textContent = msg; el.classList.add("show");
-      clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    applyScale() {
+      const sc = parseFloat(localStorage.getItem("fatfish_ui_scale") || "1");
+      const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
+      document.documentElement.style.setProperty("--ui-scale", String(clamp(sc, 0.6, 1.5)));
+      document.documentElement.style.setProperty("--btn-op", String(clamp(op, 0.3, 1)));
+    },
+    openMap() {
+      const html = `<div class="modal-title">${Maps.current().name}</div>
+        <canvas id="bigmap" width="280" height="280" style="image-rendering:pixelated;width:280px;height:280px;display:block;margin:0 auto;border:2px solid #60a5fa;background:#0f172a"></canvas>
+        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄=你 · 蓝=NPC · 青=传送锚点 · 紫=石碑</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="map-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      this.openModal(html, () => {
+        const c = $("bigmap"), g = c.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        g.fillStyle = "#0f172a"; g.fillRect(0, 0, 280, 280);
+        if (Terrain.minimap && Maps.current().id === "overworld") {
+          g.drawImage(Terrain.minimap, 0, 0, 280, 280);
+          const worldPx = WORLD_T * TILE;
+          const px = Math.round(Player.x / worldPx * 280), py = Math.round(Player.y / worldPx * 280);
+          g.fillStyle = "#fde047"; g.fillRect(px - 3, py - 3, 6, 6);
+          for (const npc of Maps.current().npcs || []) { g.fillStyle = "#38bdf8"; g.fillRect(Math.round(npc.x / worldPx * 280) - 2, Math.round(npc.y / worldPx * 280) - 2, 4, 4); }
+          const act = Save.data.flags.activated || {};
+          for (const wp of Maps.current().waypoints || []) {
+            g.fillStyle = act[wp.id] ? "#22d3ee" : "#64748b";
+            g.fillRect(Math.round(wp.x / worldPx * 280) - 2, Math.round(wp.y / worldPx * 280) - 2, 4, 4);
+            g.fillStyle = act[wp.id] ? "#a5f3fc" : "#94a3b8"; g.font = "9px monospace";
+            g.fillText(act[wp.id] ? "锚" : "锚?", Math.round(wp.x / worldPx * 280) + 4, Math.round(wp.y / worldPx * 280) + 4);
+          }
+          const st = Maps.current().stele;
+          if (st) {
+            const on = act.stel;
+            g.fillStyle = on ? "#c084fc" : "#64748b";
+            g.fillRect(Math.round(st.x / worldPx * 280) - 3, Math.round(st.y / worldPx * 280) - 3, 6, 6);
+            g.fillStyle = on ? "#e9d5ff" : "#94a3b8"; g.font = "9px monospace";
+            g.fillText(on ? "碑" : "碑?", Math.round(st.x / worldPx * 280) + 5, Math.round(st.y / worldPx * 280) + 4);
+          }
+        } else {
+          g.fillStyle = "#94a3b8"; g.font = "14px monospace"; g.fillText("这里不是原野，没有大地图", 30, 140);
+        }
+        $("map-close").addEventListener("click", () => this.closeModal());
+      });
+    },
+    openSettings() {
+      const cur = parseFloat(localStorage.getItem("fatfish_ui_scale") || "1");
+      const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
+      const html = `<div class="modal-title">设置</div>
+        <div class="item-row"><span>按钮大小</span><span id="scale-val">${cur.toFixed(2)}x</span></div>
+        <input type="range" id="scale-range" min="0.6" max="1.5" step="0.05" value="${cur}" style="width:100%;margin:8px 0">
+        <div class="item-row"><span>按钮透明度</span><span id="op-val">${Math.round(op*100)}%</span></div>
+        <input type="range" id="op-range" min="0.3" max="1" step="0.05" value="${op}" style="width:100%;margin:8px 0">
+        <div class="item-row"><span>血条位置</span><button type="button" id="bar-side-btn" class="pix-btn" style="padding:4px 10px">${localStorage.getItem("fatfish_bar_side") === "left" ? "左边" : "右边"}</button></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="set-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      this.openModal(html, () => {
+        $("scale-range").addEventListener("input", e => {
+          const v = clamp(parseFloat(e.target.value), 0.6, 1.5);
+          localStorage.setItem("fatfish_ui_scale", String(v));
+          $("scale-val").textContent = v.toFixed(2) + "x";
+          this.applyScale();
+        });
+        $("op-range").addEventListener("input", e => {
+          const v = clamp(parseFloat(e.target.value), 0.3, 1);
+          localStorage.setItem("fatfish_btn_op", String(v));
+          $("op-val").textContent = Math.round(v * 100) + "%";
+          this.applyScale();
+        });
+        $("bar-side-btn").addEventListener("click", () => {
+          const cur = localStorage.getItem("fatfish_bar_side") === "left" ? "right" : "left";
+          localStorage.setItem("fatfish_bar_side", cur);
+          $("bar-side-btn").textContent = cur === "left" ? "左边" : "右边";
+          this.updateHUD();
+        });
+        $("set-close").addEventListener("click", () => this.closeModal());
+      });
+    },
+    openGacha() {
+      const html = `
+        <div class="modal-title">卡池</div>
+        <div class="dlg-text" style="text-align:center;min-height:96px">
+          <div style="font-size:22px;letter-spacing:4px">— 空 —</div>
+          <div style="margin-top:8px;color:#94a3b8">卡池还没开，里面什么都没有</div>
+        </div>
+        <div class="item-row"><span>单抽</span><button type="button" class="pix-btn" disabled style="opacity:.4">未开放</button></div>
+        <div class="item-row"><span>十连</span><button type="button" class="pix-btn" disabled style="opacity:.4">未开放</button></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="gacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      this.openModal(html, () => $("gacha-close").addEventListener("click", () => this.closeModal()));
+    },
+    openArtifacts() {
+      const list = Save.data.artifacts || [];
+      const rows = list.length ? list.map(a => `<div class="item-row"><span>${a.set}·${a.name}<br><span style="color:#94a3b8;font-size:11px">${a.slot} · ${a.grade}</span></span><span style="color:#fde047">${a.main} ${a.val}</span></div>`).join("")
+        : `<div class="dlg-text" style="text-align:center;color:#94a3b8">还没有圣遗物，开宝箱或打怪会掉</div>`;
+      const html = `<div class="modal-title">圣遗物（${list.length}）</div>${rows}
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="art-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      this.openModal(html, () => $("art-close").addEventListener("click", () => this.closeModal()));
+    },
+    openModal(html, onMount) { $("modal-card").innerHTML = html; $("modal-overlay").classList.remove("hidden"); this.modalOpen = true; if (onMount) onMount(); },
+    closeModal() { $("modal-overlay").classList.add("hidden"); this.modalOpen = false; },
+    showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => el.classList.remove("show"), 1900); }
+  };
+  const SkillPatch = {
+    CD: { 1: 3.0, 2: 6.0, 3: 12.0 },
+    NAMES: { 1: "水弹", 2: "潮涌", 3: "鲸潮" },
+    remaining: { 1: 0, 2: 0, 3: 0 },
+    uiTimer: 0,
+    init() {
+      [1, 2, 3].forEach(id => {
+        const btn = $("btn-skill-" + id);
+        if (!btn) return;
+        btn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.trigger(id); });
+      });
+      this.syncButtons();
+    },
+    trigger(id) {
+      const d = Save.data;
+      if (!this.CD[id] || !d) return false;
+      if (this.remaining[id] > 0) { UI.showToast(this.NAMES[id] + " 冷却中 " + this.remaining[id].toFixed(1) + "s"); return false; }
+      this.remaining[id] = this.CD[id];
+      const dv = Player.getDirVec();
+      const map = Maps.current();
+      const lvl = d.inventory.swordLv;
+      if (id === 1) {
+        // 水弹：三连水球
+        for (let i = 0; i < 3; i++) {
+          const ang = (i - 1) * 0.16, cs = Math.cos(ang), sn = Math.sin(ang);
+          Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * 300, vy: (dv.x * sn + dv.y * cs) * 300, life: 1.2, radius: 7, dmg: 14 + lvl * 3, color: "#38bdf8", element: "水", heavy: false });
+        }
+        Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, "#7dd3fc", 10);
+        Renderer.shake(1.5, 0.1);
+        UI.showToast("水弹！");
+      } else if (id === 2) {
+        // 潮涌：周身水浪 AOE
+        const r = 85;
+        for (const m of Combat.monsters) {
+          if (!m.alive) continue;
+          if (dist(Player, m) <= r) {
+            const len = Math.max(1, dist(Player, m));
+            Combat.damageMonster(m, Math.round((22 + lvl * 4) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+          }
+        }
+        for (let k = 0; k < 18; k++) {
+          const a = k / 18 * Math.PI * 2;
+          Combat.addParticle(Player.x + Math.cos(a) * 40, Player.y - 8 + Math.sin(a) * 40, k % 2 ? "#38bdf8" : "#a5f3fc", 2);
+        }
+        Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: "#7dd3fc" });
+        Renderer.shake(3, 0.15);
+        AudioFX.play("heavy");
+        UI.showToast("潮涌！");
+      } else {
+        // 鲸潮：大范围水柱
+        const r = 130;
+        for (const m of Combat.monsters) {
+          if (!m.alive) continue;
+          if (dist(Player, m) <= r) {
+            const len = Math.max(1, dist(Player, m));
+            Combat.damageMonster(m, Math.round((44 + lvl * 6) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            m.frozen = Math.max(m.frozen || 0, 1.5);
+          }
+        }
+        for (let k = 0; k < 30; k++) {
+          const a = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 110;
+          Combat.addParticle(Player.x + Math.cos(a) * rr, Player.y - 10 + Math.sin(a) * rr * 0.6, k % 3 === 0 ? "#e0f2fe" : "#38bdf8", 2);
+        }
+        Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: "#22d3ee" });
+        Renderer.shake(5, 0.25);
+        AudioFX.play("up");
+        UI.showToast("鲸潮！");
+      }
+      Events.emit("skill:use", { id, name: this.NAMES[id], cd: this.CD[id], element: "水" });
+      this.syncButtons();
+      return true;
+    },
+    update(dt) {
+      let changed = false;
+      for (let id = 1; id <= 3; id++) {
+        if (this.remaining[id] > 0) { this.remaining[id] = Math.max(0, this.remaining[id] - dt); changed = true; }
+      }
+      this.uiTimer += dt;
+      if (changed && this.uiTimer >= 0.05) { this.uiTimer = 0; this.syncButtons(); }
+    },
+    syncButtons() {
+      for (let id = 1; id <= 3; id++) {
+        const btn = $("btn-skill-" + id);
+        if (!btn) continue;
+        const cdEl = btn.querySelector(".cd-text");
+        const rem = this.remaining[id] || 0;
+        if (rem > 0) { btn.classList.add("cooling"); if (cdEl) cdEl.textContent = rem.toFixed(1); }
+        else { btn.classList.remove("cooling"); if (cdEl) cdEl.textContent = this.CD[id].toFixed(1); }
+      }
     }
   };
-
-  let lastTime = 0;
   function updateSurvival(dt) {
     const d = Save.data; if (!d) return;
-    d.hunger = clamp(d.hunger - dt * 0.05, 0, d.maxHunger);
-    if (d.hunger <= 0) d.hp = clamp(d.hp - dt * 0.5, 1, d.maxHp);
-    else if (d.hunger > 40 && d.hp < d.maxHp) d.hp = clamp(d.hp + dt * 0.4, 0, d.maxHp);
+    if (d.buffs && d.buffs.atkUntil && Date.now() > d.buffs.atkUntil) { d.buffs.atkMul = 1; d.buffs.atkUntil = 0; Save.markDirty(); }
     d.playTime += dt;
   }
+  let lastTime = 0, uiAcc = 0;
   function loop(ts) {
+    requestAnimationFrame(loop);
     if (!lastTime) lastTime = ts;
     let dt = (ts - lastTime) / 1000; lastTime = ts; dt = Math.min(dt, 0.05);
-    if (Auth.currentUser && Save.data) {
-      Input.pollKeyboard(); const map = Maps.current(); Player.update(dt, map); updateSurvival(dt);
-      Renderer.render(map); UI.updateHUD();
-      Save.lastAuto += dt;
-      if (Save.lastAuto >= 3) { Save.lastAuto = 0; Save.markDirty(); Save.saveNow(false); }
+    if (!Auth.currentUser || !Save.data) return;
+    if (UI.modalOpen) { Input.moveX = 0; Input.moveY = 0; Renderer.render(Maps.current(), ts / 1000); return; }
+    Input.pollKeyboard();
+    const map = Maps.current();
+    Player.update(dt, map);
+    for (const pk of Maps.getPickups(map)) {
+      if (Save.data.flags.pickupsTaken[pk.id]) continue;
+      if (dist(Player, pk) < 26) {
+        Save.data.flags.pickupsTaken[pk.id] = true;
+        if (pk.kind === "coin") { Save.data.gold += pk.qty || 10; Combat.addFloat("+" + (pk.qty || 10), pk.x, pk.y - 24, "#fde047"); }
+        else if (pk.kind === "bread") { Save.data.inventory.food += pk.qty || 1; Combat.addFloat("+面包", pk.x, pk.y - 24, "#fbbf24"); }
+        else if (pk.kind === "potion") { Save.data.inventory.potion += pk.qty || 1; }
+        else if (pk.kind === "shard") { Save.data.inventory.stamina = (Save.data.inventory.stamina || 0) + (pk.qty || 1); Combat.addFloat("+结晶", pk.x, pk.y - 24, "#22d3ee"); }
+        Combat.addParticle(pk.x, pk.y - 10, "#fde047", 8); AudioFX.play("coin");
+        Save.markDirty(); UI.showToast("拾取了物品！"); UI.updateHUD();
+      }
     }
-    requestAnimationFrame(loop);
+    SkillPatch.update(dt);
+    Combat.update(dt, map);
+    updateSurvival(dt);
+    Renderer.render(map, ts / 1000);
+    uiAcc += dt; if (uiAcc >= 0.1) { uiAcc = 0; UI.updateHUD(); }
+    Save.autoAcc += dt;
+    if (Save.autoAcc >= 3) { Save.autoAcc = 0; Save.markDirty(); Save.saveNow(false); }
   }
   function boot() {
-    Maps.init(); Sprites.init(); Renderer.init(); Input.init(); UI.init();
-    Events.on("action:attack", () => UI.showToast("挥剑！"));
-    Events.on("action:interact", () => {
-      const map = Maps.current(); let nearPortal = null;
-      for (const p of map.portals || []) { if (dist(Player, { x: p.x + p.w / 2, y: p.y + p.h / 2 }) < 44) { nearPortal = p; break; } }
-      if (nearPortal) {
-        Maps.currentId = nearPortal.to; Player.x = nearPortal.tx; Player.y = nearPortal.ty; Player.portalCooldown = 0.8;
-        Save.data.mapId = Maps.currentId; Save.data.x = Player.x; Save.data.y = Player.y;
-        Save.markDirty(); Save.saveNow(true); UI.showToast("进入：" + Maps.current().name);
-      } else UI.showToast("附近没有可互动物体");
-    });
+    Maps.init(); Sprites.init(); Renderer.init(); Input.init(); UI.init(); UI.applyScale(); SkillPatch.init();
     const flushSave = () => { if (Auth.currentUser && Save.data) { Save.markDirty(); Save.saveNow(true); } };
     window.addEventListener("pagehide", flushSave);
     window.addEventListener("beforeunload", flushSave);
@@ -519,7 +2294,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pix
     if (lastUser) $("inp-user").value = lastUser;
     requestAnimationFrame(loop);
   }
-  window.FishGame = { TILE, T, SOLID, Events, Auth, Save, Maps, Sprites, Player, Input, Renderer, UI, Utils: { clamp, dist }, sha256Str };
+  window.FishGame = { TILE, WORLD_T, T, SOLID, WEAPONS, WEAPON_ORDER, Auth, Save, Terrain, Maps, Sprites, Player, Input, Combat, Dialogue, Shop, Quest, Renderer, UI, AudioFX, PerlinNoise, Skills: SkillPatch, Events, Utils: { clamp, dist }, sha256Str };
   boot();
 })();
 </script>
