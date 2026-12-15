@@ -328,7 +328,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       return sum / norm;
     }
   }
-  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18 };
+  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21 };
   const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR]);
   const C = { o:"#12183B", d:"#1E2A68", b:"#3457C4", B:"#4E7AF0", L:"#7BA6FF", c:"#6CE3F5", cD:"#2B8A9E", w:"#FFFFFF", s:"#CFD8F2", k:"#FFE8DC", kp:"#F4B8C0", e:"#16204E", i:"#3F6EE8", g:"#E8B84B", gd:"#A66A1E", y:"#FDE047", r:"#E63946", rd:"#9E1B34", wood:"#8B5A2B", woodL:"#B87D4B", woodD:"#5C3A1E", gray:"#94A3B8", grayL:"#E2E8F0", grayD:"#475569", dark:"#0B1120", purple:"#A855F7", purpleD:"#6B21A8", purpleL:"#D8B4FE", green:"#22C55E", greenD:"#15803D", orange:"#F97316", cyan:"#22D3EE" };
   function mkSprite(fn) {
@@ -608,6 +608,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     px(4,4,24,20,"#141830"); px(7,2,18,24,"#141830"); px(6,5,20,18,"#1f6f43"); px(8,6,14,10,"#2e9b5c");
     px(10,8,4,3,"#5ce1e6"); px(16,11,3,3,"#7ed957"); px(9,14,5,3,"#166534");
   }
+  function drawTreeSmallTile(px) {
+    drawGrassTile(px);
+    px(12,18,8,6,"#12183B"); px(13,19,6,4,"#7a4812"); px(14,20,3,3,"#9c6b3f");
+    px(8,10,16,10,"#12183B"); px(10,6,12,14,"#12183B");
+    px(9,11,14,8,"#1f6f43"); px(11,8,10,9,"#2e9b5c"); px(13,10,5,3,"#5ce1e6"); px(18,15,3,2,"#166534");
+  }
   function drawBrickTile(px) {
     px(0,0,32,32,"#5a2820");
     for (let row = 0; row < 4; row++) {
@@ -625,6 +631,26 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     px(3,9,26,2,"#5c3a1e"); px(3,21,26,2,"#5c3a1e");
     px(21,15,4,4,"#d9a036"); px(22,16,2,2,"#fde047"); px(23,17,1,1,"#ffffff");
     px(0,0,32,2,"#2b180c"); px(0,30,32,2,"#2b180c"); px(0,0,2,32,"#2b180c"); px(30,0,2,32,"#2b180c");
+  }
+  function drawRoofTile(px) {
+    px(0,0,32,32,"#5a2a22");
+    for (let row = 0; row < 4; row++) {
+      const y = row * 8;
+      px(0, y, 32, 7, row % 2 === 0 ? "#a8483a" : "#8f3a2e");
+      for (let x = row % 2 === 0 ? 0 : 4; x < 32; x += 8) px(x, y, 1, 7, "#6e2a22");
+      px(0, y, 32, 1, "#c86656");
+    }
+    px(0,0,32,2,"#6e2a22");
+  }
+  function drawPlazaTile(px) {
+    px(0,0,32,32,"#7c8798");
+    for (let row = 0; row < 4; row++) {
+      const y = row*8, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) {
+        px(x+1,y+1,14,6,"#98a4b5"); px(x+1,y+1,14,1,"#b9c3d1"); px(x+1,y+6,14,1,"#5b6678");
+        px(x+5,y+3,2,2,"#8d99ab");
+      }
+    }
   }
   function drawLockedDoorTile(px) {
     px(0,0,32,32,"#4a2c16"); px(2,2,28,28,"#3b3f4a"); px(4,3,24,26,"#525a68");
@@ -757,7 +783,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.tiles[T.HOUSE_WALL] = mkSprite(drawBrickTile); this.tiles[T.HOUSE_DOOR] = mkSprite(drawHouseDoorTile);
       this.tiles[T.INDOOR_FLOOR] = mkSprite(drawWoodFloorTile); this.tiles[T.INDOOR_WALL] = mkSprite(drawIndoorWallTile);
       this.tiles[T.TABLE] = mkSprite(drawTableTile); this.tiles[T.BED] = mkSprite(drawBedTile);
-      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile);
+      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile); this.tiles[T.PLAZA] = mkSprite(drawPlazaTile); this.tiles[T.TREE_SMALL] = mkSprite(drawTreeSmallTile); this.tiles[T.ROOF] = mkSprite(drawRoofTile);
     },
     tileFor(t, tx, ty, nowSec) {
       if (t === T.WATER) return this.waterFrames[(Math.floor(nowSec * 2) + tx + ty) & 1];
@@ -787,6 +813,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
             else if (m < 0.42 && d > -0.12) t = T.FLOWER;
             else t = T.GRASS;
           }
+          if (t === T.TREE) {
+            const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233 + s) * 43758.5453) % 1;
+            if (h < 0.5) t = T.TREE_SMALL;
+          }
           tiles[y * N + x] = t;
         }
       }
@@ -814,19 +844,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       for (let y = 392; y <= 394; y++) for (let x = 405; x <= 407; x++) tiles[y * N + x] = T.WATER;
       for (const [x, y] of [[391,395],[391,396],[409,393],[409,394],[394,408],[407,407]]) tiles[y * N + x] = T.TREE;
       for (const [x, y] of [[404,408],[394,408],[408,394],[392,398],[409,398],[394,405],[402,404],[398,405],[406,403]]) tiles[y * N + x] = T.GRASS;
-      for (let y = 24; y < N - 24; y++) for (let x = 399; x <= 400; x++) { const cur = tiles[y * N + x]; tiles[y * N + x] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.PATH; }
-      for (let x = 24; x < N - 24; x++) for (let y = 399; y <= 400; y++) { const cur = tiles[y * N + x]; tiles[y * N + x] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.PATH; }
-      for (let k = 100; k < N; k += 100) {
-        if (Math.abs(k - CENTER_T) < 8) continue;
-        for (let i = 24; i < N - 24; i++) {
-          const c1 = tiles[k * N + i]; if (c1 !== T.WATER && c1 !== T.DEEP) tiles[k * N + i] = T.PATH;
-          const c2 = tiles[i * N + k]; if (c2 !== T.WATER && c2 !== T.DEEP) tiles[i * N + k] = T.PATH;
-        }
-      }
       for (let y = 397; y <= 402; y++) for (let x = 433; x <= 440; x++) tiles[y * N + x] = T.STONE;
       for (let y = 399; y <= 400; y++) for (let x = 436; x <= 437; x++) tiles[y * N + x] = T.CAVE_EXIT;
-      for (let x = 405; x <= 432; x++) for (let y = 399; y <= 400; y++) { const cur = tiles[y * N + x]; tiles[y * N + x] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.PATH; }
-      const rand = mulberry32(s ^ 0x51ed270b), walkable = new Set([T.GRASS, T.FLOWER, T.SAND, T.STONE]);
+      for (let x = 405; x <= 432; x++) {
+        const off = Math.round(Math.sin(x * 0.4) * 2);
+        for (const y of [400 + off]) { const cur = tiles[y * N + x]; if (cur !== T.WATER && cur !== T.DEEP) tiles[y * N + x] = T.PATH; }
+      }
+      const rand = mulberry32(s ^ 0x51ed270b), walkable = new Set([T.GRASS, T.FLOWER, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
       const chests = []; let tries = 0;
       while (chests.length < 14 && tries < 5000) {
         tries++;
@@ -849,16 +873,61 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
       const colors = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#b88352",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7" };
       for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) { const t = tiles[Math.min(N - 1, my * 8) * N + Math.min(N - 1, mx * 8)]; mctx.fillStyle = colors[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1); }
-      // 出生村：两间住宅 + 一家商店 + 街坊
+      // 中央广场：石板路圆盘
+      for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+        if (Math.hypot(dx, dy) <= 6.5) {
+          const x = CENTER_T + dx, y = CENTER_T + dy;
+          if (x > 0 && y > 0 && x < N - 1 && y < N - 1) tiles[y * N + x] = T.PLAZA;
+        }
+      }
+      // 广场通往四方的石板路
+      for (let i = -10; i <= 10; i++) {
+        for (const [x, y] of [[CENTER_T + i, CENTER_T - 6], [CENTER_T + i, CENTER_T + 6], [CENTER_T - 6, CENTER_T + i], [CENTER_T + 6, CENTER_T + i]]) {
+          if (x > 0 && y > 0 && x < N - 1 && y < N - 1 && tiles[y * N + x] !== T.WATER) tiles[y * N + x] = T.PLAZA;
+        }
+      }
+      // 出生村：住宅 + 杂货铺 + 武器店 + 厨房
       const vBuild = [
-        { x: 392, y: 404, w: 4, h: 4, name: "鲸鱼村商铺" },
-        { x: 408, y: 394, w: 4, h: 4, name: "村舍" },
-        { x: 406, y: 406, w: 4, h: 4, name: "村舍" }
+        { x: 391, y: 403, w: 5, h: 4, name: "鲸鱼村杂货铺" },
+        { x: 407, y: 393, w: 4, h: 5, name: "村舍" },
+        { x: 405, y: 407, w: 3, h: 3, name: "村舍" },
+        { x: 414, y: 400, w: 6, h: 4, name: "武器店" },
+        { x: 380, y: 401, w: 5, h: 5, name: "厨房" }
       ];
       for (const b of vBuild) {
         for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
-          tiles[y * N + x] = (y === b.y + b.h - 1 && x === b.x + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+          if (y === b.y) tiles[y * N + x] = T.ROOF;
+          else if (y === b.y + b.h - 1 && x === b.x + 1) tiles[y * N + x] = T.HOUSE_DOOR;
+          else tiles[y * N + x] = T.HOUSE_WALL;
         }
+      }
+      // 通往各居民点的小路（带一点拐弯）
+      for (const [sx, sy] of [[150,150],[650,150],[150,650],[650,650]]) {
+        let x = CENTER_T, y = CENTER_T;
+        const stepX = sx > x ? 1 : -1, stepY = sy > y ? 1 : -1;
+        while (Math.abs(x - sx) > 2) {
+          const j = Math.round(Math.sin(x * 0.3 + y * 0.7) * 5);
+          for (let k = -1; k <= 1; k++) {
+            const xx = x, yy = clamp(y + j + k, 2, N - 3);
+            if (tiles[yy * N + xx] !== T.WATER && tiles[yy * N + xx] !== T.DEEP && tiles[yy * N + xx] !== T.HOUSE_WALL) tiles[yy * N + xx] = T.PATH;
+          }
+          x += stepX * 2;
+        }
+        y = clamp(y + Math.round(Math.sin(x * 0.3 + y * 0.7) * 5), 2, N - 3);
+        while (Math.abs(y - sy) > 2) {
+          for (let k = -1; k <= 1; k++) {
+            const xx = clamp(x + Math.round(Math.sin(y * 0.25 + x * 0.5) * 4) + k, 2, N - 3);
+            if (tiles[y * N + xx] !== T.WATER && tiles[y * N + xx] !== T.DEEP && tiles[y * N + xx] !== T.HOUSE_WALL) tiles[y * N + xx] = T.PATH;
+          }
+          y += stepY * 2;
+        }
+      }
+      // 林间小径：沿等高线似的细路
+      for (let y = 30; y < N - 30; y++) for (let x = 30; x < N - 30; x++) {
+        const cur = tiles[y * N + x];
+        if (cur !== T.GRASS && cur !== T.TREE_SMALL && cur !== T.FLOWER) continue;
+        const rr = Math.abs(detailNoise.noise2D(x * 0.025 + 17, y * 0.025 + 5));
+        if (rr < 0.022) tiles[y * N + x] = T.PATH;
       }
       // 散落的居民点：清空地、盖房子和商店
       const settlements = [];
@@ -869,16 +938,23 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           if (x < 2 || y < 2 || x >= N - 2 || y >= N - 2) continue;
           tiles[y * N + x] = (Math.abs(dx) <= 1 || Math.abs(dy) <= 1) && (Math.abs(dx) <= 5 && Math.abs(dy) <= 5) ? T.PATH : T.GRASS;
         }
-        // 一间住宅（4x4 墙 + 门）
-        const hx = sx - 4, hy = sy - 3;
-        for (let y = hy; y < hy + 4; y++) for (let x = hx; x < hx + 4; x++) tiles[y * N + x] = (y === hy + 3 && x === hx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
-        // 一家商店（4x4 墙 + 门）
+        // 一间住宅（大小轮换 + 屋顶）
+        const hw = 3 + ((sx / 10) % 3), hh = 3 + ((sy / 10) % 3);
+        const hx = sx - 2 - hw, hy = sy - 2 - hh;
+        for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) {
+          if (y === hy) tiles[y * N + x] = T.ROOF;
+          else tiles[y * N + x] = (y === hy + hh - 1 && x === hx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+        }
+        // 一家商店（5x4 + 屋顶）
         const shx = sx + 1, shy = sy - 3;
-        for (let y = shy; y < shy + 4; y++) for (let x = shx; x < shx + 4; x++) tiles[y * N + x] = (y === shy + 3 && x === shx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+        for (let y = shy; y < shy + 4; y++) for (let x = shx; x < shx + 5; x++) {
+          if (y === shy) tiles[y * N + x] = T.ROOF;
+          else tiles[y * N + x] = (y === shy + 3 && x === shx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+        }
         settlements.push({ name: sname, tx: sx, ty: sy, house: { x: hx + 1, y: hy + 4 }, shop: { x: shx + 1, y: shy + 4 } });
       }
       // 整张地图散开的锚点与石碑
-      const walk = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE]);
+      const walk = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
       const snap = (tx, ty) => {
         for (let r = 0; r <= 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
           if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
@@ -898,13 +974,29 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const pos = snap(sx, sy);
         steles.push({ id: "st_" + sx + "_" + sy, name: "鲸愿石碑", x: pos.x, y: pos.y });
       }
+      // 把落在建筑/水上的宝箱和拾取物挪到最近可走格
+      const walkOK = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
+      const relocate = (o) => {
+        const tx = Math.floor(o.x / TILE), ty = Math.floor(o.y / TILE);
+        if (walkOK.has(tiles[ty * N + tx])) return;
+        for (let r = 1; r <= 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const x = tx + dx, y = ty + dy;
+          if (x < 1 || y < 1 || x >= N - 1 || y >= N - 1) continue;
+          if (walkOK.has(tiles[y * N + x])) { o.x = x * TILE + 16; o.y = y * TILE + 16; return; }
+        }
+      };
+      chests.forEach(relocate); pickups.forEach(relocate);
       this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
       this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements;
       const wNpcs = [
         { id: "shop_village", name: "鲸鱼村·杂货商", x: 393 * TILE + 16, y: 409 * TILE + 16, role: "shop", sprite: "merchant" },
         { id: "villager_v1", name: "街坊·小鳍", x: 409 * TILE + 16, y: 399 * TILE + 16, role: "villager", sprite: "elder" },
         { id: "villager_v2", name: "街坊·老鳞", x: 407 * TILE + 16, y: 411 * TILE + 16, role: "villager", sprite: "guard" },
-        { id: "villager_v3", name: "街坊·小贝", x: 401 * TILE + 16, y: 405 * TILE + 16, role: "villager", sprite: "elder" }
+        { id: "villager_v3", name: "街坊·小贝", x: 401 * TILE + 16, y: 405 * TILE + 16, role: "villager", sprite: "elder" },
+        { id: "weapon_village", name: "武器店·铁锤", x: 416 * TILE + 16, y: 406 * TILE + 16, role: "weapon_shop", sprite: "guard" },
+        { id: "kitchen_village", name: "厨房·汤勺", x: 382 * TILE + 16, y: 406 * TILE + 16, role: "kitchen", sprite: "merchant" },
+        { id: "villager_v4", name: "街坊·小潮", x: 404 * TILE + 16, y: 408 * TILE + 16, role: "villager", sprite: "elder" }
       ];
       for (const st of settlements) {
         wNpcs.push({ id: "shop_" + st.name, name: st.name + "·杂货商", x: st.shop.x * TILE + 16, y: (st.shop.y + 1) * TILE + 16, role: "shop", sprite: "merchant" });
@@ -1201,7 +1293,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const ang = Math.random() * Math.PI * 2, r = (5 + Math.random() * 6) * TILE;
       const sx = Player.x + Math.cos(ang) * r, sy = Player.y + Math.sin(ang) * r;
       const t = Maps.tileAt(map, Math.floor(sx / TILE), Math.floor(sy / TILE));
-      if (!new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.BRIDGE]).has(t)) return;
+      if (!new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.BRIDGE, T.TREE_SMALL, T.PLAZA]).has(t)) return;
       let type = "slime"; const roll = Math.random();
       if (d.questStage === 2) type = roll < 0.85 ? "slime" : "bat";
       else if (d.questStage === 4) type = roll < 0.78 ? "skeleton" : "bat";
@@ -1319,14 +1411,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (this.invuln > 0) this.invuln -= dt;
       if (this.comboTimer > 0) { this.comboTimer -= dt; if (this.comboTimer <= 0) { this.comboStep = 0; this.comboTimer = 0; } }
       const d = Save.data;
-      if (Input.blockHeld && d.stamina > 1) { this.blocking = true; d.stamina = clamp(d.stamina - dt * 12, 0, d.maxStamina); }
+      if (Input.blockHeld && d.stamina > 1) { this.blocking = true; d.stamina = clamp(d.stamina - dt * 5, 0, d.maxStamina); }
       else this.blocking = false;
       const mx = Input.moveX, my = Input.moveY, mag = Math.hypot(mx, my);
       const feetTile = Maps.tileAt(map, Math.floor(this.x / TILE), Math.floor((this.y + 2) / TILE));
       this.swimming = (feetTile === T.WATER || feetTile === T.DEEP);
       const running = this.swimming ? false : (this.blocking ? false : (mag > 0.78 || Input.runHeld));
       this.running = running && mag > 0.08;
-      if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 6 : 2.5), 0, d.maxStamina);
+      if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 3 : 1.2), 0, d.maxStamina);
       if (mag > 0.08 && d.stamina > 1) {
         const nxv = mx / Math.max(1, mag), nyv = my / Math.max(1, mag);
         let slow = this.running ? 1.55 : 1;
@@ -1338,11 +1430,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (Maps.canOccupy(map, this.x + dx, this.y, 7, 10, 2)) this.x += dx;
         if (Maps.canOccupy(map, this.x, this.y + dy, 7, 10, 2)) this.y += dy;
         this.moving = true; this.animTime += dt * 8;
-        if (this.blocking) d.stamina = clamp(d.stamina - dt * 4, 0, d.maxStamina);
-        if (this.running) d.stamina = clamp(d.stamina - dt * 9, 0, d.maxStamina);
+        if (this.blocking) d.stamina = clamp(d.stamina - dt * 2, 0, d.maxStamina);
+        if (this.running) d.stamina = clamp(d.stamina - dt * 5, 0, d.maxStamina);
+        if (!this.running && !this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 6, 0, d.maxStamina);
       } else {
         this.moving = false; this.animTime = 0;
-        if (!this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 9, 0, d.maxStamina);
+        if (!this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 3, 0, d.maxStamina);
       }
       if (this.portalCooldown <= 0) {
         for (const p of map.portals || []) {
@@ -1488,8 +1581,36 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         });
         return;
       }
-      if (npc.role === "villager") {
+      if (npc.role === "weapon_shop") {
+        this.currentNpc = npc; Quest.onWeaponShopTalk();
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">「刀枪剑戟都有，挑一件趁手的。」</div>
+          <div style="display:flex;gap:8px"><button type="button" id="wshop-open" class="pix-btn gold" style="flex:1">打开武器店</button>
+          <button type="button" id="wshop-bye" class="pix-btn danger" style="flex:1">离开</button></div>`, () => {
+          $("wshop-open").addEventListener("click", () => Shop.open("neutral", true));
+          $("wshop-bye").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
+      if (npc.role === "kitchen") {
         this.currentNpc = npc;
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">「灶上还热着。要做点吃的吗？」</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button type="button" id="kit-cook" class="pix-btn gold">做一条烤鱼（免费，主线用）</button>
+            <button type="button" id="kit-bye" class="pix-btn danger">离开</button></div>`, () => {
+          $("kit-cook").addEventListener("click", () => {
+            Save.data.inventory.fish = (Save.data.inventory.fish || 0) + 1;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+            AudioFX.play("eat"); UI.showToast("厨房做了一条烤鱼！");
+            Quest.onKitchen(); UI.closeModal();
+          });
+          $("kit-bye").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
+      if (npc.role === "villager") {
+        this.currentNpc = npc; Quest.onVillagerTalk();
         const lines = [
           { who: npc.name, text: "这条路上人来人往的，怪物最近少了点，不过别往林子里走太深。" },
           { who: npc.name, text: "听说你从鲸鱼村来的？那边有块会发光的石碑，你去过没有？" },
@@ -1628,7 +1749,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     }
   };
   const Shop = {
-    open(att) {
+    open(att, weaponsOnly) {
       const d = Save.data;
       let mult = 1, refuse = false;
       if (att === "friendly") mult = 0.75; else if (att === "hostile") { mult = 1.5; refuse = true; }
@@ -1641,11 +1762,11 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="modal-title">小螺杂货铺</div>
         <div class="dlg-text">${refuse ? "小螺脸色很差：「你之前态度太强硬了，现在买可以，但要加价50%！」" : (att === "friendly" ? "小螺开心道：「好朋友全场75折！」" : "小螺：「随便看看吧。」")}
           <br>当前金币：<strong style="color:#fde047">${d.gold}</strong></div>
-        <div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" data-buy="potion">${price(12)}金</button></div>
+        ${weaponsOnly ? "" : `<div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" data-buy="potion">${price(12)}金</button></div>
         <div class="item-row"><span>面包（攻击+20% 60秒）</span><button type="button" class="pix-btn" data-buy="food">${price(8)}金</button></div>
-        <div class="item-row"><span>烤鱼（攻击+35% 90秒，生命+30）</span><button type="button" class="pix-btn" data-buy="fish">${price(18)}金</button></div>
-        <div class="item-row"><span>钥匙</span><button type="button" class="pix-btn" data-buy="key">${price(25)}金</button></div>
-        <div class="item-row"><span>火把</span><button type="button" class="pix-btn" data-buy="torch">${price(15)}金</button></div>
+        <div class="item-row"><span>烤鱼（攻击+35% 90秒，生命+30）</span><button type="button" class="pix-btn" data-buy="fish">${price(18)}金</button></div>`}
+        ${weaponsOnly ? "" : `<div class="item-row"><span>钥匙</span><button type="button" class="pix-btn" data-buy="key">${price(25)}金</button></div>
+        <div class="item-row"><span>火把</span><button type="button" class="pix-btn" data-buy="torch">${price(15)}金</button></div>`}
         <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
         ${weaponRows}
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="shop-close" class="pix-btn danger" style="flex:1">离开商店</button></div>`;
@@ -1658,75 +1779,99 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         document.querySelectorAll("[data-buy-weapon]").forEach(btn => btn.addEventListener("click", () => {
           const id = btn.dataset.buyWeapon, w = WEAPONS[id], cost = price(w.price);
           if (d.gold < cost) { UI.showToast("金币不足！"); return; }
-          d.gold -= cost; d.ownedWeapons[id] = true; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("购买武器：" + w.name + "！可在背包切换"); Shop.open(att);
+          d.gold -= cost; d.ownedWeapons[id] = true; Quest.onBuyWeapon(); Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("购买武器：" + w.name + "！可在背包切换"); Shop.open(att, weaponsOnly);
         }));
         $("shop-close").addEventListener("click", () => UI.closeModal());
       });
     }
   };
   const Quest = {
+    ACTS: [
+      { t: "第一幕 · 小镇的早晨", d: "和村长老·鲸伯聊聊，问问原野最近的怪事。" },
+      { t: "第二幕 · 小屋里的旧纸条", d: "回北边肥鱼小屋，调查桌上的旧纸条。" },
+      { t: "第三幕 · 长老的委托", d: "把纸条的事告诉村长老。" },
+      { t: "第四幕 · 中央广场", d: "去小镇中央的石板广场站一会儿，看看石碑。" },
+      { t: "第五幕 · 认识街坊", d: "在村里找一个街坊聊聊（小鳍、老鳞、小贝、小潮）。" },
+      { t: "第六幕 · 兵器铺", d: "去村子东边的武器店，找铁锤聊聊。" },
+      { t: "第七幕 · 添一件兵器", d: "在武器店买一把武器，或在背包里强化一次。" },
+      { t: "第八幕 · 清一清史莱姆", d: "去镇外原野击败 3 只史莱姆。" },
+      { t: "第九幕 · 厨房的香味", d: "去村子西边的厨房，找汤勺做点吃的。" },
+      { t: "第十幕 · 河边的风", d: "去镇北的河里游一次泳。" },
+      { t: "第十一幕 · 藏起来的宝箱", d: "在野外用钥匙打开一个宝箱。" },
+      { t: "第十二幕 · 第一章终章", d: "回村长老处汇报，听他说完。" }
+    ],
     getElderButtonLabel() {
       const d = Save.data; if (!d) return "对话";
-      if (d.questStage === 0) return "接取主线：初到鲸鱼原野";
-      if (d.questStage === 1) return "交付：小屋调查进度";
-      if (d.questStage === 2) return "交付：讨伐史莱姆进度";
-      if (d.questStage === 3) return "交付：秘宝开启进度";
-      if (d.questStage === 4) return "交付：骷髅讨伐进度";
-      return "领取循环悬赏奖励并刷新";
+      if (d.questStage === 0) return "开始第一章";
+      if (d.questStage === 2) return "汇报纸条的事";
+      if (d.questStage === 11) return "听听长老的话";
+      if (d.questStage >= 12) return "聊两句";
+      return "回长老处看看";
+    },
+    advance(n, toast) {
+      const d = Save.data; if (!d) return;
+      if (n <= d.questStage && d.questStage < 12) return;
+      d.questStage = Math.min(12, n); d.questProgress = 0;
+      if (toast) UI.showToast(toast);
+      AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
     },
     elderInteract() {
       const d = Save.data;
       if (d.questStage === 0) {
         UI.closeModal();
-        Dialogue.playScript(STORY.elderIntro, () => {
-          d.questStage = 1; d.questProgress = 0;
-          UI.showToast("接取主线：进入北边肥鱼小屋调查桌子线索");
-          AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+        Dialogue.playScript(STORY.elderIntro, () => this.advance(1, "第一幕完成：去北边小屋看纸条"));
+        return;
+      }
+      if (d.questStage === 2) {
+        UI.closeModal();
+        Dialogue.playScript(STORY.elderReport, () => { d.gold += 20; this.advance(3, "第三幕完成：获得20金币，去中央广场看看吧"); });
+        return;
+      }
+      if (d.questStage === 11) {
+        UI.closeModal();
+        Dialogue.playScript([
+          { who: "村长老·鲸伯", text: "原来如此……矿洞里的东西是你找回来的。" },
+          { who: "村长老·鲸伯", text: "这小镇以后就靠你了，肥鱼。" },
+          { who: "村长老·鲸伯", text: "第一章到此为止。外面的世界还很大，以后再说。" }
+        ], () => {
+          d.gold += 80; d.inventory.swordLv = clamp(d.inventory.swordLv + 1, 1, 10);
+          this.advance(12, "第一章完成！获得80金币+武器强化");
+          AudioFX.play("up");
         });
         return;
       }
-      else if (d.questStage === 1) {
-        if (d.flags.houseClue) {
-          UI.closeModal();
-          Dialogue.playScript(STORY.elderReport, () => {
-            d.questStage = 2; d.questProgress = 0; d.gold += 20;
-            UI.showToast("主线推进！获得20金币。下一目标：击败2只史莱姆");
-            AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
-          });
-          return;
-        }
-        else { UI.closeModal(); Dialogue.playScript(STORY.elderWait); }
-      } else if (d.questStage === 2) {
-        if (d.questProgress >= 2) { d.questStage = 3; d.questProgress = 0; d.inventory.key++; d.gold += 30; UI.showToast("主线推进！获得30金币+1钥匙。下一目标：开启任意隐藏宝箱"); AudioFX.play("quest"); }
-        else UI.showToast("史莱姆讨伐进度：" + d.questProgress + "/2");
-      } else if (d.questStage === 3) {
-        if (d.questProgress >= 1) { d.questStage = 4; d.questProgress = 0; d.inventory.potion++; d.gold += 40; UI.showToast("主线推进！获得40金币+1药水。下一目标：击败1只骷髅"); AudioFX.play("quest"); }
-        else UI.showToast("尚未开启隐藏宝箱（靠近宝箱按互动，需要钥匙）");
-      } else if (d.questStage === 4) {
-        if (d.questProgress >= 1) { d.questStage = 5; d.questProgress = 0; d.inventory.swordLv++; d.gold += 80; UI.showToast("主线全部完成！获得80金币+武器强化！开启无尽循环悬赏"); AudioFX.play("up"); }
-        else UI.showToast("骷髅讨伐进度：" + d.questProgress + "/1（东边矿洞或远处原野有骷髅）");
-      } else {
-        if (d.questProgress >= 3) { d.questProgress = 0; d.loopCount++; const reward = 30 + d.loopCount * 10; d.gold += reward; d.inventory.potion++; UI.showToast("完成第" + d.loopCount + "轮悬赏！奖励" + reward + "金币+1药水"); AudioFX.play("up"); }
-        else UI.showToast("本轮长线悬赏进度：" + d.questProgress + "/3（击败任意怪物或开宝箱累计）");
-      }
-      Save.markDirty(); Save.saveNow(true); UI.updateHUD(); Dialogue.renderActions();
+      if (d.questStage >= 12) { UI.showToast("第一章已完成，故事以后继续"); return; }
+      UI.showToast("当前目标：" + this.ACTS[d.questStage].d);
     },
+    onClueRead() { const d = Save.data; if (d.questStage === 1) this.advance(2, "第二幕完成：回去把纸条的事告诉长老"); },
+    onVillagerTalk() { const d = Save.data; if (d.questStage === 4) this.advance(5, "第五幕完成：去东边武器店看看"); },
+    onWeaponShopTalk() { const d = Save.data; if (d.questStage === 5) this.advance(6, "第六幕完成：买或强化一件武器"); },
+    onBuyWeapon() { const d = Save.data; if (d.questStage === 6) this.advance(7, "第七幕完成：去镇外清 3 只史莱姆"); },
+    onUpgradeWeapon() { const d = Save.data; if (d.questStage === 6) this.advance(7, "第七幕完成：去镇外清 3 只史莱姆"); },
     onMonsterKilled(type) {
       const d = Save.data;
-      if (d.questStage === 2 && type === "slime") d.questProgress++;
-      else if (d.questStage === 4 && type === "skeleton") d.questProgress++;
-      else if (d.questStage >= 5) d.questProgress++;
-      Save.markDirty();
+      if (d.questStage === 7 && type === "slime") {
+        d.questProgress++;
+        if (d.questProgress >= 3) this.advance(8, "第八幕完成：去西边厨房做点吃的");
+        else UI.showToast("史莱姆 " + d.questProgress + "/3");
+        Save.markDirty();
+      }
     },
-    onChestOpened() { const d = Save.data; if (d.questStage === 3) d.questProgress = 1; else if (d.questStage >= 5) d.questProgress++; Save.markDirty(); },
+    onKitchen() { const d = Save.data; if (d.questStage === 8) this.advance(9, "第九幕完成：去镇北河边游泳"); },
+    onSwim() { const d = Save.data; if (d.questStage === 9) this.advance(10, "第十幕完成：去野外开一个宝箱"); },
+    onChestOpened() { const d = Save.data; if (d.questStage === 10) this.advance(11, "第十一幕完成：回长老处完成第一章"); },
+    tick() {
+      const d = Save.data; if (!d) return;
+      if (d.questStage === 3 && dist(Player, { x: CENTER_T * TILE + 16, y: CENTER_T * TILE + 16 }) < 7 * TILE) this.advance(4, "第四幕完成：去和街坊聊聊");
+      if (d.questStage === 9 && Player.swimming) this.onSwim();
+    },
     getHudText() {
       const d = Save.data; if (!d) return "";
-      if (d.questStage === 0) return "主线：找村长老鲸伯接任务（村庄中心西侧）";
-      if (d.questStage === 1) return d.flags.houseClue ? "主线：回村长老处交付小屋调查" : "主线：进入北边肥鱼小屋并调查桌子线索";
-      if (d.questStage === 2) return "主线：击败史莱姆 (" + d.questProgress + "/2)";
-      if (d.questStage === 3) return "主线：开启任意隐藏宝箱 (" + d.questProgress + "/1)";
-      if (d.questStage === 4) return "主线：击败骷髅 (" + d.questProgress + "/1)";
-      return "长线悬赏第" + (d.loopCount + 1) + "轮：击败任意怪物 (" + d.questProgress + "/3) 永不结束";
+      if (d.questStage >= 12) return "第一章已完成！当前可自由探索";
+      const a = this.ACTS[d.questStage];
+      let extra = "";
+      if (d.questStage === 7) extra = "（" + (d.questProgress || 0) + "/3）";
+      return "第一章·第" + (d.questStage + 1) + "幕：" + a.d + extra;
     }
   };
   function GameInteract() {
@@ -1825,8 +1970,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     if (map.id === "house" && map.clueTable && dist(Player, map.clueTable) < 62) {
       if (!d.flags.houseClue) {
         Dialogue.playScript(STORY.clueNote, () => {
-          d.flags.houseClue = true; d.gold += 15; Save.markDirty(); Save.saveNow(true); UI.updateHUD();
-          AudioFX.play("quest"); UI.showToast("调查桌子发现旧线索与15金币！快回去找长老");
+          d.flags.houseClue = true; d.gold += 15; Quest.onClueRead(); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
         });
       }
       else UI.showToast("桌子已经调查过了");
@@ -1986,12 +2130,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (flip) ctx.scale(-1, 1);
         ctx.imageSmoothingEnabled = false;
         if (Player.swimming) {
-          // 只画上半身，下半截在水里
-          ctx.drawImage(img, Math.round(-Ww / 2), -Hh, Ww, Hh);
-          ctx.fillStyle = "rgba(30,90,168,0.88)";
-          ctx.fillRect(-Ww, Math.round(-Hh * 0.52), Ww * 2, Hh);
-          ctx.fillStyle = "rgba(92,225,230,0.35)";
-          ctx.fillRect(-Ww, Math.round(-Hh * 0.52), Ww * 2, 2);
+          // 只画上半身，直接从水里截断下半身
+          const iw = img.width || 32, ih = img.height || 32;
+          const cutH = Math.round(ih * 0.56);
+          ctx.drawImage(img, 0, 0, iw, cutH, Math.round(-Ww / 2), -Hh, Ww, Math.round(Hh * 0.56));
         } else {
           ctx.drawImage(img, Math.round(-Ww / 2), -Hh, Ww, Hh);
         }
@@ -2169,7 +2311,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         $("modal-up-sword").addEventListener("click", () => {
           if (Save.data.inventory.swordLv >= 10) { this.showToast("武器已满级"); return; }
           if (Save.data.gold < upCost) { this.showToast("金币不足！"); return; }
-          Save.data.gold -= upCost; Save.data.inventory.swordLv++;
+          Save.data.gold -= upCost; Save.data.inventory.swordLv++; Quest.onUpgradeWeapon();
           Save.markDirty(); Save.saveNow(true); AudioFX.play("up"); this.updateHUD(); this.openBag();
           this.showToast("武器强化至 Lv." + Save.data.inventory.swordLv);
         });
@@ -2231,18 +2373,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     },
     openQuest() {
       const d = Save.data; if (!d) return;
-      const stages = [
-        { t: "第一章 · 初到鲸鱼原野", body: "找村长老·鲸伯接任务。<br>他已察觉原野不对劲：夜里林中有东西走动，灯亮得蹊跷。", done: d.questStage > 0 },
-        { t: "第二章 · 小屋里的旧纸条", body: "回北边肥鱼小屋调查桌子，读旧纸条；读完回去找长老交差。<br>纸条提到矿洞的灯不是村民点的，洞里埋了东西。", done: d.questStage > 1 },
-        { t: "第三章 · 清外围史莱姆", body: "击败 2 只史莱姆。" + (d.questStage === 2 ? " （" + d.questProgress + "/2）" : ""), done: d.questStage > 2 },
-        { t: "第四章 · 开启隐藏宝箱", body: "在野外找一个宝箱，用钥匙打开，里面可能有圣遗物或体力结晶。" + (d.questStage === 3 ? " （" + d.questProgress + "/1）" : ""), done: d.questStage > 3 },
-        { t: "第五章 · 矿洞的骷髅", body: "东边矿洞深处有骷髅，去击败 1 只。" + (d.questStage === 4 ? " （" + d.questProgress + "/1）" : ""), done: d.questStage > 4 },
-        { t: "无尽悬赏", body: "主线通关后开启：每轮击败 3 只任意怪物，回长老处领奖（金币和药水）。<br>第 " + (d.loopCount + 1) + " 轮：" + (d.questStage >= 5 ? "（" + d.questProgress + "/3）" : "未开始"), done: false }
-      ];
-      const rows = stages.map((st, i) => `<div class="item-row" style="${i + 1 === d.questStage + 1 ? "border-color:#fbbf24" : ""}">
-        <span>${st.done ? "✔ " : (d.questStage === i ? "▶ " : "· ")}${st.t}${i + 1 === d.questStage + 1 ? "（当前）" : ""}<br><span style="color:#94a3b8;font-size:12px">${st.body}</span></span></div>`).join("");
-      const html = `<div class="modal-title">主线任务</div>${rows}
-        <div class="dlg-text" style="text-align:center">当前进度：${d.questStage === 0 ? "还没接任务，去找村长老·鲸伯" : (d.questStage < 5 ? "第 " + d.questStage + " 章" : "无尽悬赏第 " + (d.loopCount + 1) + " 轮")}</div>
+      const rows = Quest.ACTS.map((a, i) => {
+        const done = d.questStage > i, cur = d.questStage === i;
+        let extra = "";
+        if (cur && i === 7) extra = "（" + (d.questProgress || 0) + "/3）";
+        return `<div class="item-row" style="${cur ? "border-color:#fbbf24" : ""}"><span>${done ? "✔ " : (cur ? "▶ " : "· ")}${a.t}${cur ? "（当前）" : ""}<br><span style="color:#94a3b8;font-size:12px">${a.d}${extra}</span></span></div>`;
+      }).join("");
+      const html = `<div class="modal-title">主线 · 第一章</div>${rows}
+        <div class="dlg-text" style="text-align:center">${d.questStage >= 12 ? "第一章已完成，故事以后继续" : "进度：" + d.questStage + "/12 幕"}</div>
         <div style="display:flex;gap:8px"><button type="button" id="quest-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => $("quest-close").addEventListener("click", () => this.closeModal()));
     },
@@ -2362,12 +2500,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("水弹！");
       } else if (id === 2) {
         // 潮涌：周身水浪 AOE
-        const r = 85;
+        const r = 70;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((22 + lvl * 4) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((14 + lvl * 3) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
           }
         }
         for (let k = 0; k < 18; k++) {
@@ -2380,13 +2518,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("潮涌！");
       } else {
         // 鲸潮：大范围水柱
-        const r = 130;
+        const r = 100;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((44 + lvl * 6) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
-            m.frozen = Math.max(m.frozen || 0, 1.5);
+            Combat.damageMonster(m, Math.round((26 + lvl * 4) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            m.frozen = Math.max(m.frozen || 0, 1.0);
           }
         }
         for (let k = 0; k < 30; k++) {
@@ -2448,6 +2586,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         Save.markDirty(); UI.showToast("拾取了物品！"); UI.updateHUD();
       }
     }
+    Quest.tick();
     SkillPatch.update(dt);
     Combat.update(dt, map);
     updateSurvival(dt);
