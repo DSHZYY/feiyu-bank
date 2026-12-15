@@ -27,8 +27,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 .pix-btn.danger{background:#7f1d1d;border-color:#f87171}
 .pix-btn.gold{background:#78350f;border-color:#fbbf24;color:#fef08a}
 .pix-btn.green{background:#14532d;border-color:#4ade80;color:#bbf7d0}
-.hud-bottom{position:fixed;bottom:0;left:0;right:0;height:140px;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px)) 14px}
-#joy-zone{width:calc(156px * var(--ui-scale,1));height:calc(156px * var(--ui-scale,1));border-radius:50%;background:rgba(15,23,42,.58);border:3px solid rgba(148,163,184,.65);position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 10px rgba(92,225,230,.15)}
+.hud-bottom{position:fixed;bottom:0;left:0;right:0;height:176px;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px)) 14px}
+#joy-zone{flex:0 0 auto;width:calc(156px * var(--ui-scale,1));height:calc(156px * var(--ui-scale,1));aspect-ratio:1/1;border-radius:50%;background:rgba(15,23,42,.58);border:3px solid rgba(148,163,184,.65);position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 10px rgba(92,225,230,.15)}
 #joy-knob{width:64px;height:64px;border-radius:50%;background:#3b82f6;border:3px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .act-group{display:flex;align-items:flex-end;gap:7px;pointer-events:auto}
 .circle-btn{border-radius:50%;border:3px solid #fff;font-family:inherit;font-weight:bold;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.55);padding:0;text-shadow:1px 1px 0 #0f172a}
@@ -78,15 +78,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 .skill-btn.cooling .cd-text{display:flex}
 .circle-btn{opacity:var(--btn-op,1)}
 #btn-set{border-radius:50%;width:30px;height:30px;padding:0;font-size:16px;line-height:1}
-#side-bars{position:fixed;right:10px;top:38%;display:flex;flex-direction:column;gap:10px;z-index:22;pointer-events:none}
-#side-bars.left{left:10px;right:auto}
-.vbar{width:14px;height:130px;background:rgba(15,23,42,.78);border:2px solid #fff;position:relative;overflow:hidden;border-radius:8px}
+#side-bars{position:fixed;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:22;pointer-events:none}
+#side-bars.left{left:10px}#side-bars:not(.left){right:10px}
+.vbar{width:14px;height:92px;background:rgba(15,23,42,.78);border:2px solid #fff;position:relative;overflow:hidden;border-radius:8px}
 .vfill{position:absolute;left:0;right:0;bottom:0;height:100%}
 #v-hp .vfill{background:#ff2d3f}
 #v-exp .vfill{background:#fbbf24}
 #v-stam .vfill{background:#38bdf8}
 .vbar-lbl{font-size:10px;font-weight:bold;color:#fff;text-align:center;text-shadow:0 1px 0 #000;margin-top:2px}
 #v-hp-wrap,#v-exp-wrap{display:flex;flex-direction:column;align-items:center}
+#stam-side{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:22;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -100,6 +101,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   <div class="quest-row">
     <div id="quest-text">主线：加载中...</div>
     <div class="top-btns">
+      <button type="button" id="btn-quest" class="pix-btn green">主线</button>
       <button type="button" id="btn-map" class="pix-btn" style="background:#0c4a6e;border-color:#38bdf8;color:#bae6fd">地图</button>
       <button type="button" id="btn-set" class="pix-btn" title="设置">⚙</button>
       <button type="button" id="btn-gacha" class="pix-btn" style="background:#4c1d95;border-color:#c4b5fd;color:#ede9fe">卡池</button>
@@ -136,10 +138,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   <button type="button" id="btn-skill-2" class="skill-btn" data-skill="2">潮涌<span class="cd-text">6.0</span></button>
   <button type="button" id="btn-skill-3" class="skill-btn" data-skill="3">鲸潮<span class="cd-text">12.0</span></button>
 </div>
+<div id="stam-side"><div class="vbar" id="v-stam" style="height:140px"><div class="vfill" id="v-stam-fill"></div></div><div class="vbar-lbl" id="v-stam-num">力100</div></div>
 <div id="side-bars" class="left">
   <div id="v-hp-wrap"><div class="vbar" id="v-hp"><div class="vfill" id="v-hp-fill"></div></div><div class="vbar-lbl" id="v-hp-num">100</div></div>
   <div id="v-exp-wrap"><div class="vbar" id="v-exp"><div class="vfill" id="v-exp-fill"></div></div><div class="vbar-lbl" id="v-exp-num">Lv.1</div></div>
-  <div id="v-stam-wrap"><div class="vbar" id="v-stam"><div class="vfill" id="v-stam-fill"></div></div><div class="vbar-lbl" id="v-stam-num">100</div></div>
 </div>
 <div id="toast"></div>
 <div id="keyhint">WASD 移动 · Shift 跑 · J/空格 攻击 · K 盾 · E 互动 · F 吃 · M 地图</div>
@@ -193,8 +195,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
   }
   const WEAPONS = {
-    sword1: { id:"sword1", name:"单手剑", kind:"melee", dmg:[9,11,22], reach:56, arc:1.25, cd:[0.26,0.26,0.52], color:"#e0f2fe", element:"物理", desc:"快速近战，连击流畅", price:0 },
-    sword2: { id:"sword2", name:"双手剑", kind:"melee", dmg:[14,18,36], reach:68, arc:1.55, cd:[0.42,0.42,0.78], color:"#fde047", element:"物理", desc:"范围大、伤害高、前摇长", price:200 },
+    sword1: { id:"sword1", name:"单手剑", kind:"melee", dmg:[9,11,22], reach:76, arc:1.3, cd:[0.26,0.26,0.52], color:"#e0f2fe", element:"物理", desc:"快速近战，连击流畅", price:0 },
+    sword2: { id:"sword2", name:"双手剑", kind:"melee", dmg:[14,18,36], reach:94, arc:1.6, cd:[0.42,0.42,0.78], color:"#fde047", element:"物理", desc:"范围大、伤害高、前摇长", price:200 },
     orb:    { id:"orb",    name:"法球",   kind:"ranged", dmg:[10,12,24], reach:210, cd:[0.30,0.30,0.56], proj:"orb", color:"#a78bfa", element:"水", speed:320, desc:"远程直线弹（水）", price:120 },
     tome:   { id:"tome",   name:"魔法书", kind:"magic",  dmg:[12,14,28], reach:150, cd:[0.34,0.34,0.62], proj:"fire", color:"#fb923c", element:"火", speed:250, desc:"中距火球（火）", price:150 },
     staff:  { id:"staff",  name:"法杖",   kind:"magic",  dmg:[9,11,20],  reach:180, cd:[0.26,0.26,0.48], proj:"bolt", color:"#67e8f9", element:"雷", speed:290, desc:"中远程魔弹（雷）", price:100 }
@@ -753,10 +755,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     }
   };
   const Terrain = {
-    seed: DEFAULT_SEED, tiles: null, minimap: null, worldChests: [], worldPickups: [], cache: {},
+    seed: DEFAULT_SEED, tiles: null, minimap: null, worldChests: [], worldPickups: [], worldWaypoints: [], worldSteles: [], settlements: [], worldNpcs: [], cache: {},
     generate(seed) {
       const s = seed >>> 0;
-      if (this.cache[s]) { const c = this.cache[s]; this.seed = s; this.tiles = c.tiles; this.minimap = c.minimap; this.worldChests = c.worldChests; this.worldPickups = c.worldPickups; return; }
+      if (this.cache[s]) { const c = this.cache[s]; this.seed = s; this.tiles = c.tiles; this.minimap = c.minimap; this.worldChests = c.worldChests; this.worldPickups = c.worldPickups; this.worldWaypoints = c.worldWaypoints || []; this.worldSteles = c.worldSteles || []; this.settlements = c.settlements || []; this.worldNpcs = c.worldNpcs || []; return; }
       this.seed = s;
       const N = WORLD_T, tiles = new Uint8Array(N * N);
       const elevNoise = new PerlinNoise(s), moistNoise = new PerlinNoise(s ^ 0x9e3779b9), detailNoise = new PerlinNoise(s ^ 0x85ebca6b);
@@ -771,8 +773,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           else {
             const d = detailNoise.fbm(x * 0.07, y * 0.07, 2, 2.0, 0.5);
             if (e > 0.65 && d > 0.12) t = T.STONE;
-            else if (m > 0.57 || (m > 0.47 && d > 0.24)) t = T.TREE;
-            else if (m < 0.39 && d > -0.12) t = T.FLOWER;
+            else if (m > 0.60 && d > 0.24) t = T.TREE;
+            else if (m < 0.42 && d > -0.12) t = T.FLOWER;
             else t = T.GRASS;
           }
           tiles[y * N + x] = t;
@@ -837,8 +839,53 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
       const colors = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#b88352",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7" };
       for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) { const t = tiles[Math.min(N - 1, my * 8) * N + Math.min(N - 1, mx * 8)]; mctx.fillStyle = colors[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1); }
+      // 散落的居民点：清空地、盖房子和商店
+      const settlements = [];
+      const settleSpots = [[150,150,"渔湾村"],[650,150,"矿北村"],[150,650,"林脚村"],[650,650,"东港村"]];
+      for (const [sx, sy, sname] of settleSpots) {
+        for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+          const x = sx + dx, y = sy + dy;
+          if (x < 2 || y < 2 || x >= N - 2 || y >= N - 2) continue;
+          tiles[y * N + x] = (Math.abs(dx) <= 1 || Math.abs(dy) <= 1) && (Math.abs(dx) <= 5 && Math.abs(dy) <= 5) ? T.PATH : T.GRASS;
+        }
+        // 一间住宅（4x4 墙 + 门）
+        const hx = sx - 4, hy = sy - 3;
+        for (let y = hy; y < hy + 4; y++) for (let x = hx; x < hx + 4; x++) tiles[y * N + x] = (y === hy + 3 && x === hx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+        // 一家商店（4x4 墙 + 门）
+        const shx = sx + 1, shy = sy - 3;
+        for (let y = shy; y < shy + 4; y++) for (let x = shx; x < shx + 4; x++) tiles[y * N + x] = (y === shy + 3 && x === shx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
+        settlements.push({ name: sname, tx: sx, ty: sy, house: { x: hx + 1, y: hy + 4 }, shop: { x: shx + 1, y: shy + 4 } });
+      }
+      // 整张地图散开的锚点与石碑
+      const walk = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE]);
+      const snap = (tx, ty) => {
+        for (let r = 0; r <= 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const x = tx + dx, y = ty + dy;
+          if (x < 4 || y < 4 || x >= N - 4 || y >= N - 4) continue;
+          if (walk.has(tiles[y * N + x])) return { x: x * TILE + 16, y: y * TILE + 16 };
+        }
+        return { x: tx * TILE + 16, y: ty * TILE + 16 };
+      };
+      const wps = [], steles = [];
+      for (let gx = 100; gx < N; gx += 200) for (let gy = 100; gy < N; gy += 200) {
+        if (Math.abs(gx - 400) < 30 && Math.abs(gy - 400) < 30) continue;
+        const pos = snap(gx, gy);
+        wps.push({ id: "tp_" + gx + "_" + gy, name: "锚点(" + gx + "," + gy + ")", x: pos.x, y: pos.y });
+      }
+      for (const [sx, sy] of [[50,50],[750,50],[50,750],[750,750],[400,60],[400,740],[60,400],[740,400]]) {
+        const pos = snap(sx, sy);
+        steles.push({ id: "st_" + sx + "_" + sy, name: "鲸愿石碑", x: pos.x, y: pos.y });
+      }
       this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
-      this.cache[s] = { tiles, minimap: mm, worldChests: chests, worldPickups: pickups };
+      this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements;
+      const wNpcs = [];
+      for (const st of settlements) {
+        wNpcs.push({ id: "shop_" + st.name, name: st.name + "·杂货商", x: st.shop.x * TILE + 16, y: (st.shop.y + 1) * TILE + 16, role: "shop", sprite: "merchant" });
+        wNpcs.push({ id: "villager_" + st.name, name: st.name + "·居民", x: st.house.x * TILE + 16, y: (st.house.y + 1) * TILE + 16, role: "villager", sprite: "elder", tx: st.tx, ty: st.ty, sname: st.name });
+      }
+      this.worldNpcs = wNpcs;
+      this.cache[s] = { tiles, minimap: mm, worldChests: chests, worldPickups: pickups, worldWaypoints: wps, worldSteles: steles, settlements, worldNpcs: wNpcs };
     },
     tileAt(tx, ty) { if (!this.tiles || tx < 0 || ty < 0 || tx >= WORLD_T || ty >= WORLD_T) return T.DEEP; return this.tiles[ty * WORLD_T + tx]; }
   };
@@ -883,7 +930,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           { id: "ow_c2", x: 409 * TILE + 16, y: 398 * TILE + 16, gold: 50, item: "potion", qty: 2 },
           { id: "ow_c3", x: 394 * TILE + 16, y: 405 * TILE + 16, gold: 40, item: "food", qty: 2 }
         ],
-        stele: { id: "stele", name: "鲸愿石碑", x: 403 * TILE + 16, y: 405 * TILE + 16 },
+        steles: [{ id: "st_village", name: "鲸愿石碑", x: 403 * TILE + 16, y: 405 * TILE + 16 }],
         waypoints: [
           { id: "tp_village", name: "村口锚点", x: 397 * TILE + 16, y: 404 * TILE + 16 },
           { id: "tp_cave", name: "矿洞口锚点", x: 434 * TILE + 16, y: 401 * TILE + 16 },
@@ -908,7 +955,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         portals: [{ x: 9 * TILE, y: 15 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: 436 * TILE + 32, ty: 403 * TILE }],
         npcs: [],
         chests: [{ id: "cave_c1", x: 16 * TILE + 16, y: 4 * TILE + 16, gold: 80, item: "potion", qty: 2 }],
-        pickups: [{ id: "cave_p1", x: 4 * TILE + 16, y: 8 * TILE + 16, kind: "coin", qty: 25 }], waypoints: []
+        pickups: [{ id: "cave_p1", x: 4 * TILE + 16, y: 8 * TILE + 16, kind: "coin", qty: 25 }], waypoints: [], steles: []
       };
     },
     current() { return this.defs[this.currentId] || this.defs.overworld; },
@@ -937,6 +984,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       return { x, y };
     },
+    syncNpcs() {
+      const ow = this.defs.overworld;
+      if (!ow) return;
+      if (!ow._baseNpcs) ow._baseNpcs = ow.npcs.slice();
+      ow.npcs = ow._baseNpcs.concat(Terrain.worldNpcs || []);
+    },
+    getWaypoints(map) { return map.id === "overworld" ? (map.waypoints || []).concat(Terrain.worldWaypoints || []) : (map.waypoints || []); },
+    getSteles(map) { return map.id === "overworld" ? (map.steles || []).concat(Terrain.worldSteles || []) : (map.steles || []); },
     getChests(map) { return map.id === "overworld" ? (map.chests || []).concat(Terrain.worldChests || []) : (map.chests || []); },
     getPickups(map) { return map.id === "overworld" ? (map.pickups || []).concat(Terrain.worldPickups || []) : (map.pickups || []); }
   };
@@ -1009,9 +1064,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     loadMapMonsters(map) {
       this.monsters = []; this.particles = []; this.floats = []; this.projectiles = []; this.slashes = []; this.spawnTimer = 0;
       if (map.id === "overworld") {
-        this.monsters.push(makeMonster("ow_s1", "slime", 404 * TILE + 16, 408 * TILE + 16, map.id));
-        this.monsters.push(makeMonster("ow_s2", "slime", 394 * TILE + 16, 408 * TILE + 16, map.id));
-        this.monsters.push(makeMonster("ow_s3", "slime", 408 * TILE + 16, 394 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("ow_s1", "slime", 430 * TILE + 16, 440 * TILE + 16, map.id));
       } else if (map.id === "cave") {
         this.monsters.push(makeMonster("cv_b1", "bat", 6 * TILE + 16, 4 * TILE + 16, map.id));
         this.monsters.push(makeMonster("cv_s1", "skeleton", 13 * TILE + 16, 6 * TILE + 16, map.id));
@@ -1044,7 +1097,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         for (const m of this.monsters) {
           if (!m.alive) continue;
           const dx = m.x - Player.x, dy = m.y - Player.y, dd = Math.hypot(dx, dy);
-          if (dd > reach + 10) continue;
+          if (dd > reach + 14) continue;
           const dot = dd < 22 ? 1 : (dx * dv.x + dy * dv.y) / Math.max(1, dd);
           if (Math.acos(clamp(dot, -1, 1)) > halfArc) continue;
           hitAny = true; this.damageMonster(m, dmg, dv, step, map, w.element);
@@ -1115,9 +1168,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     },
     trySpawnNearPlayer(map) {
       if (map.id !== "overworld") return;
-      if (this.monsters.filter(m => m.alive).length >= 7) return;
+      if (this.monsters.filter(m => m.alive).length >= 6) return;
       const d = Save.data, safeRadius = 10.5 * TILE;
       if (dist(Player, { x: CENTER_T * TILE + 16, y: CENTER_T * TILE + 16 }) < safeRadius) return;
+      for (const st of Terrain.settlements || []) if (Math.hypot(Player.x - st.tx * TILE, Player.y - st.ty * TILE) < 12 * TILE) return;
       const ang = Math.random() * Math.PI * 2, r = (5 + Math.random() * 6) * TILE;
       const sx = Player.x + Math.cos(ang) * r, sy = Player.y + Math.sin(ang) * r;
       const t = Maps.tileAt(map, Math.floor(sx / TILE), Math.floor(sy / TILE));
@@ -1149,7 +1203,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       if (map.id === "overworld") {
         this.spawnTimer += dt;
-        if (this.spawnTimer > 1.6) { this.spawnTimer = 0; this.trySpawnNearPlayer(map); }
+        const nearSettle = (Terrain.settlements || []).some(st => Math.hypot(Player.x - st.tx * TILE, Player.y - st.ty * TILE) < 14 * TILE);
+      const nearVillage = Math.hypot(Player.x - CENTER_T * TILE, Player.y - CENTER_T * TILE) < 14 * TILE;
+      if (this.spawnTimer > 2.0) { this.spawnTimer = 0; if (!nearSettle && !nearVillage) this.trySpawnNearPlayer(map); }
         for (let i = this.monsters.length - 1; i >= 0; i--) if (dist(Player, this.monsters[i]) > 26 * TILE) this.monsters.splice(i, 1);
       }
       for (const m of this.monsters) {
@@ -1395,6 +1451,27 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       });
     },
     open(npc) {
+      if (npc.role === "shop") {
+        this.currentNpc = npc;
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">「想买点什么都行，价钱公道。」</div>
+          <div style="display:flex;gap:8px"><button type="button" id="shop-open" class="pix-btn gold" style="flex:1">打开商店</button>
+          <button type="button" id="shop-bye" class="pix-btn danger" style="flex:1">离开</button></div>`, () => {
+          $("shop-open").addEventListener("click", () => Shop.open("neutral"));
+          $("shop-bye").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
+      if (npc.role === "villager") {
+        this.currentNpc = npc;
+        const lines = [
+          { who: npc.name, text: "这条路上人来人往的，怪物最近少了点，不过别往林子里走太深。" },
+          { who: npc.name, text: "听说你从鲸鱼村来的？那边有块会发光的石碑，你去过没有？" },
+          { who: npc.name, text: "村里的商店什么都有，钱要省着花。" }
+        ];
+        Dialogue.playScript(lines);
+        return;
+      }
       this.currentNpc = npc;
       const d = Save.data, att = d.flags.attitudes[npc.id] || "neutral", trust = d.flags.trust[npc.id] || 0;
       let desc = "";
@@ -1431,8 +1508,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     openTeleport() {
       const map = Maps.current();
       const d = Save.data;
-      const all = (map.waypoints || []).filter(wp => d.flags.activated[wp.id]).slice();
-      if (map.stele && d.flags.activated.stel) all.push({ id: "stele", name: "鲸愿石碑", x: map.stele.x, y: map.stele.y });
+      const all = Maps.getWaypoints(map).filter(wp => d.flags.activated[wp.id]).slice();
+      for (const st of Maps.getSteles(map)) if (d.flags.activated[st.id]) all.push({ id: st.id, name: st.name, x: st.x, y: st.y });
       if (!all.length) { UI.showToast("还没有激活任何传送点，去地图上找锚点/石碑激活"); return; }
       const cx = Math.floor(Player.x / TILE), cy = Math.floor(Player.y / TILE);
       Dialogue.choose("传送锚点 · 要去哪？<br><span style='color:#22d3ee'>当前位置：(" + cx + "," + cy + ")</span>", all.map(t => ({
@@ -1658,13 +1735,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         }
       }
     }
-    if (map.stele && dist(Player, map.stele) < 50) {
-      const st = map.stele;
-      if (!d.flags.activated.stel) {
+    for (const st of Maps.getSteles(map)) {
+      if (dist(Player, st) >= 50) continue;
+      if (!d.flags.activated[st.id]) {
         Dialogue.choose("这块石碑还没被唤醒。<br>要激活它吗？", [
           { label: "激活石碑", run: () => {
               UI.closeModal();
-              d.flags.activated.stel = true; Save.markDirty(); Save.saveNow(true);
+              d.flags.activated[st.id] = true; Save.markDirty(); Save.saveNow(true);
               Combat.addParticle(st.x, st.y - 20, "#c084fc", 20); AudioFX.play("up");
               UI.showToast("石碑已激活！可在此上交结晶和传送");
             } },
@@ -1688,7 +1765,21 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       ]);
       return;
     }
-    for (const wp of map.waypoints || []) {
+    if (map.procedural) {
+      const ptx = Math.floor(Player.x / TILE), pty = Math.floor((Player.y + 8) / TILE);
+      for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[0,2],[1,2],[-1,2]]) {
+        if (Maps.tileAt(map, ptx + dx, pty + dy) === T.HOUSE_DOOR) {
+          AudioFX.play("hit");
+          Combat.addParticle((ptx + dx) * TILE + 16, (pty + dy) * TILE + 12, "#fde047", 8);
+          Dialogue.playScript([
+            { who: "屋里", text: "（门里传来脚步声）谁啊？" },
+            { who: "屋里", text: "「门没锁，推一下就开——不过主人在忙，别乱翻东西。」" }
+          ], () => UI.showToast("敲了敲门"));
+          return;
+        }
+      }
+    }
+    for (const wp of Maps.getWaypoints(map)) {
       if (dist(Player, wp) < 46) {
         if (!d.flags.activated[wp.id]) {
           Dialogue.choose("传送锚点「" + wp.name + "」还没激活。<br>靠近它按确认就能点亮。", [
@@ -1722,7 +1813,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     canvas: null, ctx: null, viewW: 360, viewH: 640, camX: 0, camY: 0, shakeT: 0, shakeDur: 0.001, shakeMag: 0, slashes: [],
     init() { this.canvas = $("game"); this.ctx = this.canvas.getContext("2d"); this.ctx.imageSmoothingEnabled = false; this.resize(); window.addEventListener("resize", () => this.resize()); },
     resize() {
-      const ww = window.innerWidth || 390, wh = window.innerHeight || 844, targetW = ww >= wh ? 480 : 360;
+      const ww = window.innerWidth || 390, wh = window.innerHeight || 844;
+      const targetW = ww >= wh ? 480 : 360;
       this.viewW = targetW; this.viewH = clamp(Math.round(targetW * wh / ww), 180, 1000);
       this.canvas.width = this.viewW; this.canvas.height = this.viewH; this.ctx.imageSmoothingEnabled = false;
     },
@@ -1788,19 +1880,17 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           ctx.drawImage(pk.kind === "bread" ? Sprites.items.bread : (pk.kind === "shard" ? Sprites.items.shard : Sprites.items.coin), Math.round(pk.x - 16 - camX), Math.round(pk.y - 30 - camY + bob));
         } });
       }
-      if (map.stele) {
-        const st = map.stele;
-        if (!(st.x < camX - 50 || st.x > camX + this.viewW + 50 || st.y < camY - 70 || st.y > camY + this.viewH + 70)) {
-          drawables.push({ y: st.y, draw: () => {
-            shadow(st.x, st.y);
-            const glow = 0.12 + 0.08 * Math.sin(nowSec * 3);
-            ctx.fillStyle = "rgba(34,211,238," + glow.toFixed(2) + ")";
-            ctx.fillRect(Math.round(st.x - 20 - camX), Math.round(st.y - 36 - camY), 40, 44);
-            ctx.drawImage(Sprites.items.stele, Math.round(st.x - 16 - camX), Math.round(st.y - 30 - camY));
-          } });
-        }
+      for (const st of Maps.getSteles(map)) {
+        if (st.x < camX - 50 || st.x > camX + this.viewW + 50 || st.y < camY - 70 || st.y > camY + this.viewH + 70) continue;
+        drawables.push({ y: st.y, draw: () => {
+          shadow(st.x, st.y);
+          const glow = 0.12 + 0.08 * Math.sin(nowSec * 3);
+          ctx.fillStyle = "rgba(34,211,238," + glow.toFixed(2) + ")";
+          ctx.fillRect(Math.round(st.x - 20 - camX), Math.round(st.y - 36 - camY), 40, 44);
+          ctx.drawImage(Sprites.items.stele, Math.round(st.x - 16 - camX), Math.round(st.y - 30 - camY));
+        } });
       }
-      for (const wp of map.waypoints || []) {
+      for (const wp of Maps.getWaypoints(map)) {
         if (wp.x < camX - 40 || wp.x > camX + this.viewW + 40 || wp.y < camY - 60 || wp.y > camY + this.viewH + 60) continue;
         drawables.push({ y: wp.y, draw: () => {
           const bob = Math.round(Math.sin(nowSec * 2.5 + wp.x) * 1.5);
@@ -1812,7 +1902,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       for (const npc of map.npcs || []) {
         drawables.push({ y: npc.y, draw: () => {
           const sx = Math.round(npc.x - 16 - camX), sy = Math.round(npc.y - 30 - camY);
-          shadow(npc.x, npc.y); ctx.drawImage(Sprites.npcs[npc.id], sx, sy);
+          shadow(npc.x, npc.y); ctx.drawImage(Sprites.npcs[npc.sprite || npc.id] || Sprites.npcs.elder, sx, sy);
           let mc = npc.id === "merchant" ? "#fbbf24" : (npc.id === "guard" ? "#4ade80" : ((d.questStage === 0 || (d.questStage === 1 && d.flags.houseClue) || (d.questStage === 2 && d.questProgress >= 2) || (d.questStage === 3 && d.questProgress >= 1) || (d.questStage === 4 && d.questProgress >= 1) || (d.questStage >= 5 && d.questProgress >= 3)) ? "#fde047" : "#60a5fa"));
           const bounce = Math.round(Math.sin(nowSec * 4) * 2);
           ctx.fillStyle = "#12183B"; ctx.fillRect(sx + 12, sy - 8 + bounce, 8, 8);
@@ -1931,8 +2021,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         for (const npc of map.npcs || []) { const nx = mmX + Math.round(npc.x / worldPx * mmS), ny = mmY + Math.round(npc.y / worldPx * mmS); ctx.fillStyle = "#38bdf8"; ctx.fillRect(nx - 1, ny - 1, 3, 3); }
         ctx.fillStyle = "#a855f7"; ctx.fillRect(mmX + Math.round(436 / WORLD_T * mmS) - 1, mmY + Math.round(400 / WORLD_T * mmS) - 1, 3, 3);
         const actNow = Save.data.flags.activated || {};
-        if (map.stele) { ctx.fillStyle = actNow.stel ? "#c084fc" : "#64748b"; ctx.fillRect(mmX + Math.round(map.stele.x / worldPx * mmS) - 2, mmY + Math.round(map.stele.y / worldPx * mmS) - 2, 4, 4); }
-        for (const wp of map.waypoints || []) { ctx.fillStyle = actNow[wp.id] ? "#22d3ee" : "#64748b"; ctx.fillRect(mmX + Math.round(wp.x / worldPx * mmS) - 1, mmY + Math.round(wp.y / worldPx * mmS) - 1, 3, 3); }
+        for (const st of Maps.getSteles(map)) { ctx.fillStyle = actNow[st.id] ? "#ef4444" : "#64748b"; ctx.fillRect(mmX + Math.round(st.x / worldPx * mmS) - 1, mmY + Math.round(st.y / worldPx * mmS) - 1, 3, 3); }
+        for (const wp of Maps.getWaypoints(map)) { ctx.fillStyle = actNow[wp.id] ? "#3b82f6" : "#64748b"; ctx.fillRect(mmX + Math.round(wp.x / worldPx * mmS) - 1, mmY + Math.round(wp.y / worldPx * mmS) - 1, 3, 3); }
       }
     }
   };
@@ -1946,6 +2036,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("btn-bag").addEventListener("click", () => this.openBag());
       $("btn-gacha").addEventListener("click", () => this.openGacha());
       $("btn-map").addEventListener("click", () => this.openMap());
+      $("btn-quest").addEventListener("click", () => this.openQuest());
       $("btn-set").addEventListener("click", () => this.openSettings());
       $("inp-pass").addEventListener("keydown", e => { if (e.key === "Enter") this.submitAuth(); });
       $("inp-user").addEventListener("keydown", e => { if (e.key === "Enter") $("inp-pass").focus(); });
@@ -1968,6 +2059,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       Save.expired = false;
       Save.data = Save.load(Auth.currentUser);
       Terrain.generate(Save.data.worldSeed || DEFAULT_SEED);
+      Maps.syncNpcs();
       Maps.currentId = Save.data.mapId || "overworld";
       if (!Maps.defs[Maps.currentId]) Maps.currentId = "overworld";
       Player.syncFromSave();
@@ -1985,7 +2077,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("v-exp-fill").style.height = clamp((d.exp || 0) / (d.expNext || 50) * 100, 0, 100) + "%";
       $("v-exp-num").textContent = "Lv." + (d.level || 1);
       const sb = $("side-bars");
-      if (localStorage.getItem("fatfish_bar_side") !== "right") sb.classList.add("left"); else sb.classList.remove("left");
+      const sideLeft = localStorage.getItem("fatfish_bar_side") !== "right";
+      sb.classList.toggle("left", sideLeft);
+      sb.style.left = sideLeft ? "10px" : "auto";
+      sb.style.right = sideLeft ? "auto" : "10px";
       $("v-stam-fill").style.height = clamp(d.stamina / d.maxStamina * 100, 0, 100) + "%";
       $("v-stam-num").textContent = "力" + Math.ceil(d.stamina);
       $("gold-tag").textContent = "金币:" + d.gold;
@@ -2070,7 +2165,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     openMap() {
       const html = `<div class="modal-title">${Maps.current().name}</div>
         <canvas id="bigmap" width="280" height="280" style="image-rendering:pixelated;width:280px;height:280px;display:block;margin:0 auto;border:2px solid #60a5fa;background:#0f172a"></canvas>
-        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄=你 · 蓝=NPC · 青=传送锚点 · 紫=石碑</div>
+        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送锚点 · 红点=石碑（点一下可传送）</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="map-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         const c = $("bigmap"), g = c.getContext("2d");
@@ -2083,25 +2178,47 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           g.fillStyle = "#fde047"; g.fillRect(px - 3, py - 3, 6, 6);
           for (const npc of Maps.current().npcs || []) { g.fillStyle = "#38bdf8"; g.fillRect(Math.round(npc.x / worldPx * 280) - 2, Math.round(npc.y / worldPx * 280) - 2, 4, 4); }
           const act = Save.data.flags.activated || {};
-          for (const wp of Maps.current().waypoints || []) {
-            g.fillStyle = act[wp.id] ? "#22d3ee" : "#64748b";
-            g.fillRect(Math.round(wp.x / worldPx * 280) - 2, Math.round(wp.y / worldPx * 280) - 2, 4, 4);
-            g.fillStyle = act[wp.id] ? "#a5f3fc" : "#94a3b8"; g.font = "9px monospace";
-            g.fillText(act[wp.id] ? "锚" : "锚?", Math.round(wp.x / worldPx * 280) + 4, Math.round(wp.y / worldPx * 280) + 4);
+          for (const wp of Maps.getWaypoints(Maps.current())) {
+            g.fillStyle = act[wp.id] ? "#3b82f6" : "#475569";
+            g.beginPath(); g.arc(wp.x / worldPx * 280, wp.y / worldPx * 280, 2.6, 0, 7); g.fill();
           }
-          const st = Maps.current().stele;
-          if (st) {
-            const on = act.stel;
-            g.fillStyle = on ? "#c084fc" : "#64748b";
-            g.fillRect(Math.round(st.x / worldPx * 280) - 3, Math.round(st.y / worldPx * 280) - 3, 6, 6);
-            g.fillStyle = on ? "#e9d5ff" : "#94a3b8"; g.font = "9px monospace";
-            g.fillText(on ? "碑" : "碑?", Math.round(st.x / worldPx * 280) + 5, Math.round(st.y / worldPx * 280) + 4);
+          for (const st of Maps.getSteles(Maps.current())) {
+            g.fillStyle = act[st.id] ? "#ef4444" : "#475569";
+            g.beginPath(); g.arc(st.x / worldPx * 280, st.y / worldPx * 280, 3.2, 0, 7); g.fill();
           }
         } else {
           g.fillStyle = "#94a3b8"; g.font = "14px monospace"; g.fillText("这里不是原野，没有大地图", 30, 140);
         }
+        c.addEventListener("click", ev => {
+          const rect = c.getBoundingClientRect();
+          const mx = (ev.clientX - rect.left) / rect.width * 280, my = (ev.clientY - rect.top) / rect.height * 280;
+          const worldPx = WORLD_T * TILE, map = Maps.current(), act = Save.data.flags.activated || {};
+          let best = null, bestD = 12;
+          for (const wp of Maps.getWaypoints(map)) { const px = wp.x / worldPx * 280, py = wp.y / worldPx * 280, dd = Math.hypot(px - mx, py - my); if (dd < bestD) { bestD = dd; best = { ...wp, kind: "anchor" }; } }
+          for (const st of Maps.getSteles(map)) { const px = st.x / worldPx * 280, py = st.y / worldPx * 280, dd = Math.hypot(px - mx, py - my); if (dd < bestD) { bestD = dd; best = { ...st, kind: "stele" }; } }
+          if (!best) return;
+          if (!act[best.id]) { this.showToast("这个" + (best.kind === "anchor" ? "锚点" : "石碑") + "还没激活，先走过去互动"); return; }
+          Dialogue.confirmTeleport(best);
+        });
         $("map-close").addEventListener("click", () => this.closeModal());
       });
+    },
+    openQuest() {
+      const d = Save.data; if (!d) return;
+      const stages = [
+        { t: "第一章 · 初到鲸鱼原野", body: "找村长老·鲸伯接任务。<br>他已察觉原野不对劲：夜里林中有东西走动，灯亮得蹊跷。", done: d.questStage > 0 },
+        { t: "第二章 · 小屋里的旧纸条", body: "回北边肥鱼小屋调查桌子，读旧纸条；读完回去找长老交差。<br>纸条提到矿洞的灯不是村民点的，洞里埋了东西。", done: d.questStage > 1 },
+        { t: "第三章 · 清外围史莱姆", body: "击败 2 只史莱姆。" + (d.questStage === 2 ? " （" + d.questProgress + "/2）" : ""), done: d.questStage > 2 },
+        { t: "第四章 · 开启隐藏宝箱", body: "在野外找一个宝箱，用钥匙打开，里面可能有圣遗物或体力结晶。" + (d.questStage === 3 ? " （" + d.questProgress + "/1）" : ""), done: d.questStage > 3 },
+        { t: "第五章 · 矿洞的骷髅", body: "东边矿洞深处有骷髅，去击败 1 只。" + (d.questStage === 4 ? " （" + d.questProgress + "/1）" : ""), done: d.questStage > 4 },
+        { t: "无尽悬赏", body: "主线通关后开启：每轮击败 3 只任意怪物，回长老处领奖（金币和药水）。<br>第 " + (d.loopCount + 1) + " 轮：" + (d.questStage >= 5 ? "（" + d.questProgress + "/3）" : "未开始"), done: false }
+      ];
+      const rows = stages.map((st, i) => `<div class="item-row" style="${i + 1 === d.questStage + 1 ? "border-color:#fbbf24" : ""}">
+        <span>${st.done ? "✔ " : (d.questStage === i ? "▶ " : "· ")}${st.t}${i + 1 === d.questStage + 1 ? "（当前）" : ""}<br><span style="color:#94a3b8;font-size:12px">${st.body}</span></span></div>`).join("");
+      const html = `<div class="modal-title">主线任务</div>${rows}
+        <div class="dlg-text" style="text-align:center">当前进度：${d.questStage === 0 ? "还没接任务，去找村长老·鲸伯" : (d.questStage < 5 ? "第 " + d.questStage + " 章" : "无尽悬赏第 " + (d.loopCount + 1) + " 轮")}</div>
+        <div style="display:flex;gap:8px"><button type="button" id="quest-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      this.openModal(html, () => $("quest-close").addEventListener("click", () => this.closeModal()));
     },
     openSettings() {
       const cur = parseFloat(localStorage.getItem("fatfish_ui_scale") || "1");
@@ -2164,10 +2281,38 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     NAMES: { 1: "水弹", 2: "潮涌", 3: "鲸潮" },
     remaining: { 1: 0, 2: 0, 3: 0 },
     uiTimer: 0,
+    icon(id) {
+      const c = makeCanvas(24, 24), g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+      if (id === 1) {
+        // 水弹：水滴
+        R(10, 3, 4, 3, "#12183B"); R(8, 6, 8, 3, "#12183B"); R(6, 9, 12, 9, "#12183B"); R(8, 18, 8, 3, "#12183B");
+        R(10, 6, 4, 3, "#7dd3fc"); R(8, 9, 8, 8, "#38bdf8"); R(10, 10, 2, 4, "#fff"); R(14, 13, 2, 4, "#0ea5e9");
+      } else if (id === 2) {
+        // 潮涌：三道浪
+        R(3, 6, 6, 2, "#12183B"); R(2, 8, 8, 3, "#38bdf8"); R(3, 9, 3, 1, "#fff");
+        R(9, 11, 8, 2, "#12183B"); R(8, 13, 10, 3, "#0ea5e9"); R(10, 14, 4, 1, "#fff");
+        R(15, 16, 6, 2, "#12183B"); R(14, 18, 8, 3, "#38bdf8"); R(16, 19, 3, 1, "#fff");
+      } else {
+        // 鲸潮：大浪 + 浪花
+        R(6, 2, 3, 3, "#12183B"); R(4, 5, 7, 3, "#12183B"); R(3, 8, 12, 10, "#12183B"); R(5, 18, 14, 3, "#12183B");
+        R(6, 3, 2, 2, "#7dd3fc"); R(5, 6, 6, 2, "#7dd3fc"); R(4, 8, 10, 8, "#38bdf8");
+        R(6, 10, 3, 4, "#fff"); R(10, 12, 4, 4, "#0ea5e9"); R(14, 3, 2, 2, "#e0f2fe"); R(17, 6, 2, 2, "#e0f2fe");
+      }
+      return c.toDataURL();
+    },
     init() {
       [1, 2, 3].forEach(id => {
         const btn = $("btn-skill-" + id);
         if (!btn) return;
+        // 去掉文字节点，保留冷却数字，换成像素图形
+        Array.from(btn.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); else if (n.nodeType === 1 && !n.classList.contains("cd-text")) n.remove(); });
+        btn.style.backgroundImage = "url(" + this.icon(id) + ")";
+        btn.style.backgroundSize = "26px 26px";
+        btn.style.backgroundPosition = "center";
+        btn.style.backgroundRepeat = "no-repeat";
+        btn.title = this.NAMES[id];
         btn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.trigger(id); });
       });
       this.syncButtons();
