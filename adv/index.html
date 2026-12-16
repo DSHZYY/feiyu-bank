@@ -242,12 +242,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   }
   const WEAPONS = {
     sword1: { id:"sword1", name:"单手剑", kind:"melee", dmg:[9,11,22], reach:76, arc:1.3, cd:[0.26,0.26,0.52], color:"#e0f2fe", element:"物理", desc:"快速近战，连击流畅", price:0 },
-    sword2: { id:"sword2", name:"双手剑", kind:"melee", dmg:[10,13,24], reach:94, arc:1.6, cd:[0.55,0.55,0.95], color:"#fde047", element:"物理", desc:"范围大、攻速慢、伤害一般", price:200 },
-    orb:    { id:"orb",    name:"法球",   kind:"ranged", dmg:[10,12,24], reach:210, cd:[0.30,0.30,0.56], proj:"orb", color:"#a78bfa", element:"水", speed:320, desc:"远程直线弹（水）", price:120 },
-    tome:   { id:"tome",   name:"魔法书", kind:"magic",  dmg:[12,14,28], reach:150, cd:[0.34,0.34,0.62], proj:"fire", color:"#fb923c", element:"火", speed:250, desc:"中距火球（火）", price:150 },
-    staff:  { id:"staff",  name:"法杖",   kind:"magic",  dmg:[9,11,20],  reach:180, cd:[0.26,0.26,0.48], proj:"bolt", color:"#67e8f9", element:"雷", speed:290, desc:"中远程魔弹（雷）", price:100 }
+    sword2: { id:"sword2", name:"双手剑", kind:"melee", dmg:[10,13,24], reach:94, arc:1.6, cd:[0.55,0.55,0.95], color:"#fde047", element:"物理", desc:"范围大、攻速慢、伤害一般", price:120 },
+    orb:    { id:"orb",    name:"法球",   kind:"ranged", dmg:[10,12,24], reach:210, cd:[0.30,0.30,0.56], proj:"orb", color:"#a78bfa", element:"水", speed:320, desc:"远程直线弹（水）", price:80 },
+    tome:   { id:"tome",   name:"魔法书", kind:"magic",  dmg:[12,14,28], reach:150, cd:[0.34,0.34,0.62], proj:"fire", color:"#fb923c", element:"火", speed:250, desc:"中距火球（火）", price:90 },
+    staff:  { id:"staff",  name:"法杖",   kind:"magic",  dmg:[9,11,20],  reach:180, cd:[0.26,0.26,0.48], proj:"bolt", color:"#67e8f9", element:"雷", speed:290, desc:"中远程魔弹（雷）", price:70 }
   };
-  WEAPONS.heavyaxe = { id:"heavyaxe", name:"重斧", kind:"melee", dmg:[12,16,30], reach:86, arc:1.35, cd:[0.50,0.50,0.90], color:"#f97316", element:"物理", desc:"破盾重斧：一斧碎盾", price:120, rarity:3, breakShield:true };
+  WEAPONS.heavyaxe = { id:"heavyaxe", name:"重斧", kind:"melee", dmg:[12,16,30], reach:86, arc:1.35, cd:[0.50,0.50,0.90], color:"#f97316", element:"物理", desc:"破盾重斧：一斧碎盾", price:60, rarity:3, breakShield:true };
   WEAPONS.moonblade = { id:"moonblade", name:"月影双刃", kind:"melee", dmg:[15,19,34], reach:88, arc:1.35, cd:[0.32,0.32,0.62], color:"#93c5fd", element:"雷", desc:"四阶双刃", price:0, rarity:4 };
   WEAPONS.stormstaff = { id:"stormstaff", name:"雷光法杖", kind:"magic", dmg:[16,19,34], reach:200, cd:[0.30,0.30,0.56], proj:"bolt", color:"#c084fc", element:"雷", speed:300, desc:"四阶雷杖", price:0, rarity:4 };
   WEAPONS.frostfang = { id:"frostfang", name:"霜龙之牙", kind:"melee", dmg:[24,28,50], reach:106, arc:1.4, cd:[0.28,0.28,0.54], color:"#67e8f9", element:"冰", desc:"白珑专属 · 霜龙之牙", price:0, rarity:5, sig:"gpt" };
@@ -338,7 +338,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
       x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
-      gold: 30, tokens: 0, weaponTokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, stamina0: 0, core: 0, swordLv: 1 }, artifacts: [],
+      gold: 20, tokens: 0, weaponTokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, stamina0: 0, core: 0, swordLv: 1 }, artifacts: [], equipped: {}, baseMaxHp: 100,
       weaponId: "sword1", ownedWeapons: { sword1: true },
       questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
       flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {}, gachaChar: 0, characters: {},
@@ -362,6 +362,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         }
         const m = Object.assign({}, def, obj);
         m.artifacts = Array.isArray(obj.artifacts) ? obj.artifacts : [];
+        m.equipped = Object.assign({}, obj.equipped || {});
+        m.baseMaxHp = Number(m.baseMaxHp) || 100;
         m.exp = Number(m.exp) || 0; m.level = Number(m.level) || 1; m.expNext = Number(m.expNext) || 50;
         m.tokens = Number(m.tokens) || 0; m.weaponTokens = Number(m.weaponTokens) || 0; m.stardust = Number(m.stardust) || 0;
         m.buffs = Object.assign({ atkMul: 1, atkUntil: 0 }, obj.buffs || {});
@@ -1343,7 +1345,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const tx = 40 + Math.floor(randPick() * (N - 80)), ty = 40 + Math.floor(randPick() * (N - 80));
         if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 20) continue;
         if (!walkable.has(tiles[ty * N + tx])) continue;
-        chests.push({ id: "wc_" + chests.length, x: tx * TILE + 16, y: ty * TILE + 16, gold: 30 + Math.floor(randPick() * 50), item: randPick() < 0.45 ? "potion" : (randPick() < 0.6 ? "food" : "key"), qty: 1 });
+        chests.push({ id: "wc_" + chests.length, x: tx * TILE + 16, y: ty * TILE + 16, gold: 8 + Math.floor(randPick() * 18), item: randPick() < 0.45 ? "potion" : (randPick() < 0.6 ? "food" : "key"), qty: 1 });
       }
       const pickups = []; tries = 0;
       while (pickups.length < 34 && tries < 6000) {
@@ -1589,7 +1591,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   };
   const DIGITS = { "0":["111","101","101","101","111"],"1":["010","110","010","010","111"],"2":["111","001","111","100","111"],"3":["111","001","111","001","111"],"4":["101","101","111","001","001"],"5":["111","100","111","001","111"],"6":["111","100","111","101","111"],"7":["111","001","010","010","010"],"8":["111","101","111","101","111"],"9":["111","101","111","001","111"],"-":["000","000","111","000","000"],"+":["000","010","111","010","000"] };
   function makeMonster(id, type, x, y, mapId) {
-    const base = { slime:{ hp:70, atk:15, speed:36, gold:16, name:"史莱姆" }, bat:{ hp:56, atk:20, speed:60, gold:22, name:"蝙蝠" }, skeleton:{ hp:130, atk:32, speed:40, gold:44, name:"骷髅" }, treant:{ hp:190, atk:26, speed:26, gold:55, name:"树妖" }, imp:{ hp:95, atk:28, speed:52, gold:34, name:"火灵" } }[type] || { hp:70, atk:15, speed:36, gold:16, name:"史莱姆" };
+    const base = { slime:{ hp:70, atk:15, speed:36, gold:6, name:"史莱姆" }, bat:{ hp:56, atk:20, speed:60, gold:9, name:"蝙蝠" }, skeleton:{ hp:130, atk:32, speed:40, gold:16, name:"骷髅" }, treant:{ hp:190, atk:26, speed:26, gold:20, name:"树妖" }, imp:{ hp:95, atk:28, speed:52, gold:13, name:"火灵" } }[type] || { hp:70, atk:15, speed:36, gold:16, name:"史莱姆" };
     let name = base.name, spriteKey = type, element = null, horned = false, maxHp = base.hp;
     const keys = Object.keys(SLIME_ELEMENTS);
     element = keys[Math.floor(Math.random() * keys.length)];
@@ -1610,10 +1612,31 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     if (type !== "slime" && (elite || Math.random() < 0.25)) shield = Math.round(maxHp * 0.4);
     return { id, mapId, type, name, element, spriteKey, elite, shield, shieldMax: shield, x, y, spawnX: x, spawnY: y, hp: maxHp, maxHp, atk: elite ? Math.round(base.atk * 1.3) : base.atk, speed: base.speed, gold: Math.round((horned || elite) ? base.gold * 2 : base.gold), alive: true, hitCd: 0, aiTimer: 0, flash: 0, phase: Math.random() * 6, frozen: 0, burn: 0 };
   }
+  function artifactBonus(d) {
+    const b = { hp: 0, atk: 0, crit: 0 };
+    for (const slot of Object.keys(d.equipped || {})) {
+      const a = (d.artifacts || []).find(x => x.id === d.equipped[slot]);
+      if (!a) continue;
+      const v = parseFloat(a.val) || 0;
+      if (a.main === "生命") b.hp += v;
+      else if (a.main === "攻击") b.atk += v;
+      else if (a.main === "暴击") b.crit += v;
+    }
+    return b;
+  }
+  function recalcStats() {
+    const d = Save.data; if (!d) return;
+    const b = artifactBonus(d);
+    d.baseMaxHp = Math.max(50, Math.round(d.baseMaxHp || 100));
+    d.maxHp = Math.round(d.baseMaxHp * (1 + b.hp / 100));
+    d.hp = Math.min(d.hp, d.maxHp);
+    d.artAtk = b.atk; d.artCrit = b.crit;
+  }
   function getAtkMul() {
     const d = Save.data;
-    if (d && d.buffs && d.buffs.atkUntil && Date.now() < d.buffs.atkUntil) return d.buffs.atkMul || 1;
-    return 1;
+    let mul = (d && d.buffs && d.buffs.atkUntil && Date.now() < d.buffs.atkUntil) ? (d.buffs.atkMul || 1) : 1;
+    if (d) mul *= 1 + ((d.artAtk || 0) / 100);
+    return mul;
   }
   function applyFoodBuff(which) {
     const d = Save.data; if (!d) return;
@@ -1627,7 +1650,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     d.exp = (d.exp || 0) + n;
     while (d.exp >= d.expNext) {
       d.exp -= d.expNext; d.level++; d.expNext = 50 + (d.level - 1) * 30;
-      d.maxHp += 12; d.hp = d.maxHp; d.maxStamina += 6; d.stamina = d.maxStamina;
+      d.baseMaxHp = (d.baseMaxHp || 100) + 12; recalcStats(); d.hp = d.maxHp; d.maxStamina += 6; d.stamina = d.maxStamina;
       UI.showToast("升级！Lv." + d.level + " 生命上限+12 体力上限+6");
       AudioFX.play("up");
       Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: 70, arc: Math.PI * 2, color: "#fde047" });
@@ -1672,7 +1695,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       AudioFX.play(step === 2 ? "heavy" : "attack");
       Renderer.shake(step === 2 ? 3 : 1, step === 2 ? 0.14 : 0.07);
       Renderer.addSlash(Player.x, Player.y - 10, Player.dir, step, w);
-      const dmg = Math.round(((w.dmg[step] || w.dmg[0]) + (d.inventory.swordLv - 1) * 2) * getAtkMul());
+      let dmg = Math.round(((w.dmg[step] || w.dmg[0]) + (d.inventory.swordLv - 1) * 2) * getAtkMul());
+      let crit = false;
+      if (d.artCrit && Math.random() * 100 < d.artCrit) { dmg = Math.round(dmg * 1.5); crit = true; }
       const dv = Player.getDirVec();
       if (w.kind === "melee") {
         const reach = w.reach * (step === 2 ? 1.18 : 1), halfArc = (w.arc * (step === 2 ? 1.15 : 1)) / 2;
@@ -1684,6 +1709,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           if (dd > reach + 14) continue;
           const dot = dd < 22 ? 1 : (dx * dv.x + dy * dv.y) / Math.max(1, dd);
           if (Math.acos(clamp(dot, -1, 1)) > halfArc) continue;
+          if (crit) this.addFloat("暴击!", m.x, m.y - 60, "#f87171");
           hitAny = true; this.damageMonster(m, dmg, dv, step, map, w.element, w);
         }
         if (!hitAny) this.addParticle(Player.x + dv.x * 20, Player.y - 10 + dv.y * 20, "#ffffff", 3);
@@ -1792,7 +1818,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           d.flags.templeBoss = true;
           const boss = makeMonster("temple_boss", "skeleton", 8 * TILE + 16, 5 * TILE + 16, map.id);
           boss.name = "无相之雷"; boss.element = "thunder"; boss.spriteKey = "skeleton_thunder";
-          boss.hp = boss.maxHp = 160; boss.atk = 20; boss.speed = 30; boss.gold = 150;
+          boss.hp = boss.maxHp = 160; boss.atk = 20; boss.speed = 30; boss.gold = 60;
           this.monsters.push(boss);
           Renderer.shake(6, 0.4); AudioFX.play("up");
           UI.showToast(boss.name + "出现了！");
@@ -2175,8 +2201,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const pd = Save.data;
         UI.openModal(`<div class="modal-title">${npc.name}</div>
           <div class="dlg-text">「药水铺开张，受伤了来一瓶。」<br>金币：<strong style="color:#fde047">${pd.gold}</strong></div>
-          <div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" id="pt-red">12金</button></div>
-          <div class="item-row"><span>体力药剂（+50体力）</span><button type="button" class="pix-btn" id="pt-stam">15金</button></div>
+          <div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" id="pt-red">8金</button></div>
+          <div class="item-row"><span>体力药剂（+50体力）</span><button type="button" class="pix-btn" id="pt-stam">10金</button></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="pt-close" class="pix-btn danger" style="flex:1">离开</button></div>`, () => {
           const buy = (item, cost, label) => {
             if (pd.gold < cost) { UI.showToast("金币不够"); return; }
@@ -2184,8 +2210,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
             Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("买了" + label);
             UI.closeModal(); Dialogue.open(npc);
           };
-          $("pt-red").addEventListener("click", () => buy("potion", 12, "红药水"));
-          $("pt-stam").addEventListener("click", () => buy("stamina0", 15, "体力药剂"));
+          $("pt-red").addEventListener("click", () => buy("potion", 8, "红药水"));
+          $("pt-stam").addEventListener("click", () => buy("stamina0", 10, "体力药剂"));
           $("pt-close").addEventListener("click", () => UI.closeModal());
         });
         return;
@@ -2360,17 +2386,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="modal-title">小螺杂货铺</div>
         <div class="dlg-text">${refuse ? "小螺脸色很差：「你之前态度太强硬了，现在买可以，但要加价50%！」" : (att === "friendly" ? "小螺开心道：「好朋友全场75折！」" : "小螺：「随便看看吧。」")}
           <br>当前金币：<strong style="color:#fde047">${d.gold}</strong></div>
-        ${weaponsOnly ? "" : `<div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" data-buy="potion">${price(12)}金</button></div>
-        <div class="item-row"><span>面包（攻击+20% 60秒）</span><button type="button" class="pix-btn" data-buy="food">${price(8)}金</button></div>
-        <div class="item-row"><span>烤鱼（攻击+35% 90秒，生命+30）</span><button type="button" class="pix-btn" data-buy="fish">${price(18)}金</button></div>`}
+        ${weaponsOnly ? "" : `<div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" data-buy="potion">${price(8)}金</button></div>`}
+        <div class="item-row"><span>面包（攻击+20% 60秒）</span><button type="button" class="pix-btn" data-buy="food">${price(6)}金</button></div>
+        <div class="item-row"><span>烤鱼（攻击+35% 90秒，生命+30）</span><button type="button" class="pix-btn" data-buy="fish">${price(12)}金</button></div>
         ${weaponsOnly ? "" : `<div class="item-row"><span>钥匙</span><button type="button" class="pix-btn" data-buy="key">${price(25)}金</button></div>
         <div class="item-row"><span>火把</span><button type="button" class="pix-btn" data-buy="torch">${price(15)}金</button></div>`}
         <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
         ${weaponRows}
+        ${weaponsOnly ? `<div class="modal-title" style="font-size:13px;margin-top:8px">圣遗物（三星）</div>
+        <div class="item-row"><span>随机三星圣遗物（提升属性，可在背包装备）</span><button type="button" class="pix-btn gold" id="buy-artifact">${price(60)}金</button></div>` : ""}
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="shop-close" class="pix-btn danger" style="flex:1">离开商店</button></div>`;
       UI.openModal(html, () => {
         document.querySelectorAll("[data-buy]").forEach(btn => btn.addEventListener("click", () => {
-          const item = btn.dataset.buy, costs = { potion: price(12), food: price(8), fish: price(18), key: price(25), torch: price(15) }, cost = costs[item];
+          const item = btn.dataset.buy, costs = { potion: price(8), food: price(6), fish: price(12), key: price(20), torch: price(12) }, cost = costs[item];
           if (d.gold < cost) { UI.showToast("金币不足！"); return; }
           d.gold -= cost; d.inventory[item]++; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("购买成功！"); Shop.open(att);
         }));
@@ -2379,6 +2407,17 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           if (d.gold < cost) { UI.showToast("金币不足！"); return; }
           d.gold -= cost; d.ownedWeapons[id] = true; Quest.onBuyWeapon(); Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("购买武器：" + w.name + "！可在背包切换"); Shop.open(att, weaponsOnly);
         }));
+        const ab = $("buy-artifact");
+        if (ab) ab.addEventListener("click", () => {
+          const cost = price(60);
+          if (d.gold < cost) { UI.showToast("金币不足！"); return; }
+          d.gold -= cost;
+          const a = rollArtifact(); a.grade = "三星";
+          d.artifacts.push(a);
+          Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy");
+          UI.showToast("买到一个三星圣遗物：" + a.name);
+          Shop.open(att, weaponsOnly);
+        });
         $("shop-close").addEventListener("click", () => UI.closeModal());
       });
     }
@@ -2423,7 +2462,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       if (d.questStage === 2) {
         UI.closeModal();
-        Dialogue.playScript(STORY.elderReport, () => { d.gold += 20; this.advance(3, "第三幕完成：获得20金币，去中央广场看看吧"); });
+        Dialogue.playScript(STORY.elderReport, () => { d.gold += 15; this.advance(3, "第三幕完成：获得15金币，去中央广场看看吧"); });
         return;
       }
       if (d.questStage === 11) {
@@ -2433,8 +2472,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           { who: "村长老·鲸伯", text: "这小镇以后就靠你了，肥鱼。" },
           { who: "村长老·鲸伯", text: "第一章到此为止。外面的世界还很大，以后再说。" }
         ], () => {
-          d.gold += 80; d.inventory.swordLv = clamp(d.inventory.swordLv + 1, 1, 10);
-          this.advance(12, "第一章完成！获得80金币+武器强化");
+          d.gold += 50; d.inventory.swordLv = clamp(d.inventory.swordLv + 1, 1, 10);
+          this.advance(12, "第一章完成！获得50金币+武器强化");
           AudioFX.play("up");
         });
         return;
@@ -2936,6 +2975,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       Maps.syncBuildings();
       Maps.currentId = Save.data.mapId || "overworld";
       if (!Maps.defs[Maps.currentId]) Maps.currentId = "overworld";
+      recalcStats();
       Player.syncFromSave();
       Combat.loadMapMonsters(Maps.current());
       $("auth-overlay").classList.add("hidden"); $("hud-top").classList.remove("hidden"); $("hud-bottom").classList.remove("hidden"); $("skill-bar").classList.remove("hidden");
@@ -3281,12 +3321,30 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.openModal(html, () => $("gacha-close").addEventListener("click", () => this.closeModal()));
     },
     openArtifacts() {
-      const list = Save.data.artifacts || [];
-      const rows = list.length ? list.map(a => `<div class="item-row"><span>${a.set}·${a.name}<br><span style="color:#94a3b8;font-size:11px">${a.slot} · ${a.grade}</span></span><span style="color:#fde047">${a.main} ${a.val}</span></div>`).join("")
-        : `<div class="dlg-text" style="text-align:center;color:#94a3b8">还没有圣遗物，开宝箱或打怪会掉</div>`;
-      const html = `<div class="modal-title">圣遗物（${list.length}）</div>${rows}
+      const d = Save.data;
+      const list = d.artifacts || [];
+      const bp = artifactBonus(d);
+      const rows = list.length ? list.map(a => {
+        const eq = d.equipped[a.slot] === a.id;
+        return `<div class="item-row"><span>${a.set}·${a.name}<br><span style="color:#94a3b8;font-size:11px">${a.slot} · ${a.grade}</span></span>
+          <span style="color:#fde047">${a.main} ${a.val}</span>
+          <button type="button" class="pix-btn ${eq ? "green" : ""}" data-arteq="${a.id}" style="font-size:11px;padding:4px 8px">${eq ? "已装备" : "装备"}</button></div>`;
+      }).join("") : `<div class="dlg-text" style="text-align:center;color:#94a3b8">还没有圣遗物，开宝箱、打怪或铁匠铺能弄到</div>`;
+      const html = `<div class="modal-title">圣遗物（${list.length}）</div>
+        <div class="dlg-text" style="font-size:12px">当前加成：生命 +${bp.hp.toFixed(1)}% · 攻击 +${bp.atk.toFixed(1)}% · 暴击 +${bp.crit.toFixed(1)}%</div>
+        ${rows}
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="art-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
-      this.openModal(html, () => $("art-close").addEventListener("click", () => this.closeModal()));
+      this.openModal(html, () => {
+        document.querySelectorAll("[data-arteq]").forEach(btn => btn.addEventListener("click", () => {
+          const id = btn.dataset.arteq;
+          const a = d.artifacts.find(x => x.id === id); if (!a) return;
+          if (d.equipped[a.slot] === id) delete d.equipped[a.slot];
+          else d.equipped[a.slot] = id;
+          recalcStats();
+          Save.markDirty(); Save.saveNow(true); AudioFX.play("buy"); this.updateHUD(); this.openArtifacts();
+        }));
+        $("art-close").addEventListener("click", () => this.closeModal());
+      });
     },
     openModal(html, onMount) { $("modal-card").innerHTML = html; $("modal-overlay").classList.remove("hidden"); this.modalOpen = true; if (onMount) onMount(); },
     closeModal() { $("modal-overlay").classList.add("hidden"); this.modalOpen = false; },
