@@ -1476,10 +1476,11 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (!d.flags.templeBoss && alive.length === 0) {
           d.flags.templeBoss = true;
           const boss = makeMonster("temple_boss", "skeleton", 8 * TILE + 16, 5 * TILE + 16, map.id);
-          boss.name = "石像守卫"; boss.hp = boss.maxHp = 420; boss.atk = 38; boss.speed = 34; boss.gold = 150;
+          boss.name = "无相之风"; boss.element = "thunder"; boss.spriteKey = "skeleton_thunder";
+          boss.hp = boss.maxHp = 160; boss.atk = 20; boss.speed = 30; boss.gold = 150;
           this.monsters.push(boss);
           Renderer.shake(6, 0.4); AudioFX.play("up");
-          UI.showToast("石像守卫出现了！");
+          UI.showToast("无相之风出现了！");
         }
         if (d.flags.templeBoss && !d.flags.templeCleared && !this.monsters.some(m => m.id === "temple_boss" && m.alive)) {
           d.flags.templeCleared = true;
@@ -1487,7 +1488,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           if (!tm.chests.some(c => c.id === "temple_c")) {
             tm.chests.push({ id: "temple_c", x: 8 * TILE + 16, y: 6 * TILE + 16, gold: 200, item: "core", qty: 3, special: true });
           }
-          UI.showToast("石像守卫倒下了！神庙宝箱出现了");
+          UI.showToast("无相之风倒下了！神庙宝箱出现了");
           Save.markDirty(); Save.saveNow(true);
         }
       }
