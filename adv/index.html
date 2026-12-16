@@ -3703,11 +3703,30 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
               const c = CHARS.find(x => x.id === id);
               d.flags.characters[c.id] = true;
               got.push("★★★★★ " + c.name + "（" + c.title + "）" + (how ? " - " + how : ""));
+            } else {
+              // 没出五星时给别的实用东西：武器/圣遗物/星尘/金币
+              const r = Math.random();
+              if (r < 0.35) {
+                const pool = ["coralbow", "ironblade", "moonblade", "stormstaff"];
+                const wid = pool[Math.floor(Math.random() * pool.length)];
+                d.ownedWeapons[wid] = true;
+                got.push("★★★★ " + WEAPONS[wid].name + "（武器）");
+              } else if (r < 0.62) {
+                const a = rollArtifact();
+                d.artifacts.push(a);
+                got.push("圣遗物 " + a.set + "·" + a.name + "（" + a.grade + "）");
+              } else if (r < 0.82) {
+                d.stardust = (d.stardust || 0) + 300;
+                got.push("星尘 +300");
+              } else {
+                d.gold += 20;
+                got.push("金币 +20");
+              }
             }
           }
           Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
           if (got.length) UI.showToast("抽到：" + got.join("、"));
-          else UI.showToast("这次没出五星，继续攒星尘吧");
+          else 
           UI.openCharGacha();
         };
         $("cgacha-ex").addEventListener("click", () => {
