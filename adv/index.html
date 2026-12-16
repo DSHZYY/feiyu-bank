@@ -2400,7 +2400,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           const iw = img.width || 32, ih = img.height || 32;
           const cutH = Math.round(ih * 0.56);
           const dH = Math.round(Hh * 0.56);
-          ctx.drawImage(img, 0, 0, iw, cutH, Math.round(-Ww / 2), -dH, Ww, dH);
+          // 只画上半身，截断处正好落在水面
+          ctx.drawImage(img, 0, 0, iw, cutH, Math.round(-Ww / 2), -dH - 2, Ww, dH);
         } else {
           ctx.drawImage(img, Math.round(-Ww / 2), -Hh, Ww, Hh);
         }
