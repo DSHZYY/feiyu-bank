@@ -148,7 +148,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 <div id="hud-bottom" class="hud-bottom hidden">
   <div id="joy-zone"><div id="joy-knob"></div></div>
   <div class="act-group">
-    <button type="button" id="btn-eat" class="circle-btn">吃</button>
     <button type="button" id="btn-block" class="circle-btn">盾</button>
     <button type="button" id="btn-int" class="circle-btn">互动</button>
     <button type="button" id="btn-atk" class="circle-btn" aria-label="攻击"><svg viewBox="0 0 24 24" width="30" height="30" style="pointer-events:none"><path d="M19.5 2.5 L21.5 4.5 L9.5 16.5 L7.5 14.5 Z" fill="#fff" stroke="#0f172a" stroke-width="1"/><path d="M6.2 15.8 L8.2 17.8 L5.5 20.5 L3.5 18.5 Z" fill="#fde047" stroke="#0f172a" stroke-width="1"/><path d="M6.5 13.5 L10.5 17.5" stroke="#0f172a" stroke-width="2"/></svg></button>
@@ -2084,7 +2083,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       };
       atkBtn.addEventListener("pointerup", atkEnd);
       atkBtn.addEventListener("pointercancel", atkEnd);
-      window.addEventListener("blur", () => { this.blockHeld = false; });
+      $("btn-int").addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; GameInteract(); });
+      const blockBtn = $("btn-block");
+      blockBtn.addEventListener("pointerdown", e => {
+        e.preventDefault(); AudioFX.init();
+        if (UI.modalOpen || !Auth.currentUser) return;
+        this.blockHeld = true; blockBtn.style.background = "rgba(37,99,235,.95)";
+        try { blockBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      const unblock = () => { this.blockHeld = false; blockBtn.style.background = "rgba(37,99,235,.9)"; };
+      blockBtn.addEventListener("pointerup", unblock);
+      blockBtn.addEventListener("pointercancel", unblock);
+      blockBtn.addEventListener("pointerleave", unblock);
+      window.addEventListener("blur", () => { this.blockHeld = false; blockBtn.style.background = "rgba(37,99,235,.9)"; });
       window.addEventListener("keydown", e => {
         const k = e.key.toLowerCase(); this.keys[k] = true;
         if (k === "escape" && UI.modalOpen) { UI.closeModal(); return; }
