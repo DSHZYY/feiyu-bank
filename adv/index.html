@@ -3048,6 +3048,28 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       drawables.sort((a, b) => a.y - b.y);
       for (const it of drawables) it.draw();
 
+      // 店铺名字招牌（挂在房子外面，街坊民居不显示）
+      if (map.id === "overworld") {
+        const signOf = { shop: "杂货铺", weapon_shop: "铁匠铺", kitchen: "餐厅", temple: "石神庙", guild: "冒险家协会", potion_shop: "药水铺" };
+        for (const b of Terrain.buildings || []) {
+          const nm = signOf[b.type]; if (!nm) continue;
+          const bx = (CENTER_T + b.x + b.w / 2) * TILE - camX;
+          const by = (CENTER_T + b.y) * TILE - 26 - camY;
+          if (bx < -80 || bx > this.viewW + 80 || by < -30 || by > this.viewH + 40) continue;
+          ctx.save();
+          ctx.font = "bold 13px monospace";
+          const tw = ctx.measureText(nm).width + 16;
+          ctx.fillStyle = "rgba(15,23,42,0.94)"; ctx.fillRect(Math.round(bx - tw / 2), Math.round(by - 10), Math.round(tw), 20);
+          ctx.fillStyle = "#fde047"; ctx.fillRect(Math.round(bx - tw / 2), Math.round(by - 10), Math.round(tw), 2); ctx.fillRect(Math.round(bx - tw / 2), Math.round(by + 8), Math.round(tw), 2);
+          ctx.fillRect(Math.round(bx - tw / 2), Math.round(by - 10), 2, 20); ctx.fillRect(Math.round(bx + tw / 2 - 2), Math.round(by - 10), 2, 20);
+          // 小钉子
+          ctx.fillStyle = "#fbbf24"; ctx.fillRect(Math.round(bx - tw / 2 + 4), Math.round(by - 10), 2, 2); ctx.fillRect(Math.round(bx + tw / 2 - 6), Math.round(by - 10), 2, 2);
+          ctx.fillStyle = "#fde047"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(nm, Math.round(bx), Math.round(by + 1));
+          ctx.restore();
+        }
+      }
+
       // 攻击射程/方向提示：近战弧形、法系粗线、弓细线
       if (Input.aiming) {
         const wid = Combat.attackWeapon || (Save.data && Save.data.weaponId) || "sword1";
