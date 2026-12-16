@@ -70,8 +70,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 .att-ignore{background:#64748b;color:#fff}
 #toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.96);border:2px solid #38bdf8;color:#e0f2fe;padding:6px 12px;font-size:12px;font-weight:bold;z-index:180;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
-#keyhint{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:rgba(226,232,240,.65);z-index:21;pointer-events:none;display:none;text-shadow:0 1px 0 #000}
-@media (hover:hover) and (pointer:fine){#keyhint{display:block}}
+@media (hover:hover) and (pointer:fine){}
 @media (orientation:landscape){
   .hud-top{padding:3px 7px;padding-top:calc(3px + env(safe-area-inset-top,0px));padding-left:calc(7px + env(safe-area-inset-left,0px));padding-right:calc(7px + env(safe-area-inset-right,0px));gap:2px}
   .bar-bg{width:48px;height:10px}
@@ -208,7 +207,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   <span><b>WASD</b>移动</span><span><b>Shift</b>跑</span><span><b>J</b>攻击</span><span><b>K</b>格挡</span><span><b>E</b>互动</span><span><b>1/2/3</b>技能</span><span><b>B</b>背包</span><span><b>M</b>地图</span>
 </div>
 <div id="toast"></div>
-<div id="keyhint">WASD 移动 · Shift 跑 · J/空格 攻击 · K 盾 · E 互动 · F 吃 · M 地图</div>
 <script>
 (() => {
   "use strict";
