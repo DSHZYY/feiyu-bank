@@ -325,7 +325,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
       x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
-      gold: 30, tokens: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
+      gold: 30, tokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
       weaponId: "sword1", ownedWeapons: { sword1: true },
       questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
       flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {}, gachaChar: 0, characters: {},
@@ -350,7 +350,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const m = Object.assign({}, def, obj);
         m.artifacts = Array.isArray(obj.artifacts) ? obj.artifacts : [];
         m.exp = Number(m.exp) || 0; m.level = Number(m.level) || 1; m.expNext = Number(m.expNext) || 50;
-        m.tokens = Number(m.tokens) || 0;
+        m.tokens = Number(m.tokens) || 0; m.stardust = Number(m.stardust) || 0;
         m.buffs = Object.assign({ atkMul: 1, atkUntil: 0 }, obj.buffs || {});
         m.inventory = Object.assign({}, def.inventory, obj.inventory || {});
         m.ownedWeapons = Object.assign({}, def.ownedWeapons, obj.ownedWeapons || {});
@@ -1437,6 +1437,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (m.hp <= 0) {
         m.alive = false;
         d.gold += m.gold;
+        d.stardust = (d.stardust || 0) + (m.elite ? 200 : 30);
         gainExp(m.type === "skeleton" ? 18 : (m.type === "bat" ? 10 : 8));
         Quest.onMonsterKilled(m.type);
         this.addFloat("+" + m.gold, m.x, m.y - 32, "#fde047");
@@ -2054,7 +2055,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const d = Save.data; if (!d) return;
       if (n <= d.questStage && d.questStage < 12) return;
       d.questStage = Math.min(12, n); d.questProgress = 0;
-      if (d.tokens !== undefined) d.tokens += 10;
+      if (d.stardust !== undefined) d.stardust += 1000;
       if (toast) UI.showToast(toast);
       AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
     },
@@ -2125,7 +2126,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (d.flags.chestsOpened[c.id]) continue;
       if (dist(Player, c) < 46) {
         if (d.inventory.key <= 0) { UI.showToast("需要钥匙才能开启宝箱！"); return; }
-        d.inventory.key--; d.flags.chestsOpened[c.id] = true; d.gold += c.gold || 0; gainExp(15); d.tokens = (d.tokens || 0) + (c.special ? 20 : 3);
+        d.inventory.key--; d.flags.chestsOpened[c.id] = true; d.gold += c.gold || 0; gainExp(15); d.stardust = (d.stardust || 0) + (c.special ? 2000 : 300);
         if (c.item && d.inventory[c.item] !== undefined) d.inventory[c.item] += (c.qty || 1);
         Combat.addParticle(c.x, c.y - 12, "#fde047", 12); Combat.addFloat("+" + (c.gold || 0), c.x, c.y - 26, "#fde047"); if (Math.random() < 0.6) { d.artifacts.push(rollArtifact()); UI.showToast("开启宝箱！金币+" + (c.gold || 0) + "，掉落圣遗物！"); }
         if (Math.random() < 0.35) { d.inventory.key++; UI.showToast("宝箱里还有一把钥匙！"); }
@@ -2586,6 +2587,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="item-row"><span>武器强化</span><span>Lv.${d.inventory.swordLv}（攻击加成 +${(d.inventory.swordLv - 1) * 2}）</span></div>
         <div class="item-row"><span>金币</span><span>${d.gold}</span></div>
         <div class="item-row"><span>祈愿币</span><span>${d.tokens || 0}</span></div>
+        <div class="item-row"><span>星尘</span><span>${d.stardust || 0}</span></div>
         <div class="item-row"><span>游玩时间</span><span>${Math.floor(d.playTime)} 秒</span></div>
         <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
         ${weaponRows}
@@ -2732,10 +2734,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const ownedBtns = CHARS.filter(c => d.flags.characters[c.id]).map(c => `<button type="button" class="pix-btn ${d.flags.activeChar === c.id ? "green" : ""}" data-usechar="${c.id}" style="flex:1;font-size:11px">${c.name}${d.flags.activeChar === c.id ? "(使用中)" : ""}</button>`).join("") || `<span style="font-size:11px;color:#94a3b8">还没抽到角色</span>`;
       const html = `<div class="modal-title">角色卡池 · 五星</div>
         <div style="display:flex;gap:6px;justify-content:center">${portraits}</div>
-        <div class="dlg-text" style="text-align:center;margin-top:8px">祈愿币：<strong style="color:#fde047">${d.tokens || 0}</strong> · 距小保底：${90 - d.flags.gachaChar} 抽 · 距大保底：${130 - d.flags.gachaChar} 抽</div>
-        <div style="display:flex;gap:6px"><button type="button" id="cgacha1" class="pix-btn gold" style="flex:1">单抽 10 币</button><button type="button" id="cgacha10" class="pix-btn gold" style="flex:1">十连 90 币</button></div>
+        <div class="dlg-text" style="text-align:center;margin-top:8px">
+          星尘：<strong style="color:#a5b4fc">${d.stardust || 0}</strong> · 祈愿币：<strong style="color:#fde047">${d.tokens || 0}</strong><br>
+          距小保底：${90 - d.flags.gachaChar} 抽 · 距大保底：${130 - d.flags.gachaChar} 抽
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" id="cgacha-ex" class="pix-btn" style="flex:1;font-size:11px">1000 星尘 → 1 祈愿币</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" id="cgacha1" class="pix-btn gold" style="flex:1">单抽 1 币</button>
+          <button type="button" id="cgacha10" class="pix-btn gold" style="flex:1">十连 10 币</button>
+        </div>
         <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px;margin-top:8px"><span>已拥有角色（点击切换形象）</span><div style="display:flex;gap:6px">${ownedBtns}</div></div>
-        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白珑 50% / 千问 50%），130 抽必出白珑。祈愿币来自主线、任务和开宝箱。</div>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白珑 50% / 千问 50%），130 抽必出白珑。<br>星尘来自主线、开宝箱、打怪。</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cgacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         document.querySelectorAll("canvas[data-char]").forEach(cv => {
@@ -2743,8 +2754,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           drawChibiBase(cv.getContext("2d"), c.color, c.accent, 0, 0);
         });
         const pull = n => {
-          const cost = n === 1 ? 10 : 90;
-          if ((d.tokens || 0) < cost) { UI.showToast("祈愿币不够，需要 " + cost + "（做主线、开宝箱会给）"); return; }
+          const cost = n === 1 ? 1 : 10;
+          if ((d.tokens || 0) < cost) { UI.showToast("祈愿币不够，去兑换或做任务攒星尘"); return; }
           d.tokens -= cost;
           const got = [];
           for (let i = 0; i < n; i++) {
@@ -2761,9 +2772,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           }
           Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
           if (got.length) UI.showToast("抽到：" + got.join("、"));
-          else UI.showToast("这次没出五星，继续攒币吧");
+          else UI.showToast("这次没出五星，继续攒星尘吧");
           UI.openCharGacha();
         };
+        $("cgacha-ex").addEventListener("click", () => {
+          if ((d.stardust || 0) < 1000) { UI.showToast("星尘不够，需要 1000，当前 " + (d.stardust || 0)); return; }
+          d.stardust -= 1000; d.tokens = (d.tokens || 0) + 1;
+          Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy");
+          UI.showToast("兑换成功：+1 祈愿币"); UI.openCharGacha();
+        });
         $("cgacha1").addEventListener("click", () => pull(1));
         $("cgacha10").addEventListener("click", () => pull(10));
         document.querySelectorAll("[data-usechar]").forEach(b => b.addEventListener("click", () => {
