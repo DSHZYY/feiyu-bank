@@ -2010,7 +2010,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const onMountain = feetTile === T.MOUNTAIN;
       // 攀岩：山上可以爬，消耗体力；耗尽会滑下来
       this.climbing = onMountain && d.stamina > 0 && mag > 0.08;
-      if (onMountain) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 4 : 0.8), 0, d.maxStamina);
+      if (onMountain) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 2.5 : 0.5), 0, d.maxStamina);
       if (onMountain && d.stamina <= 0) {
         // 滑回最近的非山地
         let best = null, bestD = 1e9;
@@ -2051,12 +2051,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (canMove && Maps.canOccupy(map, this.x + dx, this.y, 7, 10, 2)) this.x += dx;
         if (canMove && Maps.canOccupy(map, this.x, this.y + dy, 7, 10, 2)) this.y += dy;
         this.moving = true; this.animTime += dt * 8;
-        if (this.blocking) d.stamina = clamp(d.stamina - dt * 2, 0, d.maxStamina);
-        if (this.running) d.stamina = clamp(d.stamina - dt * 5, 0, d.maxStamina);
-        if (!this.running && !this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 6, 0, d.maxStamina);
+        if (this.blocking) d.stamina = clamp(d.stamina - dt * 1.2, 0, d.maxStamina);
+        if (this.running) d.stamina = clamp(d.stamina - dt * 3.5, 0, d.maxStamina);
+        if (!this.running && !this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 14, 0, d.maxStamina);
       } else {
         this.moving = false; this.animTime = 0;
-        if (!this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 3, 0, d.maxStamina);
+        if (!this.blocking && !this.swimming) d.stamina = clamp(d.stamina + dt * 10, 0, d.maxStamina);
       }
       if (this.portalCooldown <= 0) {
         for (const p of map.portals || []) {
