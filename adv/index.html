@@ -291,7 +291,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   }
   const Auth = {
     USERS_KEY: "fatfish_users_v2", LAST_KEY: "fatfish_last_user_v2", currentUser: null,
-    getUsers() { try { return JSON.parse(localStorage.getItem(this.USERS_KEY) || "{}"); } catch { return {}; } },
+    getUsers() {
+      try {
+        const v2 = JSON.parse(localStorage.getItem(this.USERS_KEY) || "{}");
+        const v1 = JSON.parse(localStorage.getItem("fatfish_users_v1") || "{}");
+        return Object.assign({}, v1, v2);
+      } catch { return {}; }
+    },
     saveUsers(u) { localStorage.setItem(this.USERS_KEY, JSON.stringify(u)); },
     register(username, password) {
       const u = username.trim();
@@ -338,7 +344,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     keyFor(u) { return "fatfish_save_v2_" + u; },
     load(username) {
       try {
-        const raw = localStorage.getItem(this.keyFor(username));
+        const raw = localStorage.getItem(this.keyFor(username)) || localStorage.getItem("fatfish_save_v1_" + username);
         if (!raw) return createDefaultSave();
         const obj = JSON.parse(raw);
         if (!obj || typeof obj !== "object") return createDefaultSave();
