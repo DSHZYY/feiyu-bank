@@ -260,7 +260,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     emit(ev, payload) { const list = this.map.get(ev); if (!list) return; for (const fn of list) { try { fn(payload); } catch (e) { console.error(e); } } }
   };
   const CHARS = [
-    { id: "zhiyuan", name: "紫苑", title: "观星人", color: "#B4A0E4", accent: "#4C3D8F", rarity: 5, img: "img/char_zhiyuan" }
+    { id: "gpt", name: "白珑", title: "霜龙", color: "#E8E4F4", accent: "#8B7BC4", rarity: 5, img: "img/char_gpt", featured: true },
+    { id: "qianwen", name: "千问", title: "旅人", color: "#F9A86B", accent: "#B45309", rarity: 5, img: "img/char_qianwen", featured: false }
   ];
   function drawChibiBase(ctx, hair, accent, x, y) {
     ctx.imageSmoothingEnabled = false;
@@ -324,7 +325,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
       x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
-      gold: 30, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
+      gold: 30, tokens: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
       weaponId: "sword1", ownedWeapons: { sword1: true },
       questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
       flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {}, gachaChar: 0, characters: {},
@@ -349,6 +350,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const m = Object.assign({}, def, obj);
         m.artifacts = Array.isArray(obj.artifacts) ? obj.artifacts : [];
         m.exp = Number(m.exp) || 0; m.level = Number(m.level) || 1; m.expNext = Number(m.expNext) || 50;
+        m.tokens = Number(m.tokens) || 0;
         m.buffs = Object.assign({ atkMul: 1, atkUntil: 0 }, obj.buffs || {});
         m.inventory = Object.assign({}, def.inventory, obj.inventory || {});
         m.ownedWeapons = Object.assign({}, def.ownedWeapons, obj.ownedWeapons || {});
@@ -877,7 +879,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     items: {}, monsters: {}, monstersFlash: {}, npcs: {}, tiles: {}, waterFrames: [],
     init() {
       const mkImg = src => { const i = new Image(); i.src = src; return i; };
-      this.charImgs = { front: [mkImg("img/char_zhiyuan/front.png"), mkImg("img/char_zhiyuan/front.png"), mkImg("img/char_zhiyuan/front.png")], side: [mkImg("img/char_zhiyuan/side.png"), mkImg("img/char_zhiyuan/side.png"), mkImg("img/char_zhiyuan/side.png")], back: [mkImg("img/char_zhiyuan/back.png"), mkImg("img/char_zhiyuan/back.png"), mkImg("img/char_zhiyuan/back.png")] };
+      this.charImgsByChar = {};
+      for (const c of CHARS) {
+        if (!c.img) continue;
+        const fr = mkImg(c.img + "/front.png"), sd = mkImg(c.img + "/side.png"), bk = mkImg(c.img + "/back.png");
+        this.charImgsByChar[c.id] = { front: [fr, fr, fr], side: [sd, sd, sd], back: [bk, bk, bk] };
+      }
       const imgFront = mkImg("img/front.png"), imgSide = mkImg("img/side.png"), imgBack = mkImg("img/back.png");
       for (let step = 0; step < 3; step++) {
         this.fish.front.push(imgFront); this.fish.side.push(imgSide); this.fish.back.push(imgBack);
@@ -1603,7 +1610,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.climbing = onMountain && d.stamina > 0 && mag > 0.08;
       if (onMountain) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 4 : 1), 0, d.maxStamina);
       // 离开山顶 → 触发滑翔（紫苑被动：羽翼缓降）
-      const hasWings = Save.data.flags.activeChar === "zhiyuan";
+      const hasWings = Save.data.flags.activeChar === "gpt";
       if (this.wasMountain && !onMountain && hasWings) { this.gliding = true; this.glideT = 1.4; }
       this.wasMountain = onMountain;
       if (this.gliding) { this.glideT -= dt; if (this.glideT <= 0 || onMountain) this.gliding = false; }
@@ -2047,6 +2054,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const d = Save.data; if (!d) return;
       if (n <= d.questStage && d.questStage < 12) return;
       d.questStage = Math.min(12, n); d.questProgress = 0;
+      if (d.tokens !== undefined) d.tokens += 10;
       if (toast) UI.showToast(toast);
       AudioFX.play("quest"); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
     },
@@ -2117,7 +2125,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (d.flags.chestsOpened[c.id]) continue;
       if (dist(Player, c) < 46) {
         if (d.inventory.key <= 0) { UI.showToast("需要钥匙才能开启宝箱！"); return; }
-        d.inventory.key--; d.flags.chestsOpened[c.id] = true; d.gold += c.gold || 0; gainExp(15);
+        d.inventory.key--; d.flags.chestsOpened[c.id] = true; d.gold += c.gold || 0; gainExp(15); d.tokens = (d.tokens || 0) + (c.special ? 20 : 3);
         if (c.item && d.inventory[c.item] !== undefined) d.inventory[c.item] += (c.qty || 1);
         Combat.addParticle(c.x, c.y - 12, "#fde047", 12); Combat.addFloat("+" + (c.gold || 0), c.x, c.y - 26, "#fde047"); if (Math.random() < 0.6) { d.artifacts.push(rollArtifact()); UI.showToast("开启宝箱！金币+" + (c.gold || 0) + "，掉落圣遗物！"); }
         if (Math.random() < 0.35) { d.inventory.key++; UI.showToast("宝箱里还有一把钥匙！"); }
@@ -2375,7 +2383,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const activeChar = Save.data && Save.data.flags && Save.data.flags.activeChar;
         const tintSet = activeChar && Sprites.charTint && Sprites.charTint[activeChar];
         let set = Player.hurtFlash > 0 ? Sprites.fishFlash : (tintSet || Sprites.fish);
-        if (activeChar === "zhiyuan") set = Sprites.charImgs;
+        if (activeChar && Sprites.charImgsByChar && Sprites.charImgsByChar[activeChar]) set = Sprites.charImgsByChar[activeChar];
         let img, flip = false;
         if (Player.dir === "up") img = set.back[step];
         else if (Player.dir === "left") img = set.side[step];
@@ -2550,7 +2558,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const w = WEAPONS[d.weaponId] || WEAPONS.sword1;
       let buffTxt = "";
       if (Save.data.buffs && Save.data.buffs.atkUntil && Date.now() < Save.data.buffs.atkUntil) buffTxt = " 攻+" + Math.round((Save.data.buffs.atkMul - 1) * 100) + "%(" + Math.ceil((Save.data.buffs.atkUntil - Date.now()) / 1000) + "s)";
-      $("weapon-tag").textContent = w.name + (Player.comboStep > 0 ? "·" + (Player.comboStep + 1) + "段" : "") + (Player.swimming ? " · 游泳" : "") + (Player.climbing ? " · 攀爬" : "") + (Player.gliding ? " · 滑翔" : "") + (Save.data.flags.activeChar === "zhiyuan" ? " 羽翼" : "") + buffTxt;
+      $("weapon-tag").textContent = w.name + (Player.comboStep > 0 ? "·" + (Player.comboStep + 1) + "段" : "") + (Player.swimming ? " · 游泳" : "") + (Player.climbing ? " · 攀爬" : "") + (Player.gliding ? " · 滑翔" : "") + (Save.data.flags.activeChar === "gpt" ? " 羽翼" : "") + buffTxt;
       $("quest-text").textContent = Quest.getHudText();
     },
     useFood() {
@@ -2576,6 +2584,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="item-row"><span>体力结晶（去村中石碑上交，3个一换）</span><span>x ${d.inventory.stamina || 0}</span></div>
         <div class="item-row"><span>武器强化</span><span>Lv.${d.inventory.swordLv}（攻击加成 +${(d.inventory.swordLv - 1) * 2}）</span></div>
         <div class="item-row"><span>金币</span><span>${d.gold}</span></div>
+        <div class="item-row"><span>祈愿币</span><span>${d.tokens || 0}</span></div>
         <div class="item-row"><span>游玩时间</span><span>${Math.floor(d.playTime)} 秒</span></div>
         <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
         ${weaponRows}
@@ -2722,9 +2731,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const ownedBtns = CHARS.filter(c => d.flags.characters[c.id]).map(c => `<button type="button" class="pix-btn ${d.flags.activeChar === c.id ? "green" : ""}" data-usechar="${c.id}" style="flex:1;font-size:11px">${c.name}${d.flags.activeChar === c.id ? "(使用中)" : ""}</button>`).join("") || `<span style="font-size:11px;color:#94a3b8">还没抽到角色</span>`;
       const html = `<div class="modal-title">角色卡池 · 五星</div>
         <div style="display:flex;gap:6px;justify-content:center">${portraits}</div>
-        <div class="dlg-text" style="text-align:center;margin-top:8px">金币：<strong style="color:#fde047">${d.gold}</strong> · 距离五星保底：${90 - d.flags.gachaChar} 抽</div>
-        <div style="display:flex;gap:6px"><button type="button" id="cgacha1" class="pix-btn gold" style="flex:1">单抽 300金</button><button type="button" id="cgacha10" class="pix-btn gold" style="flex:1">十连 2700金</button></div>
+        <div class="dlg-text" style="text-align:center;margin-top:8px">祈愿币：<strong style="color:#fde047">${d.tokens || 0}</strong> · 距小保底：${90 - d.flags.gachaChar} 抽 · 距大保底：${130 - d.flags.gachaChar} 抽</div>
+        <div style="display:flex;gap:6px"><button type="button" id="cgacha1" class="pix-btn gold" style="flex:1">单抽 10 币</button><button type="button" id="cgacha10" class="pix-btn gold" style="flex:1">十连 90 币</button></div>
         <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px;margin-top:8px"><span>已拥有角色（点击切换形象）</span><div style="display:flex;gap:6px">${ownedBtns}</div></div>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白珑 50% / 千问 50%），130 抽必出白珑。祈愿币来自主线、任务和开宝箱。</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cgacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         document.querySelectorAll("canvas[data-char]").forEach(cv => {
@@ -2732,19 +2742,25 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           drawChibiBase(cv.getContext("2d"), c.color, c.accent, 0, 0);
         });
         const pull = n => {
-          const cost = n === 1 ? 300 : 2700;
-          if (d.gold < cost) { UI.showToast("金币不够，需要 " + cost); return; }
-          d.gold -= cost;
+          const cost = n === 1 ? 10 : 90;
+          if ((d.tokens || 0) < cost) { UI.showToast("祈愿币不够，需要 " + cost + "（做主线、开宝箱会给）"); return; }
+          d.tokens -= cost;
           const got = [];
           for (let i = 0; i < n; i++) {
             d.flags.gachaChar++;
-            if (d.flags.gachaChar >= 90) d.flags.gachaChar = 0;
-            const c = CHARS[Math.floor(Math.random() * CHARS.length)];
-            d.flags.characters[c.id] = true;
-            got.push("★★★★★ " + c.name + "（" + c.title + "）");
+            let id = null, how = "";
+            if (d.flags.gachaChar >= 130) { id = "gpt"; how = "大保底"; d.flags.gachaChar = 0; }
+            else if (d.flags.gachaChar >= 90) { id = Math.random() < 0.5 ? "gpt" : "qianwen"; how = "小保底"; d.flags.gachaChar = 0; }
+            else if (Math.random() < 0.02) { id = Math.random() < 0.4 ? "gpt" : "qianwen"; how = "欧气"; d.flags.gachaChar = 0; }
+            if (id) {
+              const c = CHARS.find(x => x.id === id);
+              d.flags.characters[c.id] = true;
+              got.push("★★★★★ " + c.name + "（" + c.title + "）" + (how ? " - " + how : ""));
+            }
           }
           Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
-          UI.showToast("抽到：" + got.join("、"));
+          if (got.length) UI.showToast("抽到：" + got.join("、"));
+          else UI.showToast("这次没出五星，继续攒币吧");
           UI.openCharGacha();
         };
         $("cgacha1").addEventListener("click", () => pull(1));
@@ -2867,7 +2883,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         btn.style.backgroundPosition = "center";
         btn.style.backgroundRepeat = "no-repeat";
         btn.title = this.NAMES[id];
-        if (id === 3 && Save.data && Save.data.flags && Save.data.flags.activeChar === "zhiyuan") { btn.textContent = ""; }
+        if (id === 3 && Save.data && Save.data.flags && Save.data.flags.activeChar === "gpt") { btn.textContent = ""; }
         btn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.trigger(id); });
       });
       this.syncButtons();
@@ -2875,9 +2891,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     trigger(id) {
       const d = Save.data;
       if (!this.CD[id] || !d) return false;
-      if (id === 3 && d.flags.activeChar === "zhiyuan") { UI.showToast("羽翼（被动）：从高处离开自动滑翔缓降"); return false; }
+      if (id === 3 && d.flags.activeChar === "gpt") { UI.showToast("羽翼（被动）：从高处离开自动滑翔缓降"); return false; }
       if (this.remaining[id] > 0) { UI.showToast(this.NAMES[id] + " 冷却中 " + this.remaining[id].toFixed(1) + "s"); return false; }
-      const isZhi = Save.data.flags.activeChar === "zhiyuan";
+      const isZhi = Save.data.flags.activeChar === "gpt";
       this.remaining[id] = this.CD[id] * (isZhi ? 0.8 : 1);
       const dv = Player.getDirVec();
       const map = Maps.current();
@@ -2893,12 +2909,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("水弹！");
       } else if (id === 2) {
         // 潮涌：周身水浪 AOE
-        const r = Save.data.flags.activeChar === "zhiyuan" ? 70 : 60;
+        const r = Save.data.flags.activeChar === "gpt" ? 70 : 60;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((10 + lvl * 2) * getAtkMul() * (Save.data.flags.activeChar === "zhiyuan" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((10 + lvl * 2) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
           }
         }
         for (let k = 0; k < 18; k++) {
@@ -2911,12 +2927,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("潮涌！");
       } else {
         // 鲸潮：大范围水柱
-        const r = Save.data.flags.activeChar === "zhiyuan" ? 95 : 85;
+        const r = Save.data.flags.activeChar === "gpt" ? 95 : 85;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((18 + lvl * 3) * getAtkMul() * (Save.data.flags.activeChar === "zhiyuan" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((18 + lvl * 3) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
             m.frozen = Math.max(m.frozen || 0, 0.7);
           }
         }
