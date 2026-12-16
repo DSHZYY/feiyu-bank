@@ -2040,30 +2040,33 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const bindAct = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; fn(); });
       const atkBtn = $("btn-atk");
       let atkDragId = null;
+      const aimVec = (e) => {
+        const rect = atkBtn.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx, dy = e.clientY - cy;
+        if (Math.hypot(dx, dy) < 8) return null;
+        return { dx, dy, len: Math.hypot(dx, dy) };
+      };
       atkBtn.addEventListener("pointerdown", e => {
         e.preventDefault(); AudioFX.init();
         if (UI.modalOpen || !Auth.currentUser) return;
         atkDragId = e.pointerId; try { atkBtn.setPointerCapture(e.pointerId); } catch (err) {}
-        Combat.attack();
+        this.aiming = true;
+        const v = aimVec(e);
+        if (v) this.setAim(v);
       });
       atkBtn.addEventListener("pointermove", e => {
         if (atkDragId !== e.pointerId) return;
-        const rect = atkBtn.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-        const dx = e.clientX - cx, dy = e.clientY - cy;
-        if (Math.hypot(dx, dy) > 10) {
-          if (Math.abs(dx) > Math.abs(dy)) Player.dir = dx > 0 ? "right" : "left";
-          else Player.dir = dy > 0 ? "down" : "up";
-        }
+        const v = aimVec(e);
+        if (v) this.setAim(v);
       });
-      const atkEnd = e => { if (atkDragId === e.pointerId) atkDragId = null; };
+      const atkEnd = e => {
+        if (atkDragId !== e.pointerId) return;
+        atkDragId = null; this.aiming = false;
+        AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return;
+        Combat.attack();
+      };
       atkBtn.addEventListener("pointerup", atkEnd);
       atkBtn.addEventListener("pointercancel", atkEnd);
-      bindAct($("btn-int"), () => GameInteract());
-      bindAct($("btn-eat"), () => UI.useFood());
-      const blockBtn = $("btn-block");
-      blockBtn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.blockHeld = true; blockBtn.style.background = "rgba(37,99,235,.85)"; try { blockBtn.setPointerCapture(e.pointerId); } catch (err) {} });
-      const unblock = () => { this.blockHeld = false; blockBtn.style.background = "rgba(37,99,235,.9)"; };
-      blockBtn.addEventListener("pointerup", unblock); blockBtn.addEventListener("pointercancel", unblock); blockBtn.addEventListener("pointerleave", unblock);
       window.addEventListener("blur", () => { this.blockHeld = false; });
       window.addEventListener("keydown", e => {
         const k = e.key.toLowerCase(); this.keys[k] = true;
@@ -2078,6 +2081,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         else if (k === "m") UI.openMap();
       });
       window.addEventListener("keyup", e => { const k = e.key.toLowerCase(); this.keys[k] = false; if (k === "k") this.blockHeld = false; if (k === "shift") this.runHeld = false; });
+    },
+    aiming: false,
+    setAim(v) {
+      const ang = Math.atan2(v.dy, v.dx);
+      let d;
+      if (ang >= -Math.PI * 0.75 && ang < -Math.PI * 0.25) d = "up";
+      else if (ang >= -Math.PI * 0.25 && ang < Math.PI * 0.25) d = "right";
+      else if (ang >= Math.PI * 0.25 && ang < Math.PI * 0.75) d = "down";
+      else d = "left";
+      Player.dir = d; Combat.attackDir = d;
     },
     pollKeyboard() {
       if (this.joyActive) return;
@@ -2891,14 +2904,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       for (const it of drawables) it.draw();
 
       // 攻击射程/方向提示：近战弧形、法系粗线、弓细线
-      if (Combat.attackAnim > 0 && Combat.attackWeapon) {
-        const w = WEAPONS[Combat.attackWeapon] || WEAPONS.sword1;
-        const prog = 1 - Combat.attackAnim / (Combat.attackDur || 0.22);
+      if (Input.aiming) {
+        const wid = Combat.attackWeapon || (Save.data && Save.data.weaponId) || "sword1";
+        const w = WEAPONS[wid] || WEAPONS.sword1;
+        const prog = 0.5;
         const cx = Player.x - camX, cy = Player.y - 16 - camY;
         let baseAng = 0;
-        if (Combat.attackDir === "right") baseAng = 0;
-        else if (Combat.attackDir === "left") baseAng = Math.PI;
-        else if (Combat.attackDir === "down") baseAng = Math.PI / 2;
+        const aimD = Input.aiming ? Player.dir : Combat.attackDir;
+        if (aimD === "right") baseAng = 0;
+        else if (aimD === "left") baseAng = Math.PI;
+        else if (aimD === "down") baseAng = Math.PI / 2;
         else baseAng = -Math.PI / 2;
         const heavy = Combat.attackStep === 2;
         ctx.save();
@@ -2911,7 +2926,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           ctx.globalAlpha = 0.7; ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(cx, cy, rad, baseAng - arc / 2, baseAng + arc / 2); ctx.stroke();
         } else {
-          const isBow = Combat.attackWeapon === "coralbow" || Combat.attackWeapon === "thunderbow";
+          const isBow = wid === "coralbow" || wid === "thunderbow";
           const rad = w.reach;
           const ex = cx + Math.cos(baseAng) * rad, ey = cy + Math.sin(baseAng) * rad;
           if (isBow) {
