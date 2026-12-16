@@ -2049,7 +2049,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       zone.addEventListener("pointercancel", e => { if (e.pointerId === this.joyId) resetJoy(); });
       const bindAct = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; fn(); });
       const atkBtn = $("btn-atk");
-      let atkDragId = null;
+      let atkDragId = null, atkDownAt = 0, atkAiming = false;
       const aimVec = (e) => {
         const rect = atkBtn.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
         const dx = e.clientX - cx, dy = e.clientY - cy;
@@ -2060,19 +2060,26 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         e.preventDefault(); AudioFX.init();
         if (UI.modalOpen || !Auth.currentUser) return;
         atkDragId = e.pointerId; try { atkBtn.setPointerCapture(e.pointerId); } catch (err) {}
-        this.aiming = true;
-        const v = aimVec(e);
-        if (v) this.setAim(v);
+        atkDownAt = performance.now(); atkAiming = false;
+        this.aiming = false;
       });
       atkBtn.addEventListener("pointermove", e => {
         if (atkDragId !== e.pointerId) return;
+        const held = performance.now() - atkDownAt;
         const v = aimVec(e);
-        if (v) this.setAim(v);
+        if (v && held > 120) {
+          atkAiming = true; this.aiming = true;
+          this.setAim(v);
+        }
       });
       const atkEnd = e => {
         if (atkDragId !== e.pointerId) return;
-        atkDragId = null; this.aiming = false;
+        atkDragId = null;
+        const wasAiming = atkAiming;
+        this.aiming = false; atkAiming = false;
         AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return;
+        // 短按：不改方向，直接按当前朝向；长按拖动：已选好方向，松手出招
+        if (!wasAiming) { /* 保持 Player.dir */ }
         Combat.attack();
       };
       atkBtn.addEventListener("pointerup", atkEnd);
