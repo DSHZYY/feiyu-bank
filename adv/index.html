@@ -2151,9 +2151,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         AudioFX.init();
         if (k === " " || k === "j") { e.preventDefault(); Combat.attack(); }
         else if (k === "e") GameInteract();
-        else if (k === "1") SkillPatch.trigger(1);
-        else if (k === "2") SkillPatch.trigger(2);
-        else if (k === "3") SkillPatch.trigger(3);
+        else if (k === "1" || e.code === "Digit1" || e.code === "Numpad1") SkillPatch.trigger(1);
+        else if (k === "2" || e.code === "Digit2" || e.code === "Numpad2") SkillPatch.trigger(2);
+        else if (k === "3" || e.code === "Digit3" || e.code === "Numpad3") SkillPatch.trigger(3);
         else if (k === "b") UI.openBag();
         else if (k === "m") UI.openMap();
       });
