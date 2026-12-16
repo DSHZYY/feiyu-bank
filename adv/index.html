@@ -3454,13 +3454,17 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     showTutorial() {
       const mobile = !(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
       const ctrl = mobile
-        ? "左下摇杆移动，右下：剑形攻击键（按住拖动可瞄准）、盾、互动；右上是三个技能按钮。"
+        ? "左下角那个大圆是移动摇杆：手指按住，往哪边拖人物就往哪走，松手就停。"
         : "电脑：WASD 移动，J 攻击，E 互动，Z X C 技能，K 格挡，B 背包，M 地图，双击 W 或 Shift 疾跑。";
+      const ctrl2 = mobile
+        ? "右下：剑形按钮是攻击，短按按当前方向出招，按住拖到别的方向松手就往那边打；蓝色盾按住格挡；互动点一下。技能按钮在右下偏上，点一下放。"
+        : "打怪和用技能：靠近怪物按 J 或空格攻击，按 Z/X/C 放三个技能；按住 K 举盾，伤害全免。";
       Dialogue.playScript([
         { who: "新手引导", text: "欢迎来到肥鱼冒险！" },
         { who: "新手引导", text: ctrl },
+        { who: "新手引导", text: ctrl2 },
         { who: "新手引导", text: "先回北边肥鱼小屋看桌上的旧纸条，再去找长老。" },
-        { who: "新手引导", text: "打怪掉金币和材料，死了可以选已激活的锚点复活。开始冒险吧！" }
+        { who: "新手引导", text: "打怪掉金币和材料，死了可以选已激活的锚点复活。开始冒险吧！每句话右下角点「继续」下一句，点「跳过」直接关掉。" }
       ], () => {
         if (Save.data) { Save.data.flags.tutorial = true; Save.markDirty(); Save.saveNow(true); }
       });
