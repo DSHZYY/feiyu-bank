@@ -250,7 +250,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   WEAPONS.heavyaxe = { id:"heavyaxe", name:"重斧", kind:"melee", dmg:[12,16,30], reach:86, arc:1.35, cd:[0.50,0.50,0.90], color:"#f97316", element:"物理", desc:"破盾重斧：一斧碎盾", price:60, rarity:3, breakShield:true };
   WEAPONS.moonblade = { id:"moonblade", name:"月影双刃", kind:"melee", dmg:[15,19,34], reach:88, arc:1.35, cd:[0.32,0.32,0.62], color:"#93c5fd", element:"雷", desc:"四阶双刃", price:0, rarity:4 };
   WEAPONS.stormstaff = { id:"stormstaff", name:"雷光法杖", kind:"magic", dmg:[16,19,34], reach:200, cd:[0.30,0.30,0.56], proj:"bolt", color:"#c084fc", element:"雷", speed:300, desc:"四阶雷杖", price:0, rarity:4 };
-  WEAPONS.frostfang = { id:"frostfang", name:"霜龙之牙", kind:"melee", dmg:[24,28,50], reach:106, arc:1.4, cd:[0.28,0.28,0.54], color:"#67e8f9", element:"冰", desc:"白珑专属 · 霜龙之牙", price:0, rarity:5, sig:"gpt" };
+  WEAPONS.frostfang = { id:"frostfang", name:"霜龙之牙", kind:"melee", dmg:[24,28,50], reach:106, arc:1.4, cd:[0.28,0.28,0.54], color:"#67e8f9", element:"冰", desc:"白龙专属 · 霜龙之牙", price:0, rarity:5, sig:"gpt" };
   WEAPONS.tianyan = { id:"tianyan", name:"天衍法球", kind:"ranged", dmg:[22,26,46], reach:250, cd:[0.28,0.28,0.52], proj:"orb", color:"#a855f7", element:"雷", speed:340, desc:"千问专属 · 天衍法球", price:0, rarity:5, sig:"qianwen" };
   WEAPONS.starfall = { id:"starfall", name:"星陨重斧", kind:"melee", dmg:[26,30,54], reach:98, arc:1.45, cd:[0.50,0.50,0.90], color:"#fde047", element:"火", desc:"五阶破盾重斧", price:0, rarity:5, breakShield:true };
   WEAPONS.thunderbow = { id:"thunderbow", name:"苍雷长弓", kind:"ranged", dmg:[21,25,44], reach:255, cd:[0.30,0.30,0.54], proj:"orb", color:"#c084fc", element:"雷", speed:380, desc:"五阶雷弓", price:0, rarity:5 };
@@ -267,7 +267,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     emit(ev, payload) { const list = this.map.get(ev); if (!list) return; for (const fn of list) { try { fn(payload); } catch (e) { console.error(e); } } }
   };
   const CHARS = [
-    { id: "gpt", name: "白珑", title: "霜龙", color: "#E8E4F4", accent: "#8B7BC4", rarity: 5, img: "img/char_gpt", featured: true },
+    { id: "gpt", name: "白龙", title: "霜龙", color: "#E8E4F4", accent: "#8B7BC4", rarity: 5, img: "img/char_gpt", featured: true },
     { id: "qianwen", name: "千问", title: "旅人", color: "#F9A86B", accent: "#B45309", rarity: 5, img: "img/char_qianwen", featured: false }
   ];
   function drawChibiBase(ctx, hair, accent, x, y) {
@@ -1899,10 +1899,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
             d.hp = clamp(d.hp - dmg, 0, d.maxHp);
             if (d.hp <= 0) {
               d.hp = Math.floor(d.maxHp * 0.5); d.gold = Math.max(0, d.gold - 5);
-              Player.x = CENTER_T * TILE + 16; Player.y = (CENTER_T + 1) * TILE + 16;
-              Maps.currentId = "overworld"; d.mapId = "overworld"; d.x = Player.x; d.y = Player.y;
-              Combat.loadMapMonsters(Maps.current());
-              UI.showToast("肥鱼倒下被救回村庄！损失5金币，永不结束");
+              Player.invuln = 3;
+              UI.openDeathRespawn();
             }
             Save.markDirty();
           }
@@ -3143,7 +3141,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           if (e.target.closest("[data-w]")) return;
           const id = row.dataset.wdet, ww = WEAPONS[id];
           const typeName = ww.kind === "melee" ? "近战·弧形" : ((id === "coralbow" || id === "thunderbow") ? "弓·细线" : "法系·粗线");
-          const crit = `伤害：一段 ${ww.dmg[0]} / 二段 ${ww.dmg[1]} / 三段重击 ${ww.dmg[2]}<br>攻击间隔：${ww.cd[0]}s（重击 ${ww.cd[2]}s）<br>射程：${ww.reach}<br>元素：${ww.element || "物理"} · 类型：${typeName}<br>${ww.breakShield ? "特性：重斧破盾<br>" : ""}${ww.sig ? "专属：" + (ww.sig === "gpt" ? "白珑" : "千问") + "<br>" : ""}${ww.desc}`;
+          const crit = `伤害：一段 ${ww.dmg[0]} / 二段 ${ww.dmg[1]} / 三段重击 ${ww.dmg[2]}<br>攻击间隔：${ww.cd[0]}s（重击 ${ww.cd[2]}s）<br>射程：${ww.reach}<br>元素：${ww.element || "物理"} · 类型：${typeName}<br>${ww.breakShield ? "特性：重斧破盾<br>" : ""}${ww.sig ? "专属：" + (ww.sig === "gpt" ? "白龙" : "千问") + "<br>" : ""}${ww.desc}`;
           this.openModal(`<div class="modal-title">${"★".repeat(WEAPON_RARITY[id] || 3)} ${ww.name}</div>
             <div class="dlg-text">${crit}</div>
             <div style="display:flex;gap:8px"><button type="button" id="wdet-close" class="pix-btn danger" style="flex:1">关闭</button></div>`, () => $("wdet-close").addEventListener("click", () => this.openBag()));
@@ -3162,6 +3160,25 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
       document.documentElement.style.setProperty("--ui-scale", String(clamp(sc, 0.6, 1.5)));
       document.documentElement.style.setProperty("--btn-op", String(clamp(op, 0.3, 1)));
+    },
+    openDeathRespawn() {
+      const d = Save.data; if (!d) return;
+      const ow = Maps.defs.overworld, act = d.flags.activated || {};
+      const opts = [{ label: "鲸鱼村广场", x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16 }];
+      for (const wp of Maps.getWaypoints(ow)) if (act[wp.id]) opts.push({ label: wp.name, x: wp.x, y: wp.y });
+      for (const st of Maps.getSteles(ow)) if (act[st.id]) opts.push({ label: st.name, x: st.x, y: st.y });
+      Dialogue.choose("你倒下了，损失了 5 金币。<br>选一个地方复活：", opts.map(o => ({
+        label: o.label,
+        run: () => {
+          UI.closeModal();
+          Maps.currentId = "overworld"; d.mapId = "overworld";
+          Player.x = o.x; Player.y = o.y; Player.portalCooldown = 0.8;
+          d.x = o.x; d.y = o.y; d.hp = Math.max(d.hp, Math.floor(d.maxHp * 0.5));
+          Combat.loadMapMonsters(Maps.current());
+          Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+          UI.showToast("复活：" + o.label);
+        }
+      })));
     },
     openMap() {
       const html = `<div class="modal-title">${Maps.current().name}</div>
@@ -3273,7 +3290,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           <button type="button" id="cgacha10" class="pix-btn gold" style="flex:1">十连 10 币</button>
         </div>
         <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px;margin-top:8px"><span>已拥有角色（点击切换形象）</span><div style="display:flex;gap:6px">${ownedBtns}</div></div>
-        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白珑 50% / 千问 50%），130 抽必出白珑。<br>星尘来自主线、开宝箱、打怪。</div>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白龙 50% / 千问 50%），130 抽必出白龙。<br>星尘来自主线、开宝箱、打怪。</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cgacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         document.querySelectorAll("canvas[data-char]").forEach(cv => {
@@ -3327,7 +3344,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const four = WEAPON_ORDER.filter(id => WEAPON_RARITY[id] === 4);
       const three = WEAPON_ORDER.filter(id => WEAPON_RARITY[id] <= 3 && id !== "sword1");
       if (!d.flags.weaponTarget || !five.includes(d.flags.weaponTarget)) d.flags.weaponTarget = five[0];
-      const starTxt = id => "★".repeat(WEAPON_RARITY[id] || 3) + " " + WEAPONS[id].name + (WEAPONS[id].sig ? "（" + (WEAPONS[id].sig === "gpt" ? "白珑" : "千问") + "专属）" : "");
+      const starTxt = id => "★".repeat(WEAPON_RARITY[id] || 3) + " " + WEAPONS[id].name + (WEAPONS[id].sig ? "（" + (WEAPONS[id].sig === "gpt" ? "白龙" : "千问") + "专属）" : "");
       const targetBtns = five.map(id => { const ic = ["frostfang","frosttome","tianyan","tideblade","whalesong"].includes(id) ? `<img src="img/wpn/${id}.png" style="width:22px;height:22px;image-rendering:pixelated;vertical-align:middle;margin-right:2px">` : ""; return `<button type="button" class="pix-btn ${d.flags.weaponTarget === id ? "green" : ""}" data-tg="${id}" style="flex:1;min-width:76px;font-size:10px;padding:4px 2px">${ic}${WEAPONS[id].name}</button>`; }).join("");
       const html = `<div class="modal-title">武器卡池 · 传说</div>
         <div class="dlg-text">铸武币：<strong style="color:#fde047">${d.weaponTokens || 0}</strong> · 星尘：<strong style="color:#a5b4fc">${d.stardust || 0}</strong><br>
@@ -3477,12 +3494,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("水弹！");
       } else if (id === 2) {
         // 潮涌：周身水浪 AOE
-        const r = Save.data.flags.activeChar === "gpt" ? 70 : 60;
+        const r = Save.data.flags.activeChar === "gpt" ? 80 : 70;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((10 + lvl * 2) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((18 + lvl * 4) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
           }
         }
         for (let k = 0; k < 18; k++) {
@@ -3495,13 +3512,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("潮涌！");
       } else {
         // 鲸潮：大范围水柱
-        const r = Save.data.flags.activeChar === "gpt" ? 95 : 85;
+        const r = Save.data.flags.activeChar === "gpt" ? 110 : 100;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((18 + lvl * 3) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
-            m.frozen = Math.max(m.frozen || 0, 0.7);
+            Combat.damageMonster(m, Math.round((32 + lvl * 6) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            m.frozen = Math.max(m.frozen || 0, 1.0);
           }
         }
         for (let k = 0; k < 30; k++) {
