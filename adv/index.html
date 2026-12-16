@@ -260,6 +260,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     emit(ev, payload) { const list = this.map.get(ev); if (!list) return; for (const fn of list) { try { fn(payload); } catch (e) { console.error(e); } } }
   };
   const CHARS = [
+    { id: "zhiyuan", name: "紫苑", title: "观星人", color: "#B4A0E4", accent: "#4C3D8F", rarity: 5, img: "img/char_zhiyuan" },
     { id: "xue", name: "雪音", title: "霜之剑姬", color: "#E2E8F0", accent: "#60A5FA", rarity: 5 },
     { id: "lin", name: "琳", title: "金穗", color: "#FBBF24", accent: "#F97316", rarity: 5 },
     { id: "tao", name: "桃夭", title: "花人偶", color: "#F9A8D4", accent: "#BE185D", rarity: 5 }
@@ -879,6 +880,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     items: {}, monsters: {}, monstersFlash: {}, npcs: {}, tiles: {}, waterFrames: [],
     init() {
       const mkImg = src => { const i = new Image(); i.src = src; return i; };
+      this.charImgs = { front: [mkImg("img/char_zhiyuan/front.png"), mkImg("img/char_zhiyuan/front.png"), mkImg("img/char_zhiyuan/front.png")], side: [mkImg("img/char_zhiyuan/side.png"), mkImg("img/char_zhiyuan/side.png"), mkImg("img/char_zhiyuan/side.png")], back: [mkImg("img/char_zhiyuan/back.png"), mkImg("img/char_zhiyuan/back.png"), mkImg("img/char_zhiyuan/back.png")] };
       const imgFront = mkImg("img/front.png"), imgSide = mkImg("img/side.png"), imgBack = mkImg("img/back.png");
       for (let step = 0; step < 3; step++) {
         this.fish.front.push(imgFront); this.fish.side.push(imgSide); this.fish.back.push(imgBack);
@@ -2366,7 +2368,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (step > 2) step = 0;
         const activeChar = Save.data && Save.data.flags && Save.data.flags.activeChar;
         const tintSet = activeChar && Sprites.charTint && Sprites.charTint[activeChar];
-        const set = Player.hurtFlash > 0 ? Sprites.fishFlash : (tintSet || Sprites.fish);
+        let set = Player.hurtFlash > 0 ? Sprites.fishFlash : (tintSet || Sprites.fish);
+        if (activeChar === "zhiyuan") set = Sprites.charImgs;
         let img, flip = false;
         if (Player.dir === "up") img = set.back[step];
         else if (Player.dir === "left") img = set.side[step];
@@ -2708,7 +2711,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       d.flags.gachaChar = d.flags.gachaChar || 0;
       d.flags.characters = d.flags.characters || {};
       const box = document.getElementById("gacha-result"); // placeholder
-      const portraits = CHARS.map(c => `<div style="text-align:center;flex:1"><canvas data-char="${c.id}" width="48" height="56" style="image-rendering:pixelated;width:72px;height:84px;background:#0f172a;border:2px solid ${d.flags.characters[c.id] ? "#fbbf24" : "#334155"}"></canvas><div style="font-size:11px;color:#fde047">★★★★★ ${c.name}</div><div style="font-size:10px;color:#94a3b8">${c.title}</div></div>`).join("");
+      const portraits = CHARS.map(c => `<div style="text-align:center;flex:1"><div style="display:flex;align-items:center;justify-content:center;height:84px;background:#0f172a;border:2px solid ${d.flags.characters[c.id] ? "#fbbf24" : "#334155"}">${c.img ? `<img src="${c.img}/front.png" style="height:84px;width:auto;image-rendering:pixelated">` : `<canvas data-char="${c.id}" width="48" height="56" style="image-rendering:pixelated;width:72px;height:84px"></canvas>`}</div><div style="font-size:11px;color:#fde047">★★★★★ ${c.name}</div><div style="font-size:10px;color:#94a3b8">${c.title}</div></div>`).join("");
       const owned = CHARS.filter(c => d.flags.characters[c.id] || d.flags.activeChar === c.id);
       const ownedBtns = CHARS.filter(c => d.flags.characters[c.id]).map(c => `<button type="button" class="pix-btn ${d.flags.activeChar === c.id ? "green" : ""}" data-usechar="${c.id}" style="flex:1;font-size:11px">${c.name}${d.flags.activeChar === c.id ? "(使用中)" : ""}</button>`).join("") || `<span style="font-size:11px;color:#94a3b8">还没抽到角色</span>`;
       const html = `<div class="modal-title">角色卡池 · 五星</div>
