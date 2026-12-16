@@ -1596,7 +1596,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   };
   const DIGITS = { "0":["111","101","101","101","111"],"1":["010","110","010","010","111"],"2":["111","001","111","100","111"],"3":["111","001","111","001","111"],"4":["101","101","111","001","001"],"5":["111","100","111","001","111"],"6":["111","100","111","101","111"],"7":["111","001","010","010","010"],"8":["111","101","111","101","111"],"9":["111","101","111","001","111"],"-":["000","000","111","000","000"],"+":["000","010","111","010","000"] };
   function makeMonster(id, type, x, y, mapId) {
-    const base = { slime:{ hp:70, atk:15, speed:36, gold:6, name:"史莱姆" }, bat:{ hp:56, atk:20, speed:60, gold:9, name:"蝙蝠" }, skeleton:{ hp:130, atk:32, speed:40, gold:16, name:"骷髅" }, treant:{ hp:190, atk:26, speed:26, gold:20, name:"树妖" }, imp:{ hp:95, atk:28, speed:52, gold:13, name:"火灵" } }[type] || { hp:70, atk:15, speed:36, gold:16, name:"史莱姆" };
+    const base = { slime:{ hp:70, atk:7, speed:36, gold:6, name:"史莱姆" }, bat:{ hp:56, atk:9, speed:60, gold:9, name:"蝙蝠" }, skeleton:{ hp:130, atk:14, speed:40, gold:16, name:"骷髅" }, treant:{ hp:190, atk:12, speed:26, gold:20, name:"树妖" }, imp:{ hp:95, atk:13, speed:52, gold:13, name:"火灵" } }[type] || { hp:70, atk:15, speed:36, gold:16, name:"史莱姆" };
     let name = base.name, spriteKey = type, element = null, horned = false, maxHp = base.hp;
     const keys = Object.keys(SLIME_ELEMENTS);
     element = keys[Math.floor(Math.random() * keys.length)];
@@ -1823,7 +1823,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           d.flags.templeBoss = true;
           const boss = makeMonster("temple_boss", "skeleton", 8 * TILE + 16, 5 * TILE + 16, map.id);
           boss.name = "无相之雷"; boss.element = "thunder"; boss.spriteKey = "skeleton_thunder";
-          boss.hp = boss.maxHp = 160; boss.atk = 20; boss.speed = 30; boss.gold = 60;
+          boss.hp = boss.maxHp = 160; boss.atk = 12; boss.speed = 30; boss.gold = 60;
           this.monsters.push(boss);
           Renderer.shake(6, 0.4); AudioFX.play("up");
           UI.showToast(boss.name + "出现了！");
