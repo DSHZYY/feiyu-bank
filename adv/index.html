@@ -1375,15 +1375,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         return { x: tx * TILE + 16, y: ty * TILE + 16 };
       };
       const wps = [], steles = [];
-      for (let gx = 256; gx < N; gx += 512) for (let gy = 256; gy < N; gy += 512) {
-        if (Math.abs(gx - CENTER_T) < 30 && Math.abs(gy - CENTER_T) < 30) continue;
-        const pos = snap(gx, gy);
-        wps.push({ id: "tp_" + gx + "_" + gy, name: "锚点(" + gx + "," + gy + ")", x: pos.x, y: pos.y });
+      // 每个镇一个锚点
+      for (const st of settlements) {
+        const pos = snap(st.tx, st.ty + 3);
+        wps.push({ id: "tp_" + st.name, name: st.name + "·锚点", x: pos.x, y: pos.y });
       }
-      for (const [sx, sy] of [[120,120],[N-120,120],[120,N-120],[N-120,N-120],[CENTER_T,140],[CENTER_T,N-140],[140,CENTER_T],[N-140,CENTER_T]]) {
-        const pos = snap(sx, sy);
-        steles.push({ id: "st_" + sx + "_" + sy, name: "鲸愿石碑", x: pos.x, y: pos.y });
-      }
+      // 野外一块超大石碑
+      const gs = snap(CENTER_T + 150, CENTER_T - 140);
+      steles.push({ id: "st_giant", name: "鲸愿大石碑", x: gs.x, y: gs.y, big: true });
       // 把落在建筑/水上的宝箱和拾取物挪到最近可走格
       const walkOK = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
       const relocate = (o) => {
@@ -1472,11 +1471,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           { id: "ow_c2", x: (C + 12) * TILE + 16, y: (C - 12) * TILE + 16, gold: 50, item: "potion", qty: 2 },
           { id: "ow_c3", x: (C - 14) * TILE + 16, y: (C - 12) * TILE + 16, gold: 40, item: "food", qty: 2 }
         ],
-        steles: [{ id: "st_village", name: "鲸愿石碑", x: (C + 4) * TILE + 16, y: (C + 4) * TILE + 16 }],
+        steles: [],
         waypoints: [
-          { id: "tp_village", name: "村口锚点", x: (C - 1) * TILE + 16, y: (C + 7) * TILE + 16 },
-          { id: "tp_cave", name: "矿洞口锚点", x: (C + 36) * TILE + 16, y: (C + 2) * TILE + 16 },
-          { id: "tp_north", name: "河岸锚点", x: C * TILE + 16, y: (C - 148) * TILE + 16 }
+          { id: "tp_village", name: "村口锚点", x: (C - 1) * TILE + 16, y: (C + 7) * TILE + 16 }
         ],
         pickups: [
           { id: "ow_p1", x: (C + 2) * TILE + 16, y: (C + 4) * TILE + 16, kind: "coin", qty: 12 },
@@ -2763,13 +2760,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         } });
       }
       for (const st of Maps.getSteles(map)) {
-        if (st.x < camX - 50 || st.x > camX + this.viewW + 50 || st.y < camY - 70 || st.y > camY + this.viewH + 70) continue;
+        if (st.x < camX - 80 || st.x > camX + this.viewW + 80 || st.y < camY - 110 || st.y > camY + this.viewH + 110) continue;
         drawables.push({ y: st.y, draw: () => {
           shadow(st.x, st.y);
+          const sc = st.big ? 3 : 1;
           const glow = 0.12 + 0.08 * Math.sin(nowSec * 3);
           ctx.fillStyle = "rgba(34,211,238," + glow.toFixed(2) + ")";
-          ctx.fillRect(Math.round(st.x - 20 - camX), Math.round(st.y - 36 - camY), 40, 44);
-          ctx.drawImage(Sprites.items.stele, Math.round(st.x - 16 - camX), Math.round(st.y - 30 - camY));
+          ctx.fillRect(Math.round(st.x - 20 * sc - camX), Math.round(st.y - 36 * sc - camY), 40 * sc, 44 * sc);
+          const spr = Sprites.items.stele;
+          const w = 32 * sc, h = 32 * sc;
+          ctx.drawImage(spr, Math.round(st.x - w / 2 - camX), Math.round(st.y - 30 * sc - camY), w, h);
         } });
       }
       for (const wp of Maps.getWaypoints(map)) {
@@ -3494,12 +3494,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("水弹！");
       } else if (id === 2) {
         // 潮涌：周身水浪 AOE
-        const r = Save.data.flags.activeChar === "gpt" ? 80 : 70;
+        const r = Save.data.flags.activeChar === "gpt" ? 92 : 82;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((18 + lvl * 4) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((38 + lvl * 7) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
           }
         }
         for (let k = 0; k < 18; k++) {
@@ -3512,13 +3512,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("潮涌！");
       } else {
         // 鲸潮：大范围水柱
-        const r = Save.data.flags.activeChar === "gpt" ? 110 : 100;
+        const r = Save.data.flags.activeChar === "gpt" ? 130 : 118;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((32 + lvl * 6) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
-            m.frozen = Math.max(m.frozen || 0, 1.0);
+            Combat.damageMonster(m, Math.round((70 + lvl * 12) * getAtkMul() * (Save.data.flags.activeChar === "gpt" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            m.frozen = Math.max(m.frozen || 0, 1.2);
           }
         }
         for (let k = 0; k < 30; k++) {
