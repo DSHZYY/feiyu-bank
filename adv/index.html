@@ -260,10 +260,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     emit(ev, payload) { const list = this.map.get(ev); if (!list) return; for (const fn of list) { try { fn(payload); } catch (e) { console.error(e); } } }
   };
   const CHARS = [
-    { id: "zhiyuan", name: "紫苑", title: "观星人", color: "#B4A0E4", accent: "#4C3D8F", rarity: 5, img: "img/char_zhiyuan" },
-    { id: "xue", name: "雪音", title: "霜之剑姬", color: "#E2E8F0", accent: "#60A5FA", rarity: 5 },
-    { id: "lin", name: "琳", title: "金穗", color: "#FBBF24", accent: "#F97316", rarity: 5 },
-    { id: "tao", name: "桃夭", title: "花人偶", color: "#F9A8D4", accent: "#BE185D", rarity: 5 }
+    { id: "zhiyuan", name: "紫苑", title: "观星人", color: "#B4A0E4", accent: "#4C3D8F", rarity: 5, img: "img/char_zhiyuan" }
   ];
   function drawChibiBase(ctx, hair, accent, x, y) {
     ctx.imageSmoothingEnabled = false;
