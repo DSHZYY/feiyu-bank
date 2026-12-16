@@ -3387,7 +3387,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     openMap() {
       const html = `<div class="modal-title">${Maps.current().name}</div>
         <canvas id="bigmap" width="280" height="280" style="image-rendering:pixelated;width:280px;height:280px;display:block;margin:0 auto;border:2px solid #60a5fa;background:#0f172a"></canvas>
-        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送锚点 · 红点=石碑（点一下可传送）</div>
+        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送锚点 · 红点=石碑 · 绿点=村镇（点锚点/石碑可传送）</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="map-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         const c = $("bigmap"), g = c.getContext("2d");
@@ -3408,6 +3408,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           for (const st of Maps.getSteles(Maps.current())) {
             g.fillStyle = act[st.id] ? "#ef4444" : "#475569";
             g.beginPath(); g.arc(st.x / worldPx * 280, st.y / worldPx * 280, 3.2, 0, 7); g.fill();
+          }
+          // 村镇标记
+          for (const st of Terrain.settlements || []) {
+            const tx = st.tx * TILE / worldPx * 280, ty = st.ty * TILE / worldPx * 280;
+            g.fillStyle = "#12183B"; g.fillRect(Math.round(tx) - 5, Math.round(ty) - 5, 10, 10);
+            g.fillStyle = "#4ade80"; g.fillRect(Math.round(tx) - 4, Math.round(ty) - 4, 8, 8);
+            g.fillStyle = "#bbf7d0"; g.font = "bold 9px monospace"; g.textAlign = "center";
+            g.fillText(st.name, Math.round(tx), Math.round(ty) - 8);
           }
         } else {
           g.fillStyle = "#94a3b8"; g.font = "14px monospace"; g.fillText("这里不是原野，没有大地图", 30, 140);
