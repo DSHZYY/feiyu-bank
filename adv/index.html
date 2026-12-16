@@ -2834,14 +2834,24 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         Dialogue.openTeleport(); return;
       }
     }
-    if (map.id === "house" && map.clueTable && dist(Player, map.clueTable) < 62) {
-      if (!d.flags.houseClue) {
-        Dialogue.playScript(STORY.clueNote, () => {
-          d.flags.houseClue = true; d.gold += 15; Quest.onClueRead(); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
-        });
+    if (map.id === "house" && map.grid) {
+      const ptx0 = Math.floor(Player.x / TILE), pty0 = Math.floor((Player.y + 8) / TILE);
+      let nearTable = false;
+      for (let dy = -2; dy <= 2 && !nearTable; dy++) for (let dx = -2; dx <= 2 && !nearTable; dx++) {
+        const x = ptx0 + dx, y = pty0 + dy;
+        if (x < 0 || y < 0 || x >= map.w || y >= map.h) continue;
+        if (map.grid[y][x] !== T.TABLE) continue;
+        if (Math.hypot((x + 0.5) * TILE - Player.x, (y + 0.5) * TILE - (Player.y + 8)) < 58) nearTable = true;
       }
-      else UI.showToast("桌子已经调查过了");
-      return;
+      if (nearTable) {
+        if (!d.flags.houseClue) {
+          Dialogue.playScript(STORY.clueNote, () => {
+            d.flags.houseClue = true; d.gold += 15; Quest.onClueRead(); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+          });
+        }
+        else UI.showToast("桌子已经调查过了");
+        return;
+      }
     }
     for (const p of map.portals || []) if (dist(Player, { x: p.x + p.w / 2, y: p.y + p.h / 2 }) < 46) { Player.changeMap(p.to, p.tx, p.ty); return; }
     UI.showToast("附近没有可互动物体");
