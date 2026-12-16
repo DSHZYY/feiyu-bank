@@ -248,12 +248,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     staff:  { id:"staff",  name:"法杖",   kind:"magic",  dmg:[9,11,20],  reach:180, cd:[0.26,0.26,0.48], proj:"bolt", color:"#67e8f9", element:"雷", speed:290, desc:"中远程魔弹（雷）", price:100 }
   };
   WEAPONS.heavyaxe = { id:"heavyaxe", name:"重斧", kind:"melee", dmg:[12,16,30], reach:86, arc:1.35, cd:[0.50,0.50,0.90], color:"#f97316", element:"物理", desc:"破盾重斧：一斧碎盾", price:120, rarity:3, breakShield:true };
+  WEAPONS.moonblade = { id:"moonblade", name:"月影双刃", kind:"melee", dmg:[15,19,34], reach:88, arc:1.35, cd:[0.32,0.32,0.62], color:"#93c5fd", element:"雷", desc:"四阶双刃", price:0, rarity:4 };
+  WEAPONS.stormstaff = { id:"stormstaff", name:"雷光法杖", kind:"magic", dmg:[16,19,34], reach:200, cd:[0.30,0.30,0.56], proj:"bolt", color:"#c084fc", element:"雷", speed:300, desc:"四阶雷杖", price:0, rarity:4 };
+  WEAPONS.frostfang = { id:"frostfang", name:"霜龙之牙", kind:"melee", dmg:[24,28,50], reach:106, arc:1.4, cd:[0.28,0.28,0.54], color:"#67e8f9", element:"冰", desc:"白珑专属 · 霜龙之牙", price:0, rarity:5, sig:"gpt" };
+  WEAPONS.tianyan = { id:"tianyan", name:"天衍法球", kind:"ranged", dmg:[22,26,46], reach:250, cd:[0.28,0.28,0.52], proj:"orb", color:"#a855f7", element:"雷", speed:340, desc:"千问专属 · 天衍法球", price:0, rarity:5, sig:"qianwen" };
+  WEAPONS.starfall = { id:"starfall", name:"星陨重斧", kind:"melee", dmg:[26,30,54], reach:98, arc:1.45, cd:[0.50,0.50,0.90], color:"#fde047", element:"火", desc:"五阶破盾重斧", price:0, rarity:5, breakShield:true };
+  WEAPONS.thunderbow = { id:"thunderbow", name:"苍雷长弓", kind:"ranged", dmg:[21,25,44], reach:255, cd:[0.30,0.30,0.54], proj:"orb", color:"#c084fc", element:"雷", speed:380, desc:"五阶雷弓", price:0, rarity:5 };
+  WEAPONS.frosttome = { id:"frosttome", name:"永冻魔典", kind:"magic", dmg:[23,27,48], reach:230, cd:[0.32,0.32,0.60], proj:"bolt", color:"#67e8f9", element:"冰", speed:310, desc:"五阶冰法书", price:0, rarity:5 };
   WEAPONS.tideblade = { id:"tideblade", name:"潮汐之刃", kind:"melee", dmg:[22,26,48], reach:104, arc:1.35, cd:[0.30,0.30,0.60], color:"#67e8f9", element:"水", desc:"水伤长刃，范围大", price:0, rarity:5 };
   WEAPONS.whalesong = { id:"whalesong", name:"鲸歌法杖", kind:"magic", dmg:[20,24,44], reach:230, cd:[0.28,0.28,0.52], proj:"bolt", color:"#38bdf8", element:"水", speed:330, desc:"五阶水法杖", price:0, rarity:5 };
   WEAPONS.coralbow = { id:"coralbow", name:"珊瑚弓", kind:"ranged", dmg:[15,18,32], reach:240, cd:[0.30,0.30,0.54], proj:"orb", color:"#fb7185", element:"水", speed:360, desc:"四阶远射", price:0, rarity:4 };
   WEAPONS.ironblade = { id:"ironblade", name:"精铁弯刀", kind:"melee", dmg:[16,20,38], reach:86, arc:1.4, cd:[0.28,0.28,0.56], color:"#cbd5e1", element:"物理", desc:"四阶近战", price:0, rarity:4 };
-  const WEAPON_ORDER = ["sword1","sword2","orb","tome","staff","heavyaxe","coralbow","ironblade","tideblade","whalesong"];
-  const WEAPON_RARITY = { sword1:1, sword2:2, orb:2, tome:2, staff:2, heavyaxe:3, coralbow:4, ironblade:4, tideblade:5, whalesong:5 };
+  const WEAPON_ORDER = ["sword1","sword2","orb","tome","staff","heavyaxe","coralbow","ironblade","moonblade","stormstaff","tideblade","whalesong","frostfang","tianyan","starfall","thunderbow","frosttome"];
+  const WEAPON_RARITY = { sword1:1, sword2:2, orb:2, tome:2, staff:2, heavyaxe:3, coralbow:4, ironblade:4, moonblade:4, stormstaff:4, tideblade:5, whalesong:5, frostfang:5, tianyan:5, starfall:5, thunderbow:5, frosttome:5 };
   const Events = {
     map: new Map(),
     on(ev, fn) { if (!this.map.has(ev)) this.map.set(ev, []); this.map.get(ev).push(fn); },
@@ -331,7 +338,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
       x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
-      gold: 30, tokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
+      gold: 30, tokens: 0, weaponTokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
       weaponId: "sword1", ownedWeapons: { sword1: true },
       questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
       flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {}, gachaChar: 0, characters: {},
@@ -356,7 +363,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const m = Object.assign({}, def, obj);
         m.artifacts = Array.isArray(obj.artifacts) ? obj.artifacts : [];
         m.exp = Number(m.exp) || 0; m.level = Number(m.level) || 1; m.expNext = Number(m.expNext) || 50;
-        m.tokens = Number(m.tokens) || 0; m.stardust = Number(m.stardust) || 0;
+        m.tokens = Number(m.tokens) || 0; m.weaponTokens = Number(m.weaponTokens) || 0; m.stardust = Number(m.stardust) || 0;
         m.buffs = Object.assign({ atkMul: 1, atkUntil: 0 }, obj.buffs || {});
         m.inventory = Object.assign({}, def.inventory, obj.inventory || {});
         m.ownedWeapons = Object.assign({}, def.ownedWeapons, obj.ownedWeapons || {});
@@ -411,49 +418,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21, MOUNTAIN: 22, TEMPLE_FLOOR: 23, TEMPLE_WALL: 24, FENCE_WOOD: 25, FENCE_STONE: 26, STAIRS: 27 };
   const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR, T.TEMPLE_WALL, T.FENCE_WOOD, T.FENCE_STONE]);
   const C = { o:"#12183B", d:"#1E2A68", b:"#3457C4", B:"#4E7AF0", L:"#7BA6FF", c:"#6CE3F5", cD:"#2B8A9E", w:"#FFFFFF", s:"#CFD8F2", k:"#FFE8DC", kp:"#F4B8C0", e:"#16204E", i:"#3F6EE8", g:"#E8B84B", gd:"#A66A1E", y:"#FDE047", r:"#E63946", rd:"#9E1B34", wood:"#8B5A2B", woodL:"#B87D4B", woodD:"#5C3A1E", gray:"#94A3B8", grayL:"#E2E8F0", grayD:"#475569", dark:"#0B1120", purple:"#A855F7", purpleD:"#6B21A8", purpleL:"#D8B4FE", green:"#22C55E", greenD:"#15803D", orange:"#F97316", cyan:"#22D3EE" };
+  const WEAPON_GRID = {"sword1":["........................","........................","........................","..................oo....","..................ow....","........................",".................oo.....","................ooo.....","...............ooo......","..............ooo.......",".............ooo........","............ooo.........","...........ooo..........","..........ooo...........",".........ooo............","....oggggoo.............","....oooooo..............","..do.oooo...............","..oo.ooo................","...oooo.................","...ott..................","...otT..................","........................","........................"],"sword2":["........................","........................","........................","..................oo....","..................ow....","........................",".................ooo....","................ooVo....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","...........ooooo........","..........ooooo.........",".........ooooo..........","....oggggoooo...........","....oooooooo............","..do.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"ironblade":["........................","........................","........................","..................oo....","..................oV....","........................",".................ooo....","................oovo....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","...........ooooo........","...oggg...ooooo.........","...oooo..ooooo..........","....oggggoooo...........","....oooooooo............","..do.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"tideblade":["........................","................C.......","....................w...","..............w...oo....","..................oC....","......................w.",".................ooo....","................ooco....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","...C.......ooooo........","..oC......ooooo.........","..oo.....ooooo..........","....occccoooo...........","....oooooooo............","..bo.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"frostfang":["........................","................w.......","....................C...","..............C.w.oo....","..................ow....","......................C.",".............w...ooo....","................ooCo....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","....oC.....ooooo........","....oo....ooooo.........",".........ooooo..........","....oCCCCoooo...........","....oooooooo............","..bo.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"moonblade":["........................","................w.......","....................P...","..............P...oo....","..................ow....","......................P.",".................oo.....","................ooo.....","...............ooo......","..............ooo.......",".............ooo........","............ooo.........","...........ooo..........","..........ooo...........",".........ooo............","....oVVVVoo.............","....oooooo..............","..vo.oooo...............","..oo.ooo................","...oooo.................","...ott..................","...otT..................","........................","........................"],"heavyaxe":["........................","........................","........................","........................",".........oooooooo.......",".........oooovvvo.......",".........oVVovvvooo.....",".........ovvvvvvooV.....",".........ovvvvvvooo.....",".........ovvvvvvoo......",".........ggvvvvvo.......",".........ggoooooo.......","............ooo.........","...........ooo..........","..........ooo...........",".........ooo............","........ooo.............",".......ooo..............","......ooo...............",".....ooo................","....ooo.................","....oo..................","........................","........................"],"starfall":["........................","........................","...............y........",".....................y..","........oooooooooo......","........oooooopppo......","........oPPPPopppoo.....","........oppppppppoP.....","........oppppppppoo.....","........oppppppppo......","........oggppppppo......","........oggppppppo.y....","........oppppppppo......","........oooooooooo......","..........ooo...........",".........ooo............","........ooo.............",".......ooo..............","......ooo...............",".....ooo................","....ooo.................","....oo..................","........................","........................"],"coralbow":["........................","........................","............oo..........",".........o..No..........",".........oV.noo.........",".........oV..No.........",".........oV..no.........",".........oV..no.........",".........oV..oo.........",".........oV..No.........","....No...oV..no.........","....oowwwwwwwoo.........","....oo...oV.oo..........",".........oV.no..........",".........oV.no..........",".........oVo............",".........oVo............","..........oo............","........................","........................","........................","........................","........................","........................"],"thunderbow":["........................","...............y........","............oo..........",".........o..Po..........",".........oV.poo.........",".........oV..Po.........",".........oV..po.........",".........oV..po.........",".........oV..oo.........",".........oV..Po...y.....","....Po...oV..po.........","....oowwwwwwwoo.........","....oo...oV.oo..........",".........oV.po..........",".........oV.po..........",".........oVo............",".........oVo...y........","..........oo............","........................","........................","........................","........................","........................","........................"],"orb":["........................","........................","........................","........................","........................","........................",".......oooooooooo.......",".......oppPPppppo.......",".......opPPPppppo.......",".....ooopPPPppppooo.....",".....oppppppppppppo.....",".....oppppppppppppo.....",".....opppppwwpppppo.....",".....opppppwwpppppo.....",".....oooooooooooooo.....",".......owwwwwwwwo.......",".......oppppppppo.......",".......oooooooooo.......","........................","........................","........................","........................","........................","........................"],"tianyan":["........................","........................","........................","............d...........","..................y.....","........................",".......oooooooooo.......","...y...oppPPppppo.......",".......opPPPppppo.......",".....ooopPPPppppooo.....",".....oppppppppppppo.....",".....oppppppppppppo.....",".....opppppyypppppo.....",".....opppppyypppppo.....",".....oooooooooooooo.....",".......oyyyyyyyyo...y...",".......oppppppppo.......","....y..oooooooooo.......","........................","........................","........................","........................","........................","........................"],"tome":["........................","........................","........................","........................","........................",".....ooooooooooooooo....",".....obbbbbbbbbbbbbo....",".....obiiiiiiiiiiibo....",".....obiiiibbbbbbbbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwoyowwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwssssswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwwwwwwwbo....",".....obbbgggbbbbbbbo....",".....obbbgggbbbbbbbo....",".....oooogggoooooooo....","........................","........................","........................","........................"],"frosttome":["........................","........................","........................","........C............C..","........................",".....ooooooooooooooo....",".....obbbbbbbbbbbbbo....",".....obCCCCCCCCCCCbo....","...C.obCCCCbbbbbbbbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwoCowwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwssssswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwwwwwwwbo....",".....obbbgggbbbbbbbo....",".....obbbgggbbbbbbbo....",".....oooogggoooooooo....","..................C.....","........................","........................","........................"],"staff":["........................","........................","........................","........oooooooo........","........occcccco........","........ocCCccco........","........ocCCccco........","........occccoco........","........occccoco........","........occcccco........","........oooooooo........","...........goo..........","...........ooo..........","...........ooo..........","...........oo...........","...........oo...........","...........oo...........","..........ooo...........","..........oo............","..........oo............","..........oo............","..........oo............","........................","........................"],"stormstaff":["........................","........................","......y.......y.....y...","........oooooooo........","........oppppppo........","........opPPpppo....y...","........opPPpppo........","........oppppopo........","........oppppopo........","........oppppppo...y....","......y.oooooooo........","...........goo..........","...........ooo..........","...........ooo..........","...........oo......y....","...........oo...........","...........oo...........","..........ooo...........","..........oo............","..........oo............","..........oo............","..........oo............","........................","........................"],"whalesong":["........................","........................","......w.......C.....C...","........oooooooo........","........occcccco........","........ocwwccco....w...","........ocwwccco........","........occccoco........","........occccoco........","........occcccco...C....","......w.oooooooo........","...........goo..........","...........ooo..........","...........ooo..........","...........oo......w....","...........oo...........","...........oo...........","..........ooo...........","..........oo............","..........oo............","..........oo............","..........oo............","........................","........................"]};
+  const WGRID_PAL = { '.':null,'o':'#12183B','w':'#FFFFFF','s':'#CFD8F2','g':'#E8B84B','d':'#A66A1E','y':'#FDE047','r':'#EF4444','b':'#3B82F6','c':'#22D3EE','C':'#67E8F9','p':'#A855F7','P':'#D8B4FE','n':'#F97316','N':'#FDBA74','v':'#94A3B8','V':'#E2E8F0','k':'#1E293B','t':'#B87D4B','T':'#5C3A1E','e':'#86EFAC','E':'#22C55E','i':'#93C5FD','m':'#F9A8D4' };
   function mkWeaponSprite(kind) {
     return mkSprite((px) => {
-      const glow = (WEAPON_RARITY[kind] || 1) >= 4;
-      if (kind === "sword1") {
-        px(2,14,10,2,C.o); px(3,14,8,1,C.grayL); px(12,11,2,3,C.o);
-        px(13,9,2,3,C.wood); px(14,8,1,2,C.woodL);
-        px(6,12,7,2,C.o); px(7,12,5,1,C.g); px(8,11,2,3,C.gd);
-      } else if (kind === "sword2") {
-        px(1,15,14,2,C.o); px(2,15,12,1,C.w); px(4,11,3,4,C.g); px(5,10,2,2,C.o);
-        px(3,13,8,2,C.o); px(4,13,7,1,C.y); px(13,4,2,3,C.g); px(14,3,1,2,C.y);
-        px(9,8,6,3,C.o); px(10,8,5,2,C.grayL);
-      } else if (kind === "heavyaxe") {
-        px(2,14,12,2,C.o); px(3,14,10,1,C.wood); px(11,9,3,5,C.o); px(12,10,2,4,C.woodL);
-        px(6,4,8,6,C.o); px(7,5,6,4,C.gray); px(7,5,3,2,C.grayL);
-        px(13,5,2,3,C.o); px(14,6,1,1,C.r);
-      } else if (kind === "coralbow") {
-        px(9,2,2,2,C.o); px(11,4,2,5,C.o); px(10,9,2,3,C.o); px(8,12,2,2,C.o);
-        px(8,2,1,11,C.o); px(9,5,1,6,C.o);
-        px(4,7,11,1,C.o); px(5,7,9,1,"#fb7185"); px(3,6,2,3,C.o); px(4,6,1,1,C.w);
-        if (glow) { px(12,1,1,1,C.y); px(14,3,1,1,C.y); px(13,4,1,1,C.w); }
-      } else if (kind === "orb") {
-        px(4,4,8,8,C.o); px(5,5,6,6,C.P); px(6,6,2,2,C.w); px(9,8,2,2,C.purpleD);
-        px(3,7,10,2,C.o); px(7,3,2,10,C.o); px(2,4,1,1,C.purpleL); px(13,11,1,1,C.purpleL);
-      } else if (kind === "tome") {
-        px(3,3,11,11,C.o); px(4,4,9,9,C.woodL); px(5,5,7,1,C.g);
-        px(5,7,7,1,C.w); px(5,9,7,1,C.w); px(5,11,5,1,C.s); px(6,12,3,1,C.s);
-        px(13,2,2,2,C.o); px(13,2,1,1,C.y);
-      } else if (kind === "staff") {
-        px(7,2,3,2,C.o); px(6,4,5,2,C.o); px(6,5,5,3,C.cyan); px(7,6,3,1,C.w);
-        px(7,8,2,8,C.o); px(8,8,1,7,C.woodL); px(12,2,1,1,C.y); px(4,2,1,1,C.y);
-      } else if (kind === "ironblade") {
-        px(2,14,11,2,C.o); px(3,13,8,2,C.grayL); px(4,13,6,1,C.w);
-        px(11,10,2,3,C.o); px(12,8,2,3,C.wood); px(6,11,6,2,C.g); px(7,11,4,1,C.y);
-      } else if (kind === "tideblade") {
-        px(1,15,15,2,C.o); px(2,15,13,1,C.cyan); px(4,12,3,4,C.c); px(5,11,2,2,C.o);
-        px(3,14,9,2,C.o); px(4,14,8,1,C.c); px(13,4,2,4,C.o); px(14,3,1,3,C.c);
-        px(9,8,7,3,C.o); px(10,8,5,2,C.w); px(5,5,1,1,C.c); px(14,9,1,1,C.w);
-        px(12,2,1,1,C.w); px(3,4,1,1,C.c);
-      } else if (kind === "whalesong") {
-        px(8,2,4,2,C.o); px(6,4,8,2,C.o); px(6,5,8,4,C.cyan); px(8,6,4,2,C.w);
-        px(7,9,3,8,C.o); px(8,9,1,8,C.grayL);
-        px(14,2,1,1,C.w); px(3,2,1,1,C.c); px(14,8,1,1,C.c); px(2,6,1,1,C.w);
-      } else { px(6,6,4,4,C.o); }
+      const rows = WEAPON_GRID[kind];
+      if (!rows) { px(14,14,4,4,C.o); return; }
+      for (let y = 0; y < rows.length; y++) {
+        const row = rows[y];
+        for (let x = 0; x < row.length; x++) {
+          const col = WGRID_PAL[row[x]];
+          if (col) px(x + 4, y + 4, 1, 1, col);
+        }
+      }
     });
   }
   function mkSprite(fn) {
@@ -952,6 +929,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       [imgFront, imgSide, imgBack].forEach(i => { if (i.complete) onLoad(); else i.addEventListener("load", onLoad); });
       this.weapons = {};
       for (const id of WEAPON_ORDER) this.weapons[id] = mkWeaponSprite(id);
+      for (const id of ["frostfang","frosttome","tianyan","tideblade","whalesong"]) { const im = new Image(); im.src = "img/wpn/" + id + ".png"; this.weapons[id] = im; }
       this.items = { sword: mkSprite(drawSword), shield: mkSprite(drawShield16), waypoint: mkSprite(drawWaypoint), shard: mkSprite(drawCrystal), stele: mkSprite(drawStele), potion: mkSprite(drawPotion), chest: mkSprite(px => drawChest(px, false)), chestOpen: mkSprite(px => drawChest(px, true)), key: mkSprite(drawKey), coin: mkSprite(drawCoin), bread: mkSprite(drawBread), torch: mkSprite(drawTorch) };
       const mBat = mkSprite(drawBat), mSkel = mkSprite(drawSkeleton);
       const slimes = {}, slimesFlash = {};
@@ -2676,7 +2654,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const d = Save.data, upCost = 30 * d.inventory.swordLv;
       const weaponRows = WEAPON_ORDER.filter(id => d.ownedWeapons[id]).map(id => {
         const w = WEAPONS[id], cur = d.weaponId === id;
-        return `<div class="item-row"><span>${"★".repeat(WEAPON_RARITY[id] || 3)} ${w.name} <span style="color:#94a3b8">${w.desc}｜范围 ${w.reach}</span></span>${cur ? `<span style="color:#4ade80">使用中</span>` : `<button type="button" class="pix-btn" data-w="${id}">切换</button>`}</div>`;
+        const hasIcon = ["frostfang","frosttome","tianyan","tideblade","whalesong"].includes(id);
+        return `<div class="item-row"><span>${hasIcon ? `<img src="img/wpn/${id}.png" style="width:26px;height:26px;image-rendering:pixelated;vertical-align:middle;margin-right:4px">` : ""}${"★".repeat(WEAPON_RARITY[id] || 3)} ${w.name} <span style="color:#94a3b8">${w.desc}｜范围 ${w.reach}</span></span>${cur ? `<span style="color:#4ade80">使用中</span>` : `<button type="button" class="pix-btn" data-w="${id}">切换</button>`}</div>`;
       }).join("");
       const html = `
         <div class="modal-title">背包 · ${Auth.currentUser}</div>
@@ -2689,6 +2668,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="item-row"><span>武器强化</span><span>Lv.${d.inventory.swordLv}（攻击加成 +${(d.inventory.swordLv - 1) * 2}）</span></div>
         <div class="item-row"><span>金币</span><span>${d.gold}</span></div>
         <div class="item-row"><span>祈愿币</span><span>${d.tokens || 0}</span></div>
+        <div class="item-row"><span>铸武币</span><span>${d.weaponTokens || 0}</span></div>
         <div class="item-row"><span>星尘</span><span>${d.stardust || 0}</span></div>
         <div class="item-row"><span>游玩时间</span><span>${Math.floor(d.playTime)} 秒</span></div>
         <div class="modal-title" style="font-size:13px;margin-top:8px">武器</div>
@@ -2897,48 +2877,53 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     },
     openWeaponGacha(result) {
       const d = Save.data; if (!d) return;
-      d.flags.gacha5 = d.flags.gacha5 || 0; d.flags.gacha4 = d.flags.gacha4 || 0;
-      if (!d.flags.gachaTarget) d.flags.gachaTarget = "tideblade";
-      const five = ["tideblade","whalesong"], four = ["coralbow","ironblade"], three = ["sword2","orb","tome","staff","heavyaxe"];
-      const starTxt = id => "★".repeat(WEAPON_RARITY[id] || 3) + " " + WEAPONS[id].name;
-      const targetBtns = five.map(id => `<button type="button" class="pix-btn ${d.flags.gachaTarget === id ? "green" : ""}" data-tg="${id}" style="flex:1;font-size:11px">${WEAPONS[id].name}</button>`).join("");
-      const html = `<div class="modal-title">武器卡池</div>
-        <div class="dlg-text">金币：<strong style="color:#fde047">${d.gold}</strong><br>
-          指定保底：${WEAPONS[d.flags.gachaTarget].name}（80 抽内必出指定五星）<br>
-          五星距离保底：${80 - d.flags.gacha5} 抽 · 四星距离保底：${10 - d.flags.gacha4} 抽</div>
-        <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px"><span>选择指定五星</span><div style="display:flex;gap:6px">${targetBtns}</div></div>
-        <div style="display:flex;gap:6px">
-          <button type="button" id="gacha1" class="pix-btn gold" style="flex:1">单抽 100金</button>
-          <button type="button" id="gacha10" class="pix-btn gold" style="flex:1">十连 900金</button>
+      d.flags.weaponPity = d.flags.weaponPity || 0;
+      const five = WEAPON_ORDER.filter(id => WEAPON_RARITY[id] === 5);
+      const four = WEAPON_ORDER.filter(id => WEAPON_RARITY[id] === 4);
+      const three = WEAPON_ORDER.filter(id => WEAPON_RARITY[id] <= 3 && id !== "sword1");
+      if (!d.flags.weaponTarget || !five.includes(d.flags.weaponTarget)) d.flags.weaponTarget = five[0];
+      const starTxt = id => "★".repeat(WEAPON_RARITY[id] || 3) + " " + WEAPONS[id].name + (WEAPONS[id].sig ? "（" + (WEAPONS[id].sig === "gpt" ? "白珑" : "千问") + "专属）" : "");
+      const targetBtns = five.map(id => { const ic = ["frostfang","frosttome","tianyan","tideblade","whalesong"].includes(id) ? `<img src="img/wpn/${id}.png" style="width:22px;height:22px;image-rendering:pixelated;vertical-align:middle;margin-right:2px">` : ""; return `<button type="button" class="pix-btn ${d.flags.weaponTarget === id ? "green" : ""}" data-tg="${id}" style="flex:1;min-width:76px;font-size:10px;padding:4px 2px">${ic}${WEAPONS[id].name}</button>`; }).join("");
+      const html = `<div class="modal-title">武器卡池 · 传说</div>
+        <div class="dlg-text">铸武币：<strong style="color:#fde047">${d.weaponTokens || 0}</strong> · 星尘：<strong style="color:#a5b4fc">${d.stardust || 0}</strong><br>
+          指定大保底：${WEAPONS[d.flags.weaponTarget].name}（130 抽必出）<br>
+          距小保底：${90 - d.flags.weaponPity} 抽 · 距大保底：${130 - d.flags.weaponPity} 抽</div>
+        <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px"><span>选择指定传说武器</span><div style="display:flex;flex-wrap:wrap;gap:4px">${targetBtns}</div></div>
+        <div style="display:flex;gap:6px;margin-top:6px"><button type="button" id="wgacha-ex" class="pix-btn" style="flex:1;font-size:11px">1000 星尘 → 1 铸武币</button></div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" id="wgacha1" class="pix-btn gold" style="flex:1">单抽 1 币</button>
+          <button type="button" id="wgacha10" class="pix-btn gold" style="flex:1">十连 10 币</button>
         </div>
         <div id="gacha-result" style="margin-top:8px;font-size:12px;line-height:1.5;color:#e0f2fe">${result || "还没有抽。"}</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="gacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       const pull = n => {
-        const cost = n === 1 ? 100 : 900;
-        if (d.gold < cost) { UI.showToast("金币不够，需要 " + cost); return; }
-        d.gold -= cost;
+        const cost = n === 1 ? 1 : 10;
+        if ((d.weaponTokens || 0) < cost) { UI.showToast("铸武币不够，用星尘兑换或去攒"); return; }
+        d.weaponTokens -= cost;
         const got = [];
         for (let i = 0; i < n; i++) {
-          d.flags.gacha5++; d.flags.gacha4++;
-          let id, r;
-          if (d.flags.gacha5 >= 80) { id = d.flags.gachaTarget; r = "指定保底"; d.flags.gacha5 = 0; d.flags.gacha4 = 0; }
-          else if (d.flags.gacha4 >= 10) { id = four[Math.floor(Math.random() * four.length)]; r = "四星保底"; d.flags.gacha4 = 0; }
-          else {
-            const x = Math.random();
-            if (x < 0.04) { id = five[Math.floor(Math.random() * five.length)]; r = "五星"; d.flags.gacha5 = 0; }
-            else if (x < 0.26) { id = four[Math.floor(Math.random() * four.length)]; r = "四星"; d.flags.gacha4 = 0; }
-            else { id = three[Math.floor(Math.random() * three.length)]; r = "三星"; }
-          }
+          d.flags.weaponPity++;
+          let id = null, r = "";
+          if (d.flags.weaponPity >= 130) { id = d.flags.weaponTarget; r = "指定保底"; d.flags.weaponPity = 0; }
+          else if (d.flags.weaponPity >= 90) { id = Math.random() < 0.5 ? d.flags.weaponTarget : five[Math.floor(Math.random() * five.length)]; r = "小保底"; d.flags.weaponPity = 0; }
+          else if (d.flags.weaponPity % 10 === 0) { id = four[Math.floor(Math.random() * four.length)]; r = "四星保底"; }
+          else { const x = Math.random(); if (x < 0.025) { id = Math.random() < 0.5 ? d.flags.weaponTarget : five[Math.floor(Math.random() * five.length)]; r = "欧气"; d.flags.weaponPity = 0; } else if (x < 0.18) { id = four[Math.floor(Math.random() * four.length)]; r = "四星"; } else { id = three[Math.floor(Math.random() * three.length)]; r = "三星"; } }
           d.ownedWeapons[id] = true;
-          got.push((r === "五星" || r === "指定保底" ? "🌟 " : (r === "四星" || r === "四星保底" ? "✨ " : "")) + starTxt(id) + (r.includes("保底") ? "（" + r + "）" : ""));
+          got.push((r.includes("保底") || r === "欧气" ? "✨ " : "") + starTxt(id) + (r ? "（" + r + "）" : ""));
         }
         Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
         UI.openWeaponGacha(got.join("<br>"));
       };
       this.openModal(html, () => {
-        document.querySelectorAll("[data-tg]").forEach(b => b.addEventListener("click", () => { d.flags.gachaTarget = b.dataset.tg; Save.markDirty(); Save.saveNow(true); UI.openWeaponGacha(); }));
-        $("gacha1").addEventListener("click", () => pull(1));
-        $("gacha10").addEventListener("click", () => pull(10));
+        document.querySelectorAll("[data-tg]").forEach(b => b.addEventListener("click", () => { d.flags.weaponTarget = b.dataset.tg; Save.markDirty(); Save.saveNow(true); UI.openWeaponGacha(); }));
+        $("wgacha-ex").addEventListener("click", () => {
+          if ((d.stardust || 0) < 1000) { UI.showToast("星尘不够，需要 1000"); return; }
+          d.stardust -= 1000; d.weaponTokens = (d.weaponTokens || 0) + 1;
+          Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy");
+          UI.showToast("兑换成功：+1 铸武币"); UI.openWeaponGacha();
+        });
+        $("wgacha1").addEventListener("click", () => pull(1));
+        $("wgacha10").addEventListener("click", () => pull(10));
         $("gacha-close").addEventListener("click", () => this.closeModal());
       });
     },
