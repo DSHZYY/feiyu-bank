@@ -1566,7 +1566,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   };
   const Player = {
     x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, speed: 125, dir: "down", moving: false, animTime: 0,
-    portalCooldown: 0, hurtFlash: 0, invuln: 0, blocking: false, comboStep: 0, comboTimer: 0, swimming: false,
+    portalCooldown: 0, hurtFlash: 0, invuln: 0, blocking: false, comboStep: 0, comboTimer: 0, swimming: false, climbing: false, gliding: false, glideT: 0, wasMountain: false,
     syncFromSave() {
       if (!Save.data) return;
       this.x = Save.data.x; this.y = Save.data.y; this.dir = Save.data.dir || "down";
@@ -1602,7 +1602,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const feetTile = Maps.tileAt(map, Math.floor(this.x / TILE), Math.floor((this.y + 2) / TILE));
       this.swimming = (feetTile === T.WATER || feetTile === T.DEEP);
       const onMountain = feetTile === T.MOUNTAIN;
-      if (onMountain) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 3 : 1), 0, d.maxStamina);
+      // 攀岩：山上可以爬，消耗体力
+      this.climbing = onMountain && d.stamina > 0 && mag > 0.08;
+      if (onMountain) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 4 : 1), 0, d.maxStamina);
+      // 离开山顶 → 触发滑翔（紫苑被动：羽翼缓降）
+      const hasWings = Save.data.flags.activeChar === "zhiyuan";
+      if (this.wasMountain && !onMountain && hasWings) { this.gliding = true; this.glideT = 1.4; }
+      this.wasMountain = onMountain;
+      if (this.gliding) { this.glideT -= dt; if (this.glideT <= 0 || onMountain) this.gliding = false; }
       const running = this.swimming ? false : (this.blocking ? false : (mag > 0.78 || Input.runHeld));
       this.running = running && mag > 0.08;
       if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 3 : 1.2), 0, d.maxStamina);
@@ -1610,13 +1617,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const nxv = mx / Math.max(1, mag), nyv = my / Math.max(1, mag);
         let slow = this.running ? 1.55 : 1;
         if (this.swimming) slow = 0.55;
-        if (onMountain) slow = 0.5;
+        if (onMountain) slow = d.stamina > 1 ? 0.45 : 0.1;
+        if (this.gliding) slow = 0.8;
         if (this.blocking) slow = 0.55; else if (d.stamina < 5) slow = 0.65;
         if (this.swimming && d.stamina <= 1) slow = 0.3;
         const dx = nxv * this.speed * slow * dt, dy = nyv * this.speed * slow * dt;
         if (!this.blocking) { if (Math.abs(dx) > Math.abs(dy)) this.dir = dx > 0 ? "right" : "left"; else this.dir = dy > 0 ? "down" : "up"; }
-        if (Maps.canOccupy(map, this.x + dx, this.y, 7, 10, 2)) this.x += dx;
-        if (Maps.canOccupy(map, this.x, this.y + dy, 7, 10, 2)) this.y += dy;
+        const canMove = !(onMountain && d.stamina <= 1);
+        if (canMove && Maps.canOccupy(map, this.x + dx, this.y, 7, 10, 2)) this.x += dx;
+        if (canMove && Maps.canOccupy(map, this.x, this.y + dy, 7, 10, 2)) this.y += dy;
         this.moving = true; this.animTime += dt * 8;
         if (this.blocking) d.stamina = clamp(d.stamina - dt * 2, 0, d.maxStamina);
         if (this.running) d.stamina = clamp(d.stamina - dt * 5, 0, d.maxStamina);
@@ -2544,7 +2553,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const w = WEAPONS[d.weaponId] || WEAPONS.sword1;
       let buffTxt = "";
       if (Save.data.buffs && Save.data.buffs.atkUntil && Date.now() < Save.data.buffs.atkUntil) buffTxt = " 攻+" + Math.round((Save.data.buffs.atkMul - 1) * 100) + "%(" + Math.ceil((Save.data.buffs.atkUntil - Date.now()) / 1000) + "s)";
-      $("weapon-tag").textContent = w.name + (Player.comboStep > 0 ? "·" + (Player.comboStep + 1) + "段" : "") + (Player.swimming ? " · 游泳" : "") + buffTxt;
+      $("weapon-tag").textContent = w.name + (Player.comboStep > 0 ? "·" + (Player.comboStep + 1) + "段" : "") + (Player.swimming ? " · 游泳" : "") + (Player.climbing ? " · 攀爬" : "") + (Player.gliding ? " · 滑翔" : "") + (Save.data.flags.activeChar === "zhiyuan" ? " 羽翼" : "") + buffTxt;
       $("quest-text").textContent = Quest.getHudText();
     },
     useFood() {
@@ -2861,6 +2870,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         btn.style.backgroundPosition = "center";
         btn.style.backgroundRepeat = "no-repeat";
         btn.title = this.NAMES[id];
+        if (id === 3 && Save.data && Save.data.flags && Save.data.flags.activeChar === "zhiyuan") { btn.textContent = ""; }
         btn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.trigger(id); });
       });
       this.syncButtons();
@@ -2868,8 +2878,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     trigger(id) {
       const d = Save.data;
       if (!this.CD[id] || !d) return false;
+      if (id === 3 && d.flags.activeChar === "zhiyuan") { UI.showToast("羽翼（被动）：从高处离开自动滑翔缓降"); return false; }
       if (this.remaining[id] > 0) { UI.showToast(this.NAMES[id] + " 冷却中 " + this.remaining[id].toFixed(1) + "s"); return false; }
-      this.remaining[id] = this.CD[id];
+      const isZhi = Save.data.flags.activeChar === "zhiyuan";
+      this.remaining[id] = this.CD[id] * (isZhi ? 0.8 : 1);
       const dv = Player.getDirVec();
       const map = Maps.current();
       const lvl = d.inventory.swordLv;
@@ -2877,19 +2889,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         // 水弹：三连水球
         for (let i = 0; i < 3; i++) {
           const ang = (i - 1) * 0.16, cs = Math.cos(ang), sn = Math.sin(ang);
-          Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * 300, vy: (dv.x * sn + dv.y * cs) * 300, life: 1.2, radius: 7, dmg: 14 + lvl * 3, color: "#38bdf8", element: "水", heavy: false });
+          Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * 300, vy: (dv.x * sn + dv.y * cs) * 300, life: 1.2, radius: 7, dmg: Math.round((14 + lvl * 3) * (isZhi ? 1.6 : 1)), color: "#38bdf8", element: "水", heavy: false });
         }
         Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, "#7dd3fc", 10);
         Renderer.shake(1.5, 0.1);
         UI.showToast("水弹！");
       } else if (id === 2) {
         // 潮涌：周身水浪 AOE
-        const r = 60;
+        const r = Save.data.flags.activeChar === "zhiyuan" ? 70 : 60;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((10 + lvl * 2) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((10 + lvl * 2) * getAtkMul() * (Save.data.flags.activeChar === "zhiyuan" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
           }
         }
         for (let k = 0; k < 18; k++) {
@@ -2902,12 +2914,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("潮涌！");
       } else {
         // 鲸潮：大范围水柱
-        const r = 85;
+        const r = Save.data.flags.activeChar === "zhiyuan" ? 95 : 85;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((18 + lvl * 3) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((18 + lvl * 3) * getAtkMul() * (Save.data.flags.activeChar === "zhiyuan" ? 1.6 : 1)), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
             m.frozen = Math.max(m.frozen || 0, 0.7);
           }
         }
