@@ -3249,6 +3249,21 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.showToast(Save.expired ? "10天没登录，旧存档已清空，重新开始" : "欢迎，" + Auth.currentUser + "！冒险继续");
       AudioFX.play("quest"); this.updateHUD();
       HomeNotify.start();
+      // 新手引导（只第一次进游戏弹一次）
+      if (!Save.data.flags.tutorial) {
+        setTimeout(() => {
+          if (!Save.data) return;
+          Dialogue.playScript([
+            { who: "新手引导", text: "欢迎来到肥鱼冒险！" },
+            { who: "新手引导", text: "电脑：WASD 移动，J 攻击，E 互动，Z X C 技能，K 格挡，B 背包，M 地图。" },
+            { who: "新手引导", text: "手机：左下摇杆移动，右下攻击/盾/互动，右下上方是技能。" },
+            { who: "新手引导", text: "先回北边肥鱼小屋看桌上的旧纸条，再去找长老。" },
+            { who: "新手引导", text: "打怪掉金币和材料，死了可以选已激活的锚点复活。开始冒险吧！" }
+          ], () => {
+            Save.data.flags.tutorial = true; Save.markDirty(); Save.saveNow(true);
+          });
+        }, 350);
+      }
     },
     updateHUD() {
       if (!Save.data) return;
