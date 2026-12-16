@@ -983,10 +983,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     }
   };
   const Terrain = {
-    seed: DEFAULT_SEED, tiles: null, minimap: null, worldChests: [], worldPickups: [], worldWaypoints: [], worldSteles: [], settlements: [], worldNpcs: [], cache: {},
+    seed: DEFAULT_SEED, tiles: null, minimap: null, worldChests: [], worldPickups: [], worldWaypoints: [], worldSteles: [], settlements: [], worldNpcs: [], buildings: [], cache: {},
     generate(seed) {
       const s = seed >>> 0;
-      if (this.cache[s]) { const c = this.cache[s]; this.seed = s; this.tiles = c.tiles; this.minimap = c.minimap; this.worldChests = c.worldChests; this.worldPickups = c.worldPickups; this.worldWaypoints = c.worldWaypoints || []; this.worldSteles = c.worldSteles || []; this.settlements = c.settlements || []; this.worldNpcs = c.worldNpcs || []; return; }
+      if (this.cache[s]) { const c = this.cache[s]; this.seed = s; this.tiles = c.tiles; this.minimap = c.minimap; this.worldChests = c.worldChests; this.worldPickups = c.worldPickups; this.worldWaypoints = c.worldWaypoints || []; this.worldSteles = c.worldSteles || []; this.settlements = c.settlements || []; this.worldNpcs = c.worldNpcs || []; this.buildings = c.buildings || []; return; }
       this.seed = s;
       const N = WORLD_T, tiles = new Uint8Array(N * N);
       const elevNoise = new PerlinNoise(s), moistNoise = new PerlinNoise(s ^ 0x9e3779b9), detailNoise = new PerlinNoise(s ^ 0x85ebca6b);
@@ -1083,7 +1083,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         { x: 10, y: -10, w: 5, h: 5, name: "石神庙", wall: T.STONE_WALL, roof: T.STAIRS },
         { x: -12, y: -10, w: 5, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS }
       ];
-      for (const b of vBuild) buildHouse(b.x, b.y, b.w, b.h, b.wall, b.roof, b.two);
+      const buildings = [];
+      const typeOf = n => n.includes("杂货铺") ? "shop" : (n.includes("铁匠铺") ? "weapon_shop" : (n.includes("餐厅") ? "kitchen" : (n.includes("神庙") ? "temple" : (n.includes("协会") ? "guild" : "house"))));
+      vBuild.forEach((b, i) => {
+        buildHouse(b.x, b.y, b.w, b.h, b.wall, b.roof, b.two);
+        buildings.push({ id: "v" + i, type: typeOf(b.name), name: b.name, x: b.x, y: b.y, w: b.w, h: b.h, doorX: CENTER_T + b.x + 1, doorY: CENTER_T + b.y + b.h - 1 });
+      });
       // 石神庙入口（南墙中间留门）
       put(11, -5, T.HOUSE_DOOR);
       // 木栅栏围的菜地 + 石栅栏围的神庙前院
@@ -1126,12 +1131,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (shape === 0) { hw = 7; hh = 4; } else if (shape === 1) { hw = 4; hh = 6; two = true; } else { hw = 3; hh = 3; }
         const hx = sx - 2 - hw, hy = sy - 2 - hh;
         mk(hx, hy, hw, hh, T.HOUSE_WALL, T.ROOF, two);
+        buildings.push({ id: sIdx + "_house", type: "house", name: sname + "·民居", x: hx, y: hy, w: hw, h: hh, doorX: hx + 1, doorY: hy + hh - 1 });
         // 杂货铺（石墙）
         mk(sx + 1, sy - 3, 5, 4, T.STONE_WALL, T.STAIRS);
+        buildings.push({ id: sIdx + "_shop", type: "shop", name: sname + "·杂货铺", x: sx + 1, y: sy - 3, w: 5, h: 4, doorX: sx + 2, doorY: sy });
         // 餐厅（石墙，大一点）
         mk(sx - 16, sy + 2, 6, 5, T.STONE_WALL, T.STAIRS);
+        buildings.push({ id: sIdx + "_rest", type: "kitchen", name: sname + "·餐厅", x: sx - 16, y: sy + 2, w: 6, h: 5, doorX: sx - 15, doorY: sy + 6 });
         // 铁匠铺（石墙）
         mk(sx + 4, sy + 4, 5, 4, T.STONE_WALL, T.STAIRS);
+        buildings.push({ id: sIdx + "_forge", type: "weapon_shop", name: sname + "·铁匠铺", x: sx + 4, y: sy + 4, w: 5, h: 4, doorX: sx + 5, doorY: sy + 7 });
         settlements.push({ name: sname, tx: sx, ty: sy,
           house: { x: hx + 1, y: hy + hh },
           shop: { x: sx + 2, y: sy },
@@ -1201,27 +1210,19 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       chests.forEach(relocate); pickups.forEach(relocate);
       this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
-      this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements;
+      this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements; this.buildings = buildings;
       const vp = (dx, dy) => ({ x: (CENTER_T + dx) * TILE + 16, y: (CENTER_T + dy) * TILE + 16 });
       const wNpcs = [
-        { id: "shop_village", name: "杂货铺·小螺", ...vp(-8, 7), role: "shop", sprite: "merchant" },
-        { id: "villager_v1", name: "街坊·小鳍", ...vp(8, -3), role: "villager", sprite: "elder" },
+        { id: "villager_v1", name: "街坊·小鳍", ...vp(8, -1), role: "villager", sprite: "elder" },
         { id: "villager_v2", name: "街坊·老鳞", ...vp(6, 13), role: "villager", sprite: "guard" },
         { id: "villager_v3", name: "街坊·小贝", ...vp(1, 5), role: "villager", sprite: "elder" },
-        { id: "weapon_village", name: "铁匠铺·铁锤", ...vp(15, 4), role: "weapon_shop", sprite: "guard" },
-        { id: "kitchen_village", name: "餐厅·汤勺", ...vp(-21, 5), role: "kitchen", sprite: "merchant" },
-        { id: "villager_v4", name: "街坊·小潮", ...vp(3, 9), role: "villager", sprite: "elder" },
-        { id: "temple_village", name: "石神庙·祭司", ...vp(11, -4), role: "temple", sprite: "elder" },
-        { id: "guild_village", name: "冒险家协会·干事", ...vp(-11, -5), role: "guild", sprite: "guard" }
+        { id: "villager_v4", name: "街坊·小潮", ...vp(3, 9), role: "villager", sprite: "elder" }
       ];
       for (const st of settlements) {
-        wNpcs.push({ id: "shop_" + st.name, name: st.name + "·杂货商", x: st.shop.x * TILE + 16, y: (st.shop.y + 1) * TILE + 16, role: "shop", sprite: "merchant" });
         wNpcs.push({ id: "villager_" + st.name, name: st.name + "·居民", x: st.house.x * TILE + 16, y: (st.house.y + 1) * TILE + 16, role: "villager", sprite: "elder", tx: st.tx, ty: st.ty, sname: st.name });
-        wNpcs.push({ id: "rest_" + st.name, name: st.name + "·餐厅老板", x: st.rest.x * TILE + 16, y: (st.rest.y + 1) * TILE + 16, role: "kitchen", sprite: "merchant" });
-        wNpcs.push({ id: "forge_" + st.name, name: st.name + "·铁匠", x: st.forge.x * TILE + 16, y: (st.forge.y + 1) * TILE + 16, role: "weapon_shop", sprite: "guard" });
       }
       this.worldNpcs = wNpcs;
-      this.cache[s] = { tiles, minimap: mm, worldChests: chests, worldPickups: pickups, worldWaypoints: wps, worldSteles: steles, settlements, worldNpcs: wNpcs };
+      this.cache[s] = { tiles, minimap: mm, worldChests: chests, worldPickups: pickups, worldWaypoints: wps, worldSteles: steles, settlements, worldNpcs: wNpcs, buildings };
     },
     tileAt(tx, ty) { if (!this.tiles || tx < 0 || ty < 0 || tx >= WORLD_T || ty >= WORLD_T) return T.DEEP; return this.tiles[ty * WORLD_T + tx]; }
   };
@@ -1341,6 +1342,38 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (!ow) return;
       if (!ow._baseNpcs) ow._baseNpcs = ow.npcs.slice();
       ow.npcs = ow._baseNpcs.concat(Terrain.worldNpcs || []);
+    },
+    /* 每一栋房子都能进：按外形尺寸生成室内，店主/住户在屋里 */
+    syncBuildings() {
+      const ow = this.defs.overworld;
+      if (!ow) return;
+      if (!ow._basePortals) ow._basePortals = ow.portals.slice();
+      const portals = ow._basePortals.slice();
+      const roleLabel = { shop: "杂货铺老板", weapon_shop: "铁匠", kitchen: "餐厅老板", guild: "协会干事", house: "住户", temple: "祭司" };
+      const roleSprite = { shop: "merchant", weapon_shop: "guard", kitchen: "merchant", guild: "guard", house: "elder", temple: "elder" };
+      for (const b of Terrain.buildings || []) {
+        if (b.type === "temple") continue; // 石神庙走原来的神庙副本
+        const iw = Math.max(5, b.w + 1), ih = Math.max(5, b.h + 1);
+        const grid = Array.from({ length: ih }, () => Array(iw).fill(T.INDOOR_FLOOR));
+        const wallT = (b.type === "house") ? T.INDOOR_WALL : T.TEMPLE_WALL;
+        for (let x = 0; x < iw; x++) { grid[0][x] = wallT; grid[ih - 1][x] = wallT; }
+        for (let y = 0; y < ih; y++) { grid[y][0] = wallT; grid[y][iw - 1] = wallT; }
+        const doorCol = Math.floor(iw / 2);
+        grid[ih - 1][doorCol] = T.HOUSE_DOOR;
+        // 柜台/桌子
+        if (b.type !== "house") { grid[2][2] = T.TABLE; grid[2][3] = T.TABLE; grid[2][iw - 3] = T.TABLE; }
+        else { grid[2][2] = T.TABLE; grid[2][iw - 3] = T.BED; }
+        const inId = "in_" + b.id;
+        const npcPos = { x: (b.type === "house" ? doorCol - 0.5 : 3.5) * TILE, y: 3.5 * TILE };
+        const roleNpc = { id: "in_" + b.id, name: b.name + "·" + (roleLabel[b.type] || "住户"), x: npcPos.x, y: npcPos.y, role: b.type, sprite: roleSprite[b.type] || "elder" };
+        this.defs[inId] = {
+          id: inId, name: b.name, w: iw, h: ih, tileSize: TILE, grid,
+          portals: [{ x: doorCol * TILE, y: (ih - 1) * TILE, w: TILE, h: TILE, to: "overworld", tx: b.doorX * TILE + 16, ty: (b.doorY + 1) * TILE + 16 }],
+          npcs: [roleNpc], chests: [], pickups: [], waypoints: [], steles: []
+        };
+        portals.push({ x: b.doorX * TILE, y: b.doorY * TILE, w: TILE, h: TILE, to: inId, tx: doorCol * TILE + 16, ty: (ih - 2) * TILE + 16 });
+      }
+      ow.portals = portals;
     },
     getWaypoints(map) { return map.id === "overworld" ? (map.waypoints || []).concat(Terrain.worldWaypoints || []) : (map.waypoints || []); },
     getSteles(map) { return map.id === "overworld" ? (map.steles || []).concat(Terrain.worldSteles || []) : (map.steles || []); },
@@ -2304,26 +2337,18 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     }
     if (map.procedural) {
       const ptx = Math.floor(Player.x / TILE), pty = Math.floor((Player.y + 8) / TILE);
-      for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[0,2],[1,2],[-1,2]]) {
-        if (Maps.tileAt(map, ptx + dx, pty + dy) === T.HOUSE_DOOR) {
-          AudioFX.play("hit");
-          Combat.addParticle((ptx + dx) * TILE + 16, (pty + dy) * TILE + 12, "#fde047", 8);
-          const roll = Math.random();
-          if (roll < 0.35) {
-            // 门开了：送点小东西
-            Dialogue.playScript([
-              { who: "屋里", text: "（门吱呀一声开了）" },
-              { who: "屋里", text: "「进来坐坐吧——拿着，路上用。」" }
-            ], () => {
-              const gift = Math.random() < 0.5 ? "potion" : "food";
-              d.inventory[gift] = (d.inventory[gift] || 0) + 1; Save.markDirty(); Save.saveNow(true); UI.updateHUD();
-              UI.showToast("门开了！主人送了你一份" + (gift === "potion" ? "红药水" : "面包"));
-            });
-          } else if (roll < 0.7) {
-            Dialogue.playScript([{ who: "屋里", text: "「谁呀？主人不在家，改天再来吧。」" }]);
-          } else {
-            UI.showToast("敲了敲门，没人应");
-          }
+      for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[0,2]]) {
+        const tx2 = ptx + dx, ty2 = pty + dy;
+        if (Maps.tileAt(map, tx2, ty2) !== T.HOUSE_DOOR) continue;
+        const b = (Terrain.buildings || []).find(x => x.doorX === tx2 && x.doorY === ty2);
+        if (!b) continue;
+        if (b.type === "temple") continue; // 神庙走原传送门
+        const inId = "in_" + b.id;
+        if (!Maps.defs[inId]) Maps.syncBuildings();
+        const def = Maps.defs[inId];
+        if (def) {
+          AudioFX.play("open");
+          Player.changeMap(inId, Math.floor(def.w / 2) * TILE + 16, (def.h - 2) * TILE + 16);
           return;
         }
       }
@@ -2701,6 +2726,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       Save.data = Save.load(Auth.currentUser);
       Terrain.generate(Save.data.worldSeed || DEFAULT_SEED);
       Maps.syncNpcs();
+      Maps.syncBuildings();
       Maps.currentId = Save.data.mapId || "overworld";
       if (!Maps.defs[Maps.currentId]) Maps.currentId = "overworld";
       Player.syncFromSave();
