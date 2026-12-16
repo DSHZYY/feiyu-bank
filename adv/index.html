@@ -98,6 +98,29 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   .skill-btn{width:46px;height:46px}
   .hud-bottom{padding:0 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px}
 }
+/* ===== 首页 ===== */
+#auth-overlay{flex-direction:column;justify-content:center;background:#0b1120;overflow:hidden}
+#auth-overlay::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,#0b1120 0%,#10254a 35%,#173a63 55%,#0f2a4a 75%,#0a1a30 100%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px);
+  pointer-events:none;z-index:0}
+.home-hero{position:relative;z-index:1;text-align:center;width:100%;padding:0 16px 8px;max-width:420px;margin:0 auto}
+.home-title{font-size:44px;font-weight:bold;letter-spacing:6px;color:#fde047;
+  text-shadow:0 4px 0 #7c2d12,0 8px 0 #431407,0 0 18px rgba(253,224,71,.45)}
+.home-sub{margin-top:8px;font-size:12px;color:#93c5fd;letter-spacing:2px}
+.home-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.home-chip{font-size:11px;padding:3px 8px;border:2px solid #38bdf8;color:#bae6fd;background:rgba(8,47,73,.6)}
+.home-whale{font-size:40px;line-height:1;margin-top:6px;filter:drop-shadow(0 4px 0 #0f172a)}
+@media (orientation:landscape) and (max-height:520px){
+  .home-hero{padding:0 16px;max-width:520px}
+  .home-title{font-size:30px;letter-spacing:4px}
+  .home-whale{display:none}
+  .home-sub{margin-top:4px;font-size:11px}
+  .home-chips{margin-top:6px}
+  .home-panel{max-width:360px;padding:10px}
+}
+.home-panel{position:relative;z-index:1;background:rgba(15,23,42,.94);border:4px solid #60a5fa;padding:14px;box-shadow:0 6px 0 #0f172a;width:100%;max-width:360px;margin:0 auto}
+@media (max-width:360px){.home-title{font-size:34px}}
 </style>
 </head>
 <body>
@@ -131,16 +154,27 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   </div>
 </div>
 <div id="auth-overlay" class="overlay">
-  <div class="panel">
-    <h2>肥鱼冒险</h2>
+  <div class="home-hero">
+    <div class="home-title">肥鱼冒险</div>
+    <div class="home-sub">第一章 · 偏远的小镇 · 2D 像素 RPG</div>
+    <div class="home-whale">🐳</div>
+    <div class="home-chips">
+      <span class="home-chip">像素世界</span>
+      <span class="home-chip">元素反应</span>
+      <span class="home-chip">自由探索</span>
+      <span class="home-chip">存档十天</span>
+    </div>
+  </div>
+  <div class="panel home-panel">
     <div class="auth-tabs">
       <button type="button" id="tab-login" class="pix-btn active">账号登录</button>
       <button type="button" id="tab-reg" class="pix-btn">注册新号</button>
     </div>
     <div class="field"><label>用户名（2~16位）</label><input id="inp-user" maxlength="16" autocomplete="off" placeholder="输入用户名"></div>
     <div class="field"><label>密码（至少4位，加盐SHA-256保存）</label><input id="inp-pass" type="password" maxlength="24" placeholder="输入密码"></div>
-    <button type="button" id="btn-auth-submit" class="pix-btn" style="width:100%;padding:10px;font-size:14px">登录并进入存档</button>
+    <button type="button" id="btn-auth-submit" class="pix-btn gold" style="width:100%;padding:10px;font-size:14px">登录并进入存档</button>
     <div id="auth-msg" class="msg"></div>
+    <div style="font-size:10px;color:#64748b;text-align:center;margin-top:6px">存档保留10天，10天不登录才会清空</div>
   </div>
 </div>
 <div id="modal-overlay" class="overlay hidden"><div id="modal-card" class="modal-card"></div></div>
@@ -2409,6 +2443,39 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
     }
   };
+  const HomeNotify = {
+    timer: null,
+    supported() { return typeof Notification !== "undefined"; },
+    ask() {
+      if (!this.supported()) { UI.showToast("这个浏览器不支持消息提醒"); return; }
+      if (Notification.permission === "granted") { UI.showToast("消息提醒已经开着啦"); this.initReminder(); return; }
+      Notification.requestPermission().then(p => { UI.showToast(p === "granted" ? "已开启消息提醒" : "你拒绝了消息提醒"); if (p === "granted") this.initReminder(); });
+    },
+    send(title, body) {
+      if (!this.supported() || Notification.permission !== "granted") return;
+      try { new Notification(title, { body, tag: "feiyu-adv" }); } catch (e) {}
+    },
+    initReminder() {
+      if (this.timer) return;
+      this.timer = setInterval(() => {
+        if (document.hidden) this.send("肥鱼冒险", "小镇的居民们在等你回来～");
+      }, 30 * 60 * 1000);
+    },
+    start() {
+      if (!this.supported()) return;
+      if (Notification.permission === "granted") { this.initReminder(); this.send("肥鱼冒险", "已进入存档 · 冒险继续！"); }
+      else if (Notification.permission === "default" && localStorage.getItem("fatfish_notify") !== "no") {
+        // 首次启动问一次
+        setTimeout(() => {
+          if (Notification.permission !== "default") return;
+          Notification.requestPermission().then(p => {
+            if (p === "granted") { this.initReminder(); this.send("肥鱼冒险", "消息提醒已开启，10天不登录存档会被清空哦"); }
+            else { localStorage.setItem("fatfish_notify", "no"); }
+          }).catch(() => {});
+        }, 2500);
+      }
+    }
+  };
   const UI = {
     toastTimer: null, authMode: "login", modalOpen: false,
     init() {
@@ -2450,8 +2517,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       Combat.loadMapMonsters(Maps.current());
       $("auth-overlay").classList.add("hidden"); $("hud-top").classList.remove("hidden"); $("hud-bottom").classList.remove("hidden"); $("skill-bar").classList.remove("hidden");
       this.modalOpen = false;
-      this.showToast(Save.expired ? "存档超过十天已过期，重新开始" : "欢迎，" + Auth.currentUser + "！800×800 世界已载入");
+      this.showToast(Save.expired ? "10天没登录，旧存档已清空，重新开始" : "欢迎，" + Auth.currentUser + "！冒险继续");
       AudioFX.play("quest"); this.updateHUD();
+      HomeNotify.start();
     },
     updateHUD() {
       if (!Save.data) return;
@@ -2609,6 +2677,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="item-row"><span>按钮透明度</span><span id="op-val">${Math.round(op*100)}%</span></div>
         <input type="range" id="op-range" min="0.3" max="1" step="0.05" value="${op}" style="width:100%;margin:8px 0">
         <div class="item-row"><span>血条位置</span><button type="button" id="bar-side-btn" class="pix-btn" style="padding:4px 10px">${localStorage.getItem("fatfish_bar_side") === "right" ? "右边" : "左边"}</button></div>
+        <div class="item-row"><span>消息提醒（客户端）</span><button type="button" id="notify-btn" class="pix-btn" style="padding:4px 10px">开启</button></div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="set-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         $("scale-range").addEventListener("input", e => {
@@ -2623,6 +2692,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           $("op-val").textContent = Math.round(v * 100) + "%";
           this.applyScale();
         });
+        $("notify-btn").addEventListener("click", () => HomeNotify.ask());
         $("bar-side-btn").addEventListener("click", () => {
           const cur = localStorage.getItem("fatfish_bar_side") === "right" ? "left" : "right";
           localStorage.setItem("fatfish_bar_side", cur);
