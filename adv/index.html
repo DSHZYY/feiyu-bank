@@ -1063,6 +1063,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       // 中央广场（只留圆盘 + 四条短石板）
       for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) if (Math.hypot(dx, dy) <= 6.5) put(dx, dy, T.PLAZA);
       for (let i = 7; i <= 10; i++) { put(i, 0, T.PLAZA); put(-i, 0, T.PLAZA); put(0, i, T.PLAZA); put(0, -i, T.PLAZA); }
+      // 重新盖一遍肥鱼小屋（防止被广场/道路覆盖缺角）：两行屋顶 + 墙 + 门
+      for (let y = -8; y <= -5; y++) for (let x = -5; x <= -2; x++) {
+        if (y <= -7) put(x, y, T.ROOF);
+        else if (y === -5 && (x === -4 || x === -3)) put(x, y, T.HOUSE_DOOR);
+        else put(x, y, T.HOUSE_WALL);
+      }
       // 出生村建筑：大小不一，全部带斜屋顶
       // 建房子：屋顶 2 行 + 墙 + 窗户 + 门（整数坐标，不缺角）
       const buildHouse = (bx, by, w, h, wall, roof, twoStory) => {
