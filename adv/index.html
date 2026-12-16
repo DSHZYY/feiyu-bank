@@ -338,7 +338,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
       x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
-      gold: 30, tokens: 0, weaponTokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
+      gold: 30, tokens: 0, weaponTokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, stamina0: 0, core: 0, swordLv: 1 }, artifacts: [],
       weaponId: "sword1", ownedWeapons: { sword1: true },
       questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
       flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {}, gachaChar: 0, characters: {},
@@ -415,7 +415,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       return sum / norm;
     }
   }
-  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21, MOUNTAIN: 22, TEMPLE_FLOOR: 23, TEMPLE_WALL: 24, FENCE_WOOD: 25, FENCE_STONE: 26, STAIRS: 27, STONE_WALL: 28, WINDOW: 29 };
+  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21, MOUNTAIN: 22, TEMPLE_FLOOR: 23, TEMPLE_WALL: 24, FENCE_WOOD: 25, FENCE_STONE: 26, STAIRS: 27, STONE_WALL: 28, WINDOW: 29, STONE_ROAD: 30 };
   const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR, T.TEMPLE_WALL, T.FENCE_WOOD, T.FENCE_STONE, T.STONE_WALL, T.WINDOW]);
   const C = { o:"#12183B", d:"#1E2A68", b:"#3457C4", B:"#4E7AF0", L:"#7BA6FF", c:"#6CE3F5", cD:"#2B8A9E", w:"#FFFFFF", s:"#CFD8F2", k:"#FFE8DC", kp:"#F4B8C0", e:"#16204E", i:"#3F6EE8", g:"#E8B84B", gd:"#A66A1E", y:"#FDE047", r:"#E63946", rd:"#9E1B34", wood:"#8B5A2B", woodL:"#B87D4B", woodD:"#5C3A1E", gray:"#94A3B8", grayL:"#E2E8F0", grayD:"#475569", dark:"#0B1120", purple:"#A855F7", purpleD:"#6B21A8", purpleL:"#D8B4FE", green:"#22C55E", greenD:"#15803D", orange:"#F97316", cyan:"#22D3EE" };
   const WEAPON_GRID = {"sword1":["........................","........................","........................","..................oo....","..................ow....","........................",".................oo.....","................ooo.....","...............ooo......","..............ooo.......",".............ooo........","............ooo.........","...........ooo..........","..........ooo...........",".........ooo............","....oggggoo.............","....oooooo..............","..do.oooo...............","..oo.ooo................","...oooo.................","...ott..................","...otT..................","........................","........................"],"sword2":["........................","........................","........................","..................oo....","..................ow....","........................",".................ooo....","................ooVo....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","...........ooooo........","..........ooooo.........",".........ooooo..........","....oggggoooo...........","....oooooooo............","..do.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"ironblade":["........................","........................","........................","..................oo....","..................oV....","........................",".................ooo....","................oovo....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","...........ooooo........","...oggg...ooooo.........","...oooo..ooooo..........","....oggggoooo...........","....oooooooo............","..do.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"tideblade":["........................","................C.......","....................w...","..............w...oo....","..................oC....","......................w.",".................ooo....","................ooco....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","...C.......ooooo........","..oC......ooooo.........","..oo.....ooooo..........","....occccoooo...........","....oooooooo............","..bo.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"frostfang":["........................","................w.......","....................C...","..............C.w.oo....","..................ow....","......................C.",".............w...ooo....","................ooCo....","...............ooooo....","..............ooooo.....",".............ooooo......","............ooooo.......","....oC.....ooooo........","....oo....ooooo.........",".........ooooo..........","....oCCCCoooo...........","....oooooooo............","..bo.oooooo.............","..oo.ooooo..............","...oooooo...............","...ottoo................","...otT..................","........................","........................"],"moonblade":["........................","................w.......","....................P...","..............P...oo....","..................ow....","......................P.",".................oo.....","................ooo.....","...............ooo......","..............ooo.......",".............ooo........","............ooo.........","...........ooo..........","..........ooo...........",".........ooo............","....oVVVVoo.............","....oooooo..............","..vo.oooo...............","..oo.ooo................","...oooo.................","...ott..................","...otT..................","........................","........................"],"heavyaxe":["........................","........................","........................","........................",".........oooooooo.......",".........oooovvvo.......",".........oVVovvvooo.....",".........ovvvvvvooV.....",".........ovvvvvvooo.....",".........ovvvvvvoo......",".........ggvvvvvo.......",".........ggoooooo.......","............ooo.........","...........ooo..........","..........ooo...........",".........ooo............","........ooo.............",".......ooo..............","......ooo...............",".....ooo................","....ooo.................","....oo..................","........................","........................"],"starfall":["........................","........................","...............y........",".....................y..","........oooooooooo......","........oooooopppo......","........oPPPPopppoo.....","........oppppppppoP.....","........oppppppppoo.....","........oppppppppo......","........oggppppppo......","........oggppppppo.y....","........oppppppppo......","........oooooooooo......","..........ooo...........",".........ooo............","........ooo.............",".......ooo..............","......ooo...............",".....ooo................","....ooo.................","....oo..................","........................","........................"],"coralbow":["........................","........................","............oo..........",".........o..No..........",".........oV.noo.........",".........oV..No.........",".........oV..no.........",".........oV..no.........",".........oV..oo.........",".........oV..No.........","....No...oV..no.........","....oowwwwwwwoo.........","....oo...oV.oo..........",".........oV.no..........",".........oV.no..........",".........oVo............",".........oVo............","..........oo............","........................","........................","........................","........................","........................","........................"],"thunderbow":["........................","...............y........","............oo..........",".........o..Po..........",".........oV.poo.........",".........oV..Po.........",".........oV..po.........",".........oV..po.........",".........oV..oo.........",".........oV..Po...y.....","....Po...oV..po.........","....oowwwwwwwoo.........","....oo...oV.oo..........",".........oV.po..........",".........oV.po..........",".........oVo............",".........oVo...y........","..........oo............","........................","........................","........................","........................","........................","........................"],"orb":["........................","........................","........................","........................","........................","........................",".......oooooooooo.......",".......oppPPppppo.......",".......opPPPppppo.......",".....ooopPPPppppooo.....",".....oppppppppppppo.....",".....oppppppppppppo.....",".....opppppwwpppppo.....",".....opppppwwpppppo.....",".....oooooooooooooo.....",".......owwwwwwwwo.......",".......oppppppppo.......",".......oooooooooo.......","........................","........................","........................","........................","........................","........................"],"tianyan":["........................","........................","........................","............d...........","..................y.....","........................",".......oooooooooo.......","...y...oppPPppppo.......",".......opPPPppppo.......",".....ooopPPPppppooo.....",".....oppppppppppppo.....",".....oppppppppppppo.....",".....opppppyypppppo.....",".....opppppyypppppo.....",".....oooooooooooooo.....",".......oyyyyyyyyo...y...",".......oppppppppo.......","....y..oooooooooo.......","........................","........................","........................","........................","........................","........................"],"tome":["........................","........................","........................","........................","........................",".....ooooooooooooooo....",".....obbbbbbbbbbbbbo....",".....obiiiiiiiiiiibo....",".....obiiiibbbbbbbbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwoyowwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwssssswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwwwwwwwbo....",".....obbbgggbbbbbbbo....",".....obbbgggbbbbbbbo....",".....oooogggoooooooo....","........................","........................","........................","........................"],"frosttome":["........................","........................","........................","........C............C..","........................",".....ooooooooooooooo....",".....obbbbbbbbbbbbbo....",".....obCCCCCCCCCCCbo....","...C.obCCCCbbbbbbbbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwoCowwbo....",".....obbbbbwsoooswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwssssswbo....",".....obbbbbwwwwwwwbo....",".....obbbbbwwwwwwwbo....",".....obbbgggbbbbbbbo....",".....obbbgggbbbbbbbo....",".....oooogggoooooooo....","..................C.....","........................","........................","........................"],"staff":["........................","........................","........................","........oooooooo........","........occcccco........","........ocCCccco........","........ocCCccco........","........occccoco........","........occccoco........","........occcccco........","........oooooooo........","...........goo..........","...........ooo..........","...........ooo..........","...........oo...........","...........oo...........","...........oo...........","..........ooo...........","..........oo............","..........oo............","..........oo............","..........oo............","........................","........................"],"stormstaff":["........................","........................","......y.......y.....y...","........oooooooo........","........oppppppo........","........opPPpppo....y...","........opPPpppo........","........oppppopo........","........oppppopo........","........oppppppo...y....","......y.oooooooo........","...........goo..........","...........ooo..........","...........ooo..........","...........oo......y....","...........oo...........","...........oo...........","..........ooo...........","..........oo............","..........oo............","..........oo............","..........oo............","........................","........................"],"whalesong":["........................","........................","......w.......C.....C...","........oooooooo........","........occcccco........","........ocwwccco....w...","........ocwwccco........","........occccoco........","........occccoco........","........occcccco...C....","......w.oooooooo........","...........goo..........","...........ooo..........","...........ooo..........","...........oo......w....","...........oo...........","...........oo...........","..........ooo...........","..........oo............","..........oo............","..........oo............","..........oo............","........................","........................"]};
@@ -822,6 +822,163 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     px(0,5,32,1,"#e08070"); px(0,12,32,1,"#c06050"); px(0,19,32,1,"#a04a3c");
     px(0,28,32,1,"#2e1410");
   }
+  function drawStoneRoadTile(px) {
+    px(0,0,32,32,"#5b6678");
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 2; col++) {
+      const x = col * 16 + (row === 1 && col === 1 ? 8 : 0), y = row * 16;
+      px(x+1,y+1,14,14,"#98a4b5"); px(x+1,y+1,14,2,"#bcc7d6"); px(x+1,y+13,14,2,"#6d7889");
+      px(x+5,y+6,2,2,"#7f8b9c");
+    }
+  }
+  function drawPlazaTile(px) {
+    px(0,0,32,32,"#7c8798");
+    for (let row = 0; row < 4; row++) {
+      const y = row*8, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) {
+        px(x+1,y+1,14,6,"#98a4b5"); px(x+1,y+1,14,1,"#b9c3d1"); px(x+1,y+6,14,1,"#5b6678");
+        px(x+5,y+3,2,2,"#8d99ab");
+      }
+    }
+  }
+  function drawLockedDoorTile(px) {
+    px(0,0,32,32,"#4a2c16"); px(2,2,28,28,"#3b3f4a"); px(4,3,24,26,"#525a68");
+    px(9,3,2,26,"#2b313c"); px(21,3,2,26,"#2b313c"); px(3,9,26,2,"#2b313c"); px(3,21,26,2,"#2b313c");
+    // 锁
+    px(13,12,6,2,C.o); px(12,14,8,7,C.o); px(13,15,6,5,C.g); px(15,16,2,3,C.gd);
+    px(14,17,2,1,C.y); px(15,18,2,1,C.y);
+  }
+  function drawWoodFloorTile(px) {
+    px(0,0,32,32,"#5c3a1e");
+    for (let x = 1; x < 32; x += 8) { px(x,0,7,32,"#9c6b3f"); px(x,0,1,32,"#b88352"); px(x+5,0,1,32,"#7a4e28"); }
+    px(0,10,32,1,"#5c3a1e"); px(0,21,32,1,"#5c3a1e");
+    px(3,4,2,1,"#7a4e28"); px(12,7,2,1,"#c89663"); px(21,15,2,1,"#7a4e28"); px(9,25,2,1,"#c89663");
+  }
+  function drawIndoorWallTile(px) {
+    px(0,0,32,32,"#334155"); px(2,2,28,28,"#475569"); px(4,4,24,10,"#64748b"); px(6,6,10,3,"#94a3b8");
+    px(4,16,24,2,"#1e293b"); px(4,22,24,2,"#1e293b");
+  }
+  function drawTableTile(px) {
+    drawWoodFloorTile(px);
+    px(2,4,28,24,"#141830"); px(4,6,24,16,"#9c6b3f"); px(5,7,22,4,"#b88352");
+    px(7,9,8,5,"#e2e8f0"); px(8,10,6,2,"#cbd5e1"); px(18,10,6,6,"#5ce1e6"); px(19,11,4,2,"#cffafe");
+    px(4,22,4,6,"#5c3a1e"); px(24,22,4,6,"#5c3a1e");
+  }
+  function drawBedTile(px) {
+    drawWoodFloorTile(px);
+    px(2,4,28,26,"#141830"); px(4,6,24,22,"#8b5a2b"); px(5,7,22,8,"#e2e8f0"); px(6,8,20,5,"#ffffff");
+    px(5,16,22,11,"#3b82f6"); px(6,17,20,3,"#60a5fa"); px(6,24,20,2,"#1e3a8a");
+  }
+  function drawCaveFloorTile(px) {
+    px(0,0,32,32,"#2a3346");
+    px(4,5,3,2,"#3b4861"); px(14,4,2,2,"#1e293b"); px(22,9,3,2,"#3b4861"); px(8,16,2,3,"#1e293b"); px(18,19,3,2,"#3b4861"); px(6,26,2,2,"#1e293b"); px(25,25,2,2,"#3b4861");
+  }
+  function drawCaveWallTile(px) {
+    px(0,0,32,32,"#0f172a"); px(1,1,30,30,"#1e293b");
+    px(3,3,12,10,"#334155"); px(17,3,12,10,"#334155"); px(3,17,12,12,"#334155"); px(17,17,12,12,"#334155");
+    px(4,4,6,2,"#475569"); px(18,4,6,2,"#475569"); px(4,18,6,2,"#475569"); px(18,18,6,2,"#475569");
+  }
+  function drawCaveExitTile(px) {
+    px(0,0,32,32,"#334155"); px(2,2,28,28,"#475569"); px(5,6,22,24,"#141830"); px(7,9,18,21,"#0b1120");
+    px(8,10,4,3,"#1e293b"); px(14,8,4,2,"#5ce1e6"); px(4,4,3,3,"#64748b"); px(25,4,3,3,"#64748b");
+  }
+  function drawBridgeTile(px) {
+    // 石拱桥：上下石栏杆，中间石桥面
+    px(0,0,32,32,"#1e5aa8"); px(0,3,32,26,"#4b5563");
+    px(0,3,32,3,"#9aa6b8"); px(0,26,32,3,"#9aa6b8");
+    px(0,0,32,2,"#cfd8e3"); px(0,2,32,1,"#12183B");
+    for (let x = 0; x < 32; x += 8) { px(x,3,2,3,"#5b6678"); px(x,26,2,3,"#5b6678"); }
+    for (let x = 0; x < 32; x += 16) {
+      px(x+1,9,14,14,"#8b95a8"); px(x+1,9,14,2,"#b9c3d1"); px(x+1,21,14,2,"#5b6678");
+      px(x+4,13,2,2,"#6b7688"); px(x+10,16,2,2,"#6b7688");
+    }
+    px(0,6,32,1,"#12183B"); px(0,24,32,1,"#12183B");
+  }
+  function drawHouseDoorTile(px) {
+    px(0,0,32,32,"#4a2c16"); px(2,2,28,28,"#7a4e28"); px(4,3,24,26,"#9c6b3f");
+    px(9,3,2,26,"#6b4220"); px(16,3,2,26,"#6b4220"); px(23,3,2,26,"#6b4220");
+    px(5,3,1,26,"#b88352"); px(12,3,1,26,"#b88352"); px(19,3,1,26,"#b88352");
+    px(3,9,26,2,"#5c3a1e"); px(3,21,26,2,"#5c3a1e");
+    px(21,15,4,4,"#d9a036"); px(22,16,2,2,"#fde047"); px(23,17,1,1,"#ffffff");
+    px(0,0,32,2,"#2b180c"); px(0,30,32,2,"#2b180c"); px(0,0,2,32,"#2b180c"); px(30,0,2,32,"#2b180c");
+  }
+  function drawFenceWoodTile(px) {
+    drawGrassTile(px);
+    px(2,10,3,18,"#12183B"); px(3,11,1,16,"#b88352");
+    px(13,10,3,18,"#12183B"); px(14,11,1,16,"#b88352");
+    px(25,10,3,18,"#12183B"); px(26,11,1,16,"#b88352");
+    px(0,13,32,3,"#12183B"); px(0,23,32,3,"#12183B");
+    px(0,14,32,1,"#b88352"); px(0,24,32,1,"#b88352");
+    px(3,15,3,2,"#6e4527"); px(26,25,3,2,"#6e4527");
+  }
+  function drawFenceStoneTile(px) {
+    drawGrassTile(px);
+    px(1,8,6,20,"#12183B"); px(2,9,4,18,"#94a3b8"); px(3,10,1,16,"#cbd5e0"); px(2,16,4,1,"#64748b"); px(2,24,4,1,"#64748b");
+    px(12,8,8,20,"#12183B"); px(13,9,6,18,"#94a3b8"); px(14,10,2,16,"#cbd5e0"); px(13,17,6,1,"#64748b"); px(13,24,6,1,"#64748b");
+    px(25,8,6,20,"#12183B"); px(26,9,4,18,"#94a3b8"); px(27,10,1,16,"#cbd5e0"); px(26,16,4,1,"#64748b"); px(26,24,4,1,"#64748b");
+    px(0,12,32,3,"#12183B"); px(0,22,32,3,"#12183B"); px(0,13,32,1,"#cbd5e0"); px(0,23,32,1,"#cbd5e0");
+  }
+  function drawStoneWallTile(px) {
+    // 灰色石砖墙
+    px(0,0,32,32,"#2b3340");
+    for (let row = 0; row < 4; row++) {
+      const y = row * 8 + 1, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) {
+        px(x+1,y,14,6,"#6b7688"); px(x+1,y,14,1,"#9aa6b8"); px(x+1,y+5,14,1,"#454f5e");
+        px(x+4,y+2,2,1,"#4b5563"); px(x+9,y+3,1,1,"#9aa6b8"); px(x+11,y+2,1,1,"#4b5563");
+      }
+    }
+  }
+  function drawWindowTile(px) {
+    drawBrickTile(px);
+    px(8,8,16,16,C.o); px(9,9,14,14,"#cbd5e0"); px(10,10,12,12,"#7dd3fc");
+    px(11,11,4,4,"#e0f2fe"); px(15,9,2,14,C.o); px(9,15,14,2,C.o);
+    px(9,22,14,2,"#94a3b8");
+  }
+  function drawStairsTile(px) {
+    // 石楼梯（可从下往上走，也能当石屋顶）
+    px(0,0,32,32,"#374151");
+    for (let i = 0; i < 4; i++) {
+      const y = i * 8;
+      px(0, y, 32, 8, i % 2 === 0 ? "#8b95a8" : "#6b7688");
+      px(0, y, 32, 2, "#cbd5e0"); px(0, y + 6, 32, 2, "#4b5563");
+      for (let x = 4; x < 32; x += 8) px(x, y + 2, 1, 4, "#4b5563");
+    }
+    px(0,0,32,1,"#e2e8f0");
+  }
+  function drawMountainTile(px) {
+    px(0,0,32,32,"#6b7280");
+    px(0,0,32,4,"#8d97a8"); px(2,6,10,4,"#4b5563"); px(14,10,12,5,"#4b5563");
+    px(4,14,8,4,"#9ca3af"); px(18,18,8,4,"#aeb6c4"); px(6,24,16,4,"#4b5563");
+    px(20,4,6,3,"#cbd5e1"); px(2,18,4,3,"#e2e8f0");
+  }
+  function drawTempleFloorTile(px) {
+    px(0,0,32,32,"#4b5563"); px(0,0,32,2,"#6b7280");
+    for (let row = 0; row < 4; row++) {
+      const y = row * 8 + 2, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) { px(x+1,y,14,6,"#6b7280"); px(x+1,y,14,1,"#8b95a8"); px(x+1,y+5,14,1,"#374151"); }
+    }
+  }
+  function drawTempleWallTile(px) {
+    px(0,0,32,32,"#1f2937"); px(2,2,28,28,"#374151"); px(4,4,24,10,"#4b5563"); px(6,6,12,4,"#6b7280");
+    px(4,18,24,2,"#111827"); px(4,24,24,2,"#111827"); px(14,12,4,12,"#1f2937");
+  }
+  function drawRoofTile(px) {
+    // 斜屋顶：上窄下宽的层层瓦片，带屋檐阴影
+    px(0,0,32,32,"#5a2a22");
+    px(0,0,32,5,"#c86656"); px(2,6,28,6,"#a8483a"); px(0,13,32,6,"#8f3a2e");
+    px(0,20,32,7,"#7a3026"); px(0,28,32,4,"#4a211c");
+    for (let x = 0; x < 32; x += 8) { px(x, 6, 1, 7, "#6e2a22"); px(x+4, 13, 1, 7, "#6e2a22"); px(x, 20, 1, 8, "#5a211c"); }
+    px(0,5,32,1,"#e08070"); px(0,12,32,1,"#c06050"); px(0,19,32,1,"#a04a3c");
+    px(0,28,32,1,"#2e1410");
+  }
+  function drawStoneRoadTile(px) {
+    px(0,0,32,32,"#5b6678");
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 2; col++) {
+      const x = col * 16 + (row === 1 && col === 1 ? 8 : 0), y = row * 16;
+      px(x+1,y+1,14,14,"#98a4b5"); px(x+1,y+1,14,2,"#bcc7d6"); px(x+1,y+13,14,2,"#6d7889");
+      px(x+5,y+6,2,2,"#7f8b9c");
+    }
+  }
   function drawPlazaTile(px) {
     px(0,0,32,32,"#7c8798");
     for (let row = 0; row < 4; row++) {
@@ -975,7 +1132,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.tiles[T.HOUSE_WALL] = mkSprite(drawBrickTile); this.tiles[T.HOUSE_DOOR] = mkSprite(drawHouseDoorTile);
       this.tiles[T.INDOOR_FLOOR] = mkSprite(drawWoodFloorTile); this.tiles[T.INDOOR_WALL] = mkSprite(drawIndoorWallTile);
       this.tiles[T.TABLE] = mkSprite(drawTableTile); this.tiles[T.BED] = mkSprite(drawBedTile);
-      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile); this.tiles[T.PLAZA] = mkSprite(drawPlazaTile); this.tiles[T.TREE_SMALL] = mkSprite(drawTreeSmallTile); this.tiles[T.ROOF] = mkSprite(drawRoofTile); this.tiles[T.MOUNTAIN] = mkSprite(drawMountainTile); this.tiles[T.TEMPLE_FLOOR] = mkSprite(drawTempleFloorTile); this.tiles[T.TEMPLE_WALL] = mkSprite(drawTempleWallTile); this.tiles[T.FENCE_WOOD] = mkSprite(drawFenceWoodTile); this.tiles[T.FENCE_STONE] = mkSprite(drawFenceStoneTile); this.tiles[T.STAIRS] = mkSprite(drawStairsTile); this.tiles[T.STONE_WALL] = mkSprite(drawStoneWallTile); this.tiles[T.WINDOW] = mkSprite(drawWindowTile);
+      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile); this.tiles[T.PLAZA] = mkSprite(drawPlazaTile); this.tiles[T.TREE_SMALL] = mkSprite(drawTreeSmallTile); this.tiles[T.ROOF] = mkSprite(drawRoofTile); this.tiles[T.MOUNTAIN] = mkSprite(drawMountainTile); this.tiles[T.TEMPLE_FLOOR] = mkSprite(drawTempleFloorTile); this.tiles[T.TEMPLE_WALL] = mkSprite(drawTempleWallTile); this.tiles[T.FENCE_WOOD] = mkSprite(drawFenceWoodTile); this.tiles[T.FENCE_STONE] = mkSprite(drawFenceStoneTile); this.tiles[T.STAIRS] = mkSprite(drawStairsTile); this.tiles[T.STONE_WALL] = mkSprite(drawStoneWallTile); this.tiles[T.WINDOW] = mkSprite(drawWindowTile); this.tiles[T.STONE_ROAD] = mkSprite(drawStoneRoadTile);
     },
     tileFor(t, tx, ty, nowSec) {
       if (t === T.WATER) return this.waterFrames[(Math.floor(nowSec * 2) + tx + ty) & 1];
@@ -1087,10 +1244,11 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         { x: 14, y: 0, w: 6, h: 4, name: "铁匠铺", wall: T.STONE_WALL, roof: T.STAIRS },
         { x: -22, y: 0, w: 6, h: 5, name: "餐厅", wall: T.STONE_WALL, roof: T.STAIRS },
         { x: 10, y: -10, w: 5, h: 5, name: "石神庙", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: -12, y: -10, w: 5, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS }
+        { x: -12, y: -10, w: 5, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: -4, y: 11, w: 4, h: 4, name: "药水铺", wall: T.STONE_WALL, roof: T.STAIRS }
       ];
       const buildings = [];
-      const typeOf = n => n.includes("杂货铺") ? "shop" : (n.includes("铁匠铺") ? "weapon_shop" : (n.includes("餐厅") ? "kitchen" : (n.includes("神庙") ? "temple" : (n.includes("协会") ? "guild" : "house"))));
+      const typeOf = n => n.includes("杂货铺") ? "shop" : (n.includes("铁匠铺") ? "weapon_shop" : (n.includes("餐厅") ? "kitchen" : (n.includes("神庙") ? "temple" : (n.includes("协会") ? "guild" : (n.includes("药水铺") ? "potion_shop" : "house")))));
       vBuild.forEach((b, i) => {
         buildHouse(b.x, b.y, b.w, b.h, b.wall, b.roof, b.two);
         buildings.push({ id: "v" + i, type: typeOf(b.name), name: b.name, x: b.x, y: b.y, w: b.w, h: b.h, doorX: CENTER_T + b.x + 1, doorY: CENTER_T + b.y + b.h - 1 });
@@ -1153,6 +1311,29 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           rest: { x: sx - 15, y: sy + 7 },
           forge: { x: sx + 5, y: sy + 8 } });
       }
+      // 石板大路：从村中心通往每个镇（3 格宽，遇水架石桥，避开房屋）
+      const keepTile = new Set([T.HOUSE_WALL, T.HOUSE_DOOR, T.ROOF, T.STAIRS, T.STONE_WALL, T.WINDOW, T.TEMPLE_WALL, T.TEMPLE_FLOOR, T.INDOOR_WALL, T.INDOOR_FLOOR, T.LOCKED_DOOR, T.TABLE, T.BED, T.PLAZA, T.FENCE_WOOD, T.FENCE_STONE]);
+      const layRoad = (x, y) => {
+        const nx = ((x % N) + N) % N, ny = ((y % N) + N) % N;
+        if (nx < 2 || ny < 2 || nx >= N - 2 || ny >= N - 2) return;
+        const cur = tiles[ny * N + nx];
+        if (keepTile.has(cur)) return;
+        tiles[ny * N + nx] = (cur === T.WATER || cur === T.DEEP) ? T.BRIDGE : T.STONE_ROAD;
+      };
+      for (const [sx, sy] of settleSpots) {
+        const pts = [];
+        const steps = Math.max(Math.abs(sx - CENTER_T), Math.abs(sy - CENTER_T)) / 2;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / Math.max(1, steps);
+          const x = Math.round(CENTER_T + (sx - CENTER_T) * t + Math.sin(t * 7 + sx) * 6);
+          const y = Math.round(CENTER_T + (sy - CENTER_T) * t + Math.sin(t * 5 + sy) * 6);
+          pts.push([x, y]);
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const [x, y] = pts[i];
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) layRoad(x + dx, y + dy);
+        }
+      }
       // 宝箱与地面拾取物（避开建筑）
       const randPick = mulberry32(s ^ 0x51ed270b);
       const walkable = new Set([T.GRASS, T.FLOWER, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA, T.PATH]);
@@ -1209,7 +1390,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       };
       // 小地图缓存（100×100）
       const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
-      const mmCol = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#8a8f9a",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7",[T.PLAZA]:"#98a4b5",[T.ROOF]:"#a8483a",[T.MOUNTAIN]:"#8d97a8",[T.TREE_SMALL]:"#2e9b5c",[T.FENCE_WOOD]:"#b88352",[T.FENCE_STONE]:"#cbd5e0",[T.STAIRS]:"#8b95a8",[T.TEMPLE_FLOOR]:"#4b5563",[T.TEMPLE_WALL]:"#374151",[T.LOCKED_DOOR]:"#d97706",[T.STONE_WALL]:"#6b7688",[T.WINDOW]:"#7dd3fc" };
+      const mmCol = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#8a8f9a",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7",[T.PLAZA]:"#98a4b5",[T.ROOF]:"#a8483a",[T.MOUNTAIN]:"#8d97a8",[T.TREE_SMALL]:"#2e9b5c",[T.FENCE_WOOD]:"#b88352",[T.FENCE_STONE]:"#cbd5e0",[T.STAIRS]:"#8b95a8",[T.TEMPLE_FLOOR]:"#4b5563",[T.TEMPLE_WALL]:"#374151",[T.LOCKED_DOOR]:"#d97706",[T.STONE_WALL]:"#6b7688",[T.WINDOW]:"#7dd3fc",[T.STONE_ROAD]:"#98a4b5" };
       for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) {
         const t = tiles[Math.min(N - 1, Math.floor(my * N / 100)) * N + Math.min(N - 1, Math.floor(mx * N / 100))];
         mctx.fillStyle = mmCol[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1);
@@ -1355,8 +1536,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (!ow) return;
       if (!ow._basePortals) ow._basePortals = ow.portals.slice();
       const portals = ow._basePortals.slice();
-      const roleLabel = { shop: "杂货铺老板", weapon_shop: "铁匠", kitchen: "餐厅老板", guild: "协会干事", house: "住户", temple: "祭司" };
-      const roleSprite = { shop: "merchant", weapon_shop: "guard", kitchen: "merchant", guild: "guard", house: "elder", temple: "elder" };
+      const roleLabel = { shop: "杂货铺老板", weapon_shop: "铁匠", kitchen: "餐厅老板", guild: "协会干事", house: "住户", temple: "祭司", potion_shop: "药剂师" };
+      const roleSprite = { shop: "merchant", weapon_shop: "guard", kitchen: "merchant", guild: "guard", house: "elder", temple: "elder", potion_shop: "merchant" };
       for (const b of Terrain.buildings || []) {
         if (b.type === "temple") continue; // 石神庙走原来的神庙副本
         const iw = Math.max(5, b.w + 1), ih = Math.max(5, b.h + 1);
@@ -1989,6 +2170,26 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         });
         return;
       }
+      if (npc.role === "potion_shop") {
+        this.currentNpc = npc;
+        const pd = Save.data;
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">「药水铺开张，受伤了来一瓶。」<br>金币：<strong style="color:#fde047">${pd.gold}</strong></div>
+          <div class="item-row"><span>红药水（+45生命）</span><button type="button" class="pix-btn" id="pt-red">12金</button></div>
+          <div class="item-row"><span>体力药剂（+50体力）</span><button type="button" class="pix-btn" id="pt-stam">15金</button></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="pt-close" class="pix-btn danger" style="flex:1">离开</button></div>`, () => {
+          const buy = (item, cost, label) => {
+            if (pd.gold < cost) { UI.showToast("金币不够"); return; }
+            pd.gold -= cost; pd.inventory[item] = (pd.inventory[item] || 0) + 1;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy"); UI.showToast("买了" + label);
+            UI.closeModal(); Dialogue.open(npc);
+          };
+          $("pt-red").addEventListener("click", () => buy("potion", 12, "红药水"));
+          $("pt-stam").addEventListener("click", () => buy("stamina0", 15, "体力药剂"));
+          $("pt-close").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
       if (npc.role === "kitchen") {
         this.currentNpc = npc;
         UI.openModal(`<div class="modal-title">${npc.name}</div>
@@ -2488,7 +2689,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           ctx.fillStyle = "#12183B"; ctx.fillRect(sx + 12, sy - 8 + bounce, 8, 8);
           ctx.fillStyle = mc; ctx.fillRect(sx + 13, sy - 7 + bounce, 6, 6);
           // 店铺招牌（街坊不显示）
-          const roleName = { shop: "杂货铺", weapon_shop: "铁匠铺", kitchen: "餐厅", temple: "石神庙", guild: "冒险家协会" }[npc.role];
+          const roleName = { shop: "杂货铺", weapon_shop: "铁匠铺", kitchen: "餐厅", temple: "石神庙", guild: "冒险家协会", potion_shop: "药水铺" }[npc.role];
           if (roleName) {
             ctx.save();
             ctx.font = "bold 9px monospace";
@@ -2786,6 +2987,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div class="item-row"><span>烤鱼</span><span>x ${d.inventory.fish || 0}</span></div>
         <div class="item-row"><span>钥匙</span><span>x ${d.inventory.key}</span></div>
         <div class="item-row"><span>火把</span><span>x ${d.inventory.torch}</span></div>
+        <div class="item-row"><span>体力药剂</span><span>x ${d.inventory.stamina0 || 0}</span></div>
         <div class="item-row"><span>体力结晶（去村中石碑上交，3个一换）</span><span>x ${d.inventory.stamina || 0}</span></div>
         <div class="item-row"><span>武器强化</span><span>Lv.${d.inventory.swordLv}（攻击加成 +${(d.inventory.swordLv - 1) * 2}）</span></div>
         <div class="item-row"><span>金币</span><span>${d.gold}</span></div>
@@ -2800,6 +3002,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           <button type="button" id="modal-use-food" class="pix-btn gold" style="flex:1">吃面包</button>
           <button type="button" id="modal-use-fish" class="pix-btn gold" style="flex:1">吃烤鱼</button>
           <button type="button" id="modal-art" class="pix-btn" style="flex:1">圣遗物</button>
+          <button type="button" id="modal-use-stamina0" class="pix-btn" style="flex:1">喝体力药剂</button>
           <button type="button" id="modal-up-sword" class="pix-btn green" style="flex:1">强化(${upCost})</button>
           <button type="button" id="modal-close" class="pix-btn danger" style="flex:1">关闭</button>
         </div>`;
@@ -2818,6 +3021,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           applyFoodBuff("fish"); this.openBag();
         });
         $("modal-art").addEventListener("click", () => this.openArtifacts());
+        $("modal-use-stamina0").addEventListener("click", () => {
+          if ((Save.data.inventory.stamina0 || 0) <= 0) { this.showToast("没有体力药剂"); return; }
+          Save.data.inventory.stamina0--;
+          Save.data.stamina = clamp(Save.data.stamina + 50, 0, Save.data.maxStamina);
+          Save.markDirty(); Save.saveNow(true); AudioFX.play("potion"); this.updateHUD(); this.openBag();
+          this.showToast("喝体力药剂：体力+50");
+        });
         $("modal-up-sword").addEventListener("click", () => {
           if (Save.data.inventory.swordLv >= 10) { this.showToast("武器已满级"); return; }
           if (Save.data.gold < upCost) { this.showToast("金币不足！"); return; }
