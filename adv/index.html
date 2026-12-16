@@ -411,6 +411,38 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21, MOUNTAIN: 22, TEMPLE_FLOOR: 23, TEMPLE_WALL: 24, FENCE_WOOD: 25, FENCE_STONE: 26, STAIRS: 27 };
   const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR, T.TEMPLE_WALL, T.FENCE_WOOD, T.FENCE_STONE]);
   const C = { o:"#12183B", d:"#1E2A68", b:"#3457C4", B:"#4E7AF0", L:"#7BA6FF", c:"#6CE3F5", cD:"#2B8A9E", w:"#FFFFFF", s:"#CFD8F2", k:"#FFE8DC", kp:"#F4B8C0", e:"#16204E", i:"#3F6EE8", g:"#E8B84B", gd:"#A66A1E", y:"#FDE047", r:"#E63946", rd:"#9E1B34", wood:"#8B5A2B", woodL:"#B87D4B", woodD:"#5C3A1E", gray:"#94A3B8", grayL:"#E2E8F0", grayD:"#475569", dark:"#0B1120", purple:"#A855F7", purpleD:"#6B21A8", purpleL:"#D8B4FE", green:"#22C55E", greenD:"#15803D", orange:"#F97316", cyan:"#22D3EE" };
+  function mkWeaponSprite(kind) {
+    return mkSprite((px) => {
+      if (kind === "sword1") {
+        px(3,13,10,2,C.o); px(4,13,8,1,C.grayL); px(12,10,2,4,C.o);
+        px(13,8,2,3,C.wood); px(14,7,1,2,C.woodL);
+        px(6,11,8,2,C.o); px(7,11,6,1,C.g); px(8,10,2,3,C.gd);
+      } else if (kind === "sword2") {
+        px(1,14,14,2,C.o); px(2,14,12,1,C.w); px(4,10,3,5,C.g); px(5,9,2,2,C.o);
+        px(3,12,8,2,C.o); px(4,12,7,1,C.y); px(13,3,2,3,C.g); px(14,2,1,2,C.y);
+        px(9,7,6,3,C.o); px(10,7,5,2,C.grayL);
+      } else if (kind === "heavyaxe") {
+        px(2,13,12,2,C.o); px(3,13,10,1,C.woodL); px(11,8,3,5,C.o); px(12,9,2,4,C.wood);
+        px(7,3,7,6,C.o); px(8,4,5,4,C.gray); px(8,4,2,2,C.grayL);
+        px(13,4,2,3,C.o); px(14,5,1,1,C.r);
+      } else if (kind === "coralbow") {
+        px(9,2,2,2,C.o); px(11,4,2,4,C.o); px(10,8,2,3,C.o); px(8,11,2,2,C.o);
+        px(8,2,1,11,C.o); px(9,5,1,5,C.o); px(9,10,1,1,C.o);
+        px(5,7,10,1,C.o); px(6,7,8,1,"#fb7185"); px(4,6,2,3,C.o);
+      } else if (kind === "orb") {
+        px(4,4,8,8,C.o); px(5,5,6,6,C.P); px(6,6,2,2,C.w); px(9,8,2,2,C.purpleD);
+        px(3,7,10,2,C.o); px(7,3,2,10,C.o);
+      } else if (kind === "tome") {
+        px(3,3,10,11,C.o); px(4,4,8,9,C.woodL); px(5,5,6,1,C.g); px(5,7,6,1,C.w); px(5,9,6,1,C.w);
+        px(5,11,4,1,C.s);
+      } else if (kind === "staff") {
+        px(7,3,2,2,C.o); px(6,5,4,2,C.o); px(6,6,4,2,C.cyan); px(7,7,2,2,C.w);
+        px(7,8,2,8,C.o); px(8,8,1,7,C.woodL);
+      } else {
+        px(6,6,4,4,C.o);
+      }
+    });
+  }
   function mkSprite(fn) {
     const c = makeCanvas(32, 32), ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -905,6 +937,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       let loaded = 0;
       const onLoad = () => { if (++loaded >= 3) bakeFlash(); };
       [imgFront, imgSide, imgBack].forEach(i => { if (i.complete) onLoad(); else i.addEventListener("load", onLoad); });
+      this.weapons = {};
+      for (const id of WEAPON_ORDER) this.weapons[id] = mkWeaponSprite(id);
       this.items = { sword: mkSprite(drawSword), shield: mkSprite(drawShield16), waypoint: mkSprite(drawWaypoint), shard: mkSprite(drawCrystal), stele: mkSprite(drawStele), potion: mkSprite(drawPotion), chest: mkSprite(px => drawChest(px, false)), chestOpen: mkSprite(px => drawChest(px, true)), key: mkSprite(drawKey), coin: mkSprite(drawCoin), bread: mkSprite(drawBread), torch: mkSprite(drawTorch) };
       const mBat = mkSprite(drawBat), mSkel = mkSprite(drawSkeleton);
       const slimes = {}, slimesFlash = {};
@@ -1359,7 +1393,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const step = Player.comboTimer > 0 ? (Player.comboStep + 1) % 3 : 0;
       this.attackCd = w.cd[step];
       Player.comboStep = step; Player.comboTimer = w.cd[step] + 0.5;
-      this.attackAnim = 0.18; this.attackDir = Player.dir;
+      this.attackAnim = 0.22; this.attackDur = 0.22; this.attackDir = Player.dir; this.attackWeapon = w.id;
       AudioFX.play(step === 2 ? "heavy" : "attack");
       Renderer.shake(step === 2 ? 3 : 1, step === 2 ? 0.14 : 0.07);
       Renderer.addSlash(Player.x, Player.y - 10, Player.dir, step, w);
@@ -2431,6 +2465,41 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       drawables.sort((a, b) => a.y - b.y);
       for (const it of drawables) it.draw();
+
+      // 挥动武器动画
+      if (Combat.attackAnim > 0 && Combat.attackWeapon) {
+        const w = WEAPONS[Combat.attackWeapon] || WEAPONS.sword1;
+        const spr = Sprites.weapons[Combat.attackWeapon];
+        if (spr) {
+          const prog = 1 - Combat.attackAnim / (Combat.attackDur || 0.22);
+          const cx = Player.x - camX, cy = Player.y - 16 - camY;
+          let baseAng = 0;
+          if (Combat.attackDir === "right") baseAng = 0;
+          else if (Combat.attackDir === "left") baseAng = Math.PI;
+          else if (Combat.attackDir === "down") baseAng = Math.PI / 2;
+          else baseAng = -Math.PI / 2;
+          if (w.kind === "melee") {
+            const swing = -0.9 + prog * 1.8;
+            const ang = baseAng + swing;
+            const rad = 26;
+            const ox = cx + Math.cos(ang) * rad, oy = cy + Math.sin(ang) * rad;
+            ctx.save();
+            ctx.translate(ox, oy);
+            ctx.rotate(ang + Math.PI / 4);
+            ctx.drawImage(spr, -8, -8);
+            ctx.restore();
+          } else {
+            // 远程/法器：举在身前，小幅点动
+            const off = Math.sin(prog * Math.PI) * 4;
+            ctx.save();
+            ctx.translate(cx + (Combat.attackDir === "left" ? -22 : Combat.attackDir === "right" ? 22 : 0),
+              cy - 4 + (Combat.attackDir === "down" ? 10 + off : Combat.attackDir === "up" ? -10 - off : 0));
+            if (Combat.attackDir === "left") ctx.scale(-1, 1);
+            ctx.drawImage(spr, -8, -8);
+            ctx.restore();
+          }
+        }
+      }
       for (const p of Combat.projectiles) {
         const x = Math.round(p.x - camX), y = Math.round(p.y - camY), r = p.radius;
         ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x - r - 4, y - r - 4, (r + 4) * 2, (r + 4) * 2);
