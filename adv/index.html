@@ -1207,8 +1207,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const h = (Math.sin((C + dx) * 12.9898 + (C + dy) * 78.233) * 43758.5453) % 1;
         put(dx, dy, Math.abs(h) > 0.72 ? T.FLOWER : T.GRASS);
       }
-      // 肥鱼小屋（4 格宽 4 格高，门朝南）
-      for (let y = -8; y <= -5; y++) for (let x = -5; x <= -2; x++) put(x, y, (y === -8) ? T.ROOF : ((y === -5 && (x === -4 || x === -3)) ? T.HOUSE_DOOR : T.HOUSE_WALL));
+      // 肥鱼小屋（7 格宽 5 格高，门朝南）
+      for (let y = -9; y <= -5; y++) for (let x = -8; x <= -2; x++) put(x, y, (y <= -8) ? T.ROOF : ((y === -5 && (x === -4 || x === -3)) ? T.HOUSE_DOOR : T.HOUSE_WALL));
       for (let y = -4; y <= -2; y++) { put(-4, y, T.PATH); put(-3, y, T.PATH); }
       // 水塘
       for (let y = -8; y <= -6; y++) for (let x = 5; x <= 7; x++) put(x, y, T.WATER);
@@ -1229,8 +1229,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) if (Math.hypot(dx, dy) <= 6.5) put(dx, dy, T.PLAZA);
       for (let i = 7; i <= 10; i++) { put(i, 0, T.PLAZA); put(-i, 0, T.PLAZA); put(0, i, T.PLAZA); put(0, -i, T.PLAZA); }
       // 重新盖一遍肥鱼小屋（防止被广场/道路覆盖缺角）：两行屋顶 + 墙 + 门
-      for (let y = -8; y <= -5; y++) for (let x = -5; x <= -2; x++) {
-        if (y <= -7) put(x, y, T.ROOF);
+      for (let y = -9; y <= -5; y++) for (let x = -8; x <= -2; x++) {
+        if (y <= -8) put(x, y, T.ROOF);
         else if (y === -5 && (x === -4 || x === -3)) put(x, y, T.HOUSE_DOOR);
         else put(x, y, T.HOUSE_WALL);
       }
@@ -1252,7 +1252,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         { x: 14, y: 0, w: 6, h: 4, name: "铁匠铺", wall: T.STONE_WALL, roof: T.STAIRS },
         { x: -22, y: 0, w: 6, h: 5, name: "餐厅", wall: T.STONE_WALL, roof: T.STAIRS },
         { x: 10, y: -10, w: 5, h: 5, name: "石神庙", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: -12, y: -10, w: 5, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: -15, y: -10, w: 7, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS },
         { x: -4, y: 11, w: 4, h: 4, name: "药水铺", wall: T.STONE_WALL, roof: T.STAIRS }
       ];
       const buildings = [];
@@ -1421,17 +1421,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     tileAt(tx, ty) { if (!this.tiles || tx < 0 || ty < 0 || tx >= WORLD_T || ty >= WORLD_T) return T.DEEP; return this.tiles[ty * WORLD_T + tx]; }
   };
   function buildHouseGrid() {
-    const w = 9, h = 7, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
+    const w = 8, h = 6, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
     for (let x = 0; x < w; x++) { g[0][x] = T.INDOOR_WALL; g[h - 1][x] = T.INDOOR_WALL; }
     for (let y = 0; y < h; y++) { g[y][0] = T.INDOOR_WALL; g[y][w - 1] = T.INDOOR_WALL; }
-    g[h - 1][4] = T.HOUSE_DOOR;
-    g[2][2] = T.TABLE; g[3][2] = T.TABLE; g[2][3] = T.TABLE;
-    // 右上角上锁的小储藏间（1 格宽）
-    g[1][5] = T.INDOOR_WALL; g[1][6] = T.INDOOR_WALL; g[1][7] = T.INDOOR_WALL;
-    g[2][5] = T.INDOOR_WALL; g[2][7] = T.INDOOR_WALL;
-    g[3][5] = T.INDOOR_WALL; g[3][6] = T.LOCKED_DOOR; g[3][7] = T.INDOOR_WALL;
-    g[2][6] = T.INDOOR_FLOOR;
-    g[2][2] = T.TABLE; g[3][2] = T.TABLE; g[2][3] = T.TABLE;
+    g[h - 1][3] = T.HOUSE_DOOR;
+    g[2][2] = T.TABLE; g[2][3] = T.TABLE;
+    g[2][6] = T.BED;
+    // 右上角上锁的小储藏间
+    g[1][5] = T.INDOOR_WALL; g[1][6] = T.INDOOR_WALL;
+    g[2][5] = T.INDOOR_WALL; g[2][6] = T.LOCKED_DOOR;
     return g;
   }
   function buildTempleGrid() {
@@ -1457,7 +1455,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.defs.overworld = {
         id: "overworld", name: "鲸鱼原野", w: WORLD_T, h: WORLD_T, procedural: true,
         portals: [
-          { x: (C - 4) * TILE, y: (C - 5) * TILE, w: TILE * 2, h: TILE, to: "house", tx: 4 * TILE + 16, ty: 5 * TILE + 16 },
+          { x: (C - 4) * TILE, y: (C - 5) * TILE, w: TILE * 2, h: TILE, to: "house", tx: 3 * TILE + 16, ty: 4 * TILE + 16 },
           { x: (C + 36) * TILE, y: (C - 1) * TILE, w: TILE * 2, h: TILE * 2, to: "cave", tx: 9 * TILE + 16, ty: 13 * TILE + 16 },
           { x: (C + 11) * TILE, y: (C - 5) * TILE, w: TILE, h: TILE, to: "temple", tx: 7 * TILE + 16, ty: 12 * TILE + 16 }
         ],
@@ -1558,10 +1556,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const inId = "in_" + b.id;
         const npcPos = { x: (b.type === "house" ? doorCol - 0.5 : 3.5) * TILE, y: 3.5 * TILE };
         const roleNpc = { id: "in_" + b.id, name: b.name + "·" + (roleLabel[b.type] || "住户"), x: npcPos.x, y: npcPos.y, role: b.type, sprite: roleSprite[b.type] || "elder" };
+        const inNpcs = [roleNpc];
+        if (b.type === "guild") {
+          inNpcs.push({ id: "desk_" + b.id, name: b.name + "·前台", x: (iw - 3.5) * TILE, y: 3.5 * TILE, role: "guild_desk", sprite: "merchant" });
+        }
         this.defs[inId] = {
           id: inId, name: b.name, w: iw, h: ih, tileSize: TILE, grid,
           portals: [{ x: doorCol * TILE, y: (ih - 1) * TILE, w: TILE, h: TILE, to: "overworld", tx: b.doorX * TILE + 16, ty: (b.doorY + 1) * TILE + 16 }],
-          npcs: [roleNpc], chests: [], pickups: [], waypoints: [], steles: []
+          npcs: inNpcs, chests: [], pickups: [], waypoints: [], steles: []
         };
         portals.push({ x: b.doorX * TILE, y: b.doorY * TILE, w: TILE, h: TILE, to: inId, tx: doorCol * TILE + 16, ty: (ih - 2) * TILE + 16 });
       }
@@ -2187,6 +2189,50 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         });
         return;
       }
+      if (npc.role === "guild_desk") {
+        this.currentNpc = npc;
+        const gd = Save.data;
+        gd.flags.guildQuest = gd.flags.guildQuest || { active: false, prog: 0 };
+        const gq = gd.flags.guildQuest;
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">「协会前台。接委托、领奖励、兑换都可以找我。」<br>
+            委托：${gq.active ? "进行中 " + gq.prog + "/3（击杀任意怪物）" : "未接取"}<br>
+            星尘：<strong style="color:#a5b4fc">${gd.stardust || 0}</strong> · 祈愿币：${gd.tokens || 0} · 铸武币：${gd.weaponTokens || 0}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button type="button" id="gq-accept" class="pix-btn">${gq.active ? "委托进行中" : "接取委托：击杀 3 只怪"}</button>
+            <button type="button" id="gq-claim" class="pix-btn green">领取委托奖励（金币+星尘）</button>
+            <button type="button" id="gq-ex1" class="pix-btn gold">1000 星尘 → 1 祈愿币</button>
+            <button type="button" id="gq-ex2" class="pix-btn gold">1000 星尘 → 1 铸武币</button>
+            <button type="button" id="gq-close" class="pix-btn danger">离开</button>
+          </div>`, () => {
+          $("gq-accept").addEventListener("click", () => {
+            if (gq.active) { UI.showToast("委托还在进行中"); return; }
+            gq.active = true; gq.prog = 0; Save.markDirty(); Save.saveNow(true);
+            UI.showToast("接取委托：去野外击杀 3 只怪物"); UI.closeModal();
+          });
+          $("gq-claim").addEventListener("click", () => {
+            if (!gq.active || gq.prog < 3) { UI.showToast("委托还没完成（" + (gq.active ? gq.prog : 0) + "/3）"); return; }
+            gq.active = false; gq.prog = 0;
+            gd.gold += 20; gd.stardust = (gd.stardust || 0) + 400;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
+            UI.showToast("委托完成：+20 金币 +400 星尘"); UI.closeModal();
+          });
+          $("gq-ex1").addEventListener("click", () => {
+            if ((gd.stardust || 0) < 1000) { UI.showToast("星尘不够"); return; }
+            gd.stardust -= 1000; gd.tokens = (gd.tokens || 0) + 1;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy");
+            UI.showToast("兑换成功：+1 祈愿币"); UI.closeModal();
+          });
+          $("gq-ex2").addEventListener("click", () => {
+            if ((gd.stardust || 0) < 1000) { UI.showToast("星尘不够"); return; }
+            gd.stardust -= 1000; gd.weaponTokens = (gd.weaponTokens || 0) + 1;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy");
+            UI.showToast("兑换成功：+1 铸武币"); UI.closeModal();
+          });
+          $("gq-close").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
       if (npc.role === "temple") {
         this.currentNpc = npc;
         const cost = 20, d2 = Save.data;
@@ -2220,9 +2266,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           $("guild-claim").addEventListener("click", () => {
             if ((gd.flags.guildClaimed || 0) >= lvl) { UI.showToast("奖励已经领过了"); return; }
             gd.flags.guildClaimed = lvl;
-            const gold = 30 + lvl * 20; gd.gold += gold; gd.inventory.potion++;
+            const gold = 20 + lvl * 10; gd.gold += gold; gd.stardust = (gd.stardust || 0) + lvl * 200; gd.inventory.potion++;
             Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
-            UI.showToast("冒险等级奖励：" + gold + "金币 + 1药水"); UI.closeModal();
+            UI.showToast("冒险等级奖励：" + gold + "金币 + " + (lvl * 200) + "星尘 + 1药水"); UI.closeModal();
           });
           $("guild-bye").addEventListener("click", () => UI.closeModal());
         });
@@ -2549,6 +2595,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     onMonsterKilled(type) {
       const d = Save.data;
       if (d.flags.sides) for (const k of Object.keys(d.flags.sides)) { const sq = d.flags.sides[k]; if (!sq.done && sq.prog < 3) sq.prog++; }
+      if (d.flags.guildQuest && d.flags.guildQuest.active && d.flags.guildQuest.prog < 3) d.flags.guildQuest.prog++;
       if (d.questStage === 7) {
         d.flags.kills = d.flags.kills || { slime: 0, bat: 0 };
         if (type === "slime" || type === "bat") {
