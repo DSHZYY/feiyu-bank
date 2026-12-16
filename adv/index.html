@@ -217,7 +217,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   <div class="dskill" data-sk="3"><span class="dskill-key">C</span><span class="dskill-cd"></span></div>
 </div>
 <div id="desktop-hints">
-  <span><b>WASD</b>移动</span><span><b>Shift</b>跑</span><span><b>J</b>攻击</span><span><b>K</b>格挡</span><span><b>E</b>互动</span><span><b>Z X C</b>技能</span><span><b>B</b>背包</span><span><b>M</b>地图</span>
+  <span><b>WASD</b>移动</span><span><b>双击W/Shift</b>疾跑</span><span><b>J</b>攻击</span><span><b>K</b>格挡</span><span><b>E</b>互动</span><span><b>Z X C</b>技能</span><span><b>B</b>背包</span><span><b>M</b>地图</span>
 </div>
 <div id="toast"></div>
 <script>
@@ -1539,7 +1539,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         id: "house", name: "肥鱼小屋", w: 12, h: 9, tileSize: TILE, grid: buildHouseGrid(),
         portals: [{ x: 5 * TILE, y: 8 * TILE, w: TILE, h: TILE, to: "overworld", tx: (C - 4) * TILE + 16, ty: (C - 4) * TILE + 16 }],
         npcs: [],
-        chests: [{ id: "house_c1", x: 8 * TILE + 16, y: 3 * TILE + 16, gold: 50, item: "artifact", qty: 1, lockedRoom: true }],
+        chests: [
+          { id: "house_c0", x: 5 * TILE + 16, y: 4 * TILE + 16, gold: 15, item: "fish", qty: 1 },
+          { id: "house_c1", x: 8 * TILE + 16, y: 3 * TILE + 16, gold: 50, item: "artifact", qty: 1, lockedRoom: true }
+        ],
         pickups: [{ id: "house_p1", x: 5 * TILE + 16, y: 3 * TILE + 16, kind: "coin", qty: 12 }],
         waypoints: [], steles: [], clueTable: { x: 3 * TILE + 16, y: 4 * TILE + 16 }
       };
@@ -2034,7 +2037,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (this.wasMountain && !onMountain && hasWings) { this.gliding = true; this.glideT = 1.4; }
       this.wasMountain = onMountain;
       if (this.gliding) { this.glideT -= dt; if (this.glideT <= 0 || onMountain) this.gliding = false; }
-      const running = this.swimming ? false : (this.blocking ? false : (mag > 0.78 || Input.runHeld));
+      const running = this.swimming ? false : (this.blocking ? false : (Input.joyActive ? (mag > 0.78 || Input.runHeld) : Input.runHeld));
       this.running = running && mag > 0.08;
       if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 3 : 1.2), 0, d.maxStamina);
       if (mag > 0.08 && d.stamina > 1) {
@@ -2163,7 +2166,10 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (k === "shift") this.runHeld = true;
         if (k === "w" && !e.repeat) {
           const now = performance.now();
-          if (now - lastWAt < 320) this.runHeld = true; // 双击 W 疾跑
+          if (now - lastWAt < 320) {
+            this.runHeld = !this.runHeld; // 双击 W 切换疾跑
+            UI.showToast(this.runHeld ? "疾跑：开" : "疾跑：关");
+          }
           lastWAt = now;
         }
         if (e.repeat || UI.modalOpen || !Auth.currentUser) return;
@@ -2179,7 +2185,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       window.addEventListener("keyup", e => {
         const k = keyOf(e); if (!k) return; this.keys[k] = false;
         if (k === "k") this.blockHeld = false;
-        if (k === "shift" || k === "w") this.runHeld = false;
+        if (k === "shift") this.runHeld = false;
       });
     },
     aiming: false,
