@@ -1,3 +1,12 @@
+      // 木栅栏围的菜地（村东）
+      for (let dy = 8; dy <= 14; dy++) for (let dx = 19; dx <= 26; dx++) {
+        if (dy === 8 || dy === 14 || dx === 19 || dx === 26) put(dx, dy, T.FENCE_WOOD);
+        else put(dx, dy, (dx + dy) % 3 === 0 ? T.FLOWER : T.GRASS);
+      }
+      put(22, 14, T.GRASS);
+      // 石栅栏围的神庙前院，门开在 10 号列
+      for (let dx = 7; dx <= 16; dx++) { if (dx !== 10) put(dx, -10, T.FENCE_STONE); }
+      for (let dy = -15; dy <= -10; dy++) { put(7, dy, T.FENCE_STONE); put(16, dy, T.FENCE_STONE); }
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1265,14 +1274,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         }
       };
       const vBuild = [
-        { x: -9, y: 3, w: 5, h: 4, name: "杂货铺", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: 7, y: -7, w: 7, h: 4, name: "长条村舍", wall: T.HOUSE_WALL, roof: T.ROOF },
-        { x: 5, y: 6, w: 4, h: 6, name: "二楼村舍", wall: T.HOUSE_WALL, roof: T.ROOF, two: true },
-        { x: 14, y: 0, w: 6, h: 4, name: "铁匠铺", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: -22, y: 0, w: 6, h: 5, name: "餐厅", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: 10, y: -10, w: 5, h: 5, name: "石神庙", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: -15, y: -10, w: 7, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS },
-        { x: -4, y: 11, w: 4, h: 4, name: "药水铺", wall: T.STONE_WALL, roof: T.STAIRS }
+        { x: -15, y: 2, w: 5, h: 4, name: "杂货铺", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: 8, y: -9, w: 7, h: 4, name: "长条村舍", wall: T.HOUSE_WALL, roof: T.ROOF },
+        { x: 6, y: 8, w: 4, h: 6, name: "二楼村舍", wall: T.HOUSE_WALL, roof: T.ROOF, two: true },
+        { x: -9, y: 9, w: 3, h: 3, name: "村舍", wall: T.HOUSE_WALL, roof: T.ROOF },
+        { x: 11, y: 2, w: 6, h: 4, name: "铁匠铺", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: -24, y: -4, w: 6, h: 5, name: "餐厅", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: 9, y: -16, w: 6, h: 6, name: "石神庙", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: -17, y: -16, w: 7, h: 5, name: "冒险家协会", wall: T.STONE_WALL, roof: T.STAIRS },
+        { x: -5, y: 12, w: 4, h: 4, name: "药水铺", wall: T.STONE_WALL, roof: T.STAIRS }
       ];
       const buildings = [];
       const typeOf = n => n.includes("杂货铺") ? "shop" : (n.includes("铁匠铺") ? "weapon_shop" : (n.includes("餐厅") ? "kitchen" : (n.includes("神庙") ? "temple" : (n.includes("协会") ? "guild" : (n.includes("药水铺") ? "potion_shop" : "house")))));
@@ -1280,8 +1290,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         buildHouse(b.x, b.y, b.w, b.h, b.wall, b.roof, b.two);
         buildings.push({ id: "v" + i, type: typeOf(b.name), name: b.name, x: b.x, y: b.y, w: b.w, h: b.h, doorX: CENTER_T + b.x + 1, doorY: CENTER_T + b.y + b.h - 1 });
       });
-      // 石神庙入口（南墙中间留门）
-      put(11, -5, T.HOUSE_DOOR);
       // 木栅栏围的菜地 + 石栅栏围的神庙前院
       for (let dy = 8; dy <= 14; dy++) for (let dx = 18; dx <= 26; dx++) {
         if (dy === 8 || dy === 14 || dx === 18 || dx === 26) put(dx, dy, T.FENCE_WOOD);
@@ -1432,8 +1440,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements; this.buildings = buildings;
       const vp = (dx, dy) => ({ x: (CENTER_T + dx) * TILE + 16, y: (CENTER_T + dy) * TILE + 16 });
       const wNpcs = [
-        { id: "villager_v1", name: "街坊·小鳍", ...vp(8, -1), role: "villager", sprite: "elder" },
-        { id: "villager_v2", name: "街坊·老鳞", ...vp(6, 13), role: "villager", sprite: "guard" },
+        { id: "villager_v1", name: "街坊·小鳍", ...vp(10, -2), role: "villager", sprite: "elder" },
+        { id: "villager_v2", name: "街坊·老鳞", ...vp(5, 15), role: "villager", sprite: "guard" },
         { id: "villager_v3", name: "街坊·小贝", ...vp(1, 5), role: "villager", sprite: "elder" },
         { id: "villager_v4", name: "街坊·小潮", ...vp(3, 9), role: "villager", sprite: "elder" }
       ];
@@ -1484,7 +1492,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         portals: [
           { x: (C - 4) * TILE, y: (C - 5) * TILE, w: TILE * 2, h: TILE, to: "house", tx: 5 * TILE + 16, ty: 7 * TILE + 16 },
           { x: (C + 36) * TILE, y: (C - 1) * TILE, w: TILE * 2, h: TILE * 2, to: "cave", tx: 9 * TILE + 16, ty: 13 * TILE + 16 },
-          { x: (C + 11) * TILE, y: (C - 5) * TILE, w: TILE, h: TILE, to: "temple", tx: 7 * TILE + 16, ty: 12 * TILE + 16 }
+          { x: (C + 10) * TILE, y: (C - 11) * TILE, w: TILE, h: TILE, to: "temple", tx: 7 * TILE + 16, ty: 12 * TILE + 16 }
         ],
         npcs: [
           { id: "elder", name: "村长老·鲸伯", x: (C - 4) * TILE + 16, y: (C + 2) * TILE + 16 },
