@@ -3249,20 +3249,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.showToast(Save.expired ? "10天没登录，旧存档已清空，重新开始" : "欢迎，" + Auth.currentUser + "！冒险继续");
       AudioFX.play("quest"); this.updateHUD();
       HomeNotify.start();
-      // 新手引导（只第一次进游戏弹一次）
+      // 新手引导（只第一次进游戏弹一次，手机/电脑都弹）
       if (!Save.data.flags.tutorial) {
-        setTimeout(() => {
-          if (!Save.data) return;
-          Dialogue.playScript([
-            { who: "新手引导", text: "欢迎来到肥鱼冒险！" },
-            { who: "新手引导", text: "电脑：WASD 移动，J 攻击，E 互动，Z X C 技能，K 格挡，B 背包，M 地图。" },
-            { who: "新手引导", text: "手机：左下摇杆移动，右下攻击/盾/互动，右下上方是技能。" },
-            { who: "新手引导", text: "先回北边肥鱼小屋看桌上的旧纸条，再去找长老。" },
-            { who: "新手引导", text: "打怪掉金币和材料，死了可以选已激活的锚点复活。开始冒险吧！" }
-          ], () => {
-            Save.data.flags.tutorial = true; Save.markDirty(); Save.saveNow(true);
-          });
-        }, 350);
+        setTimeout(() => { UI.showTutorial(); }, 350);
       }
     },
     updateHUD() {
@@ -3462,6 +3451,20 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div style="display:flex;gap:8px"><button type="button" id="quest-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => $("quest-close").addEventListener("click", () => this.closeModal()));
     },
+    showTutorial() {
+      const mobile = !(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+      const ctrl = mobile
+        ? "左下摇杆移动，右下：剑形攻击键（按住拖动可瞄准）、盾、互动；右上是三个技能按钮。"
+        : "电脑：WASD 移动，J 攻击，E 互动，Z X C 技能，K 格挡，B 背包，M 地图，双击 W 或 Shift 疾跑。";
+      Dialogue.playScript([
+        { who: "新手引导", text: "欢迎来到肥鱼冒险！" },
+        { who: "新手引导", text: ctrl },
+        { who: "新手引导", text: "先回北边肥鱼小屋看桌上的旧纸条，再去找长老。" },
+        { who: "新手引导", text: "打怪掉金币和材料，死了可以选已激活的锚点复活。开始冒险吧！" }
+      ], () => {
+        if (Save.data) { Save.data.flags.tutorial = true; Save.markDirty(); Save.saveNow(true); }
+      });
+    },
     openSettings() {
       const cur = parseFloat(localStorage.getItem("fatfish_ui_scale") || "0.85");
       const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
@@ -3472,6 +3475,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <input type="range" id="op-range" min="0.3" max="1" step="0.05" value="${op}" style="width:100%;margin:8px 0">
         <div class="item-row"><span>血条位置</span><button type="button" id="bar-side-btn" class="pix-btn" style="padding:4px 10px">${localStorage.getItem("fatfish_bar_side") === "right" ? "右边" : "左边"}</button></div>
         <div class="item-row"><span>消息提醒（客户端）</span><button type="button" id="notify-btn" class="pix-btn" style="padding:4px 10px">开启</button></div>
+        <div class="item-row"><span>操作说明</span><button type="button" id="tut-btn" class="pix-btn" style="padding:4px 10px">查看</button></div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="set-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         $("scale-range").addEventListener("input", e => {
@@ -3487,6 +3491,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           this.applyScale();
         });
         $("notify-btn").addEventListener("click", () => HomeNotify.ask());
+        $("tut-btn").addEventListener("click", () => this.showTutorial());
         $("bar-side-btn").addEventListener("click", () => {
           const cur = localStorage.getItem("fatfish_bar_side") === "right" ? "left" : "right";
           localStorage.setItem("fatfish_bar_side", cur);
