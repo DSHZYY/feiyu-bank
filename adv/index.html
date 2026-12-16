@@ -364,7 +364,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   };
   const WORLD_T = 2048, TILE = 32, CENTER_T = 1024, DEFAULT_SEED = 20261215;
   function createDefaultSave() {
-    return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
+    return { version: 8, worldSeed: DEFAULT_SEED, mapId: "overworld",
       x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
       gold: 20, tokens: 0, weaponTokens: 0, stardust: 0, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, stamina0: 0, core: 0, swordLv: 1 }, artifacts: [], equipped: {}, baseMaxHp: 100,
@@ -408,6 +408,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         m.flags.activated = Object.assign({}, (obj.flags && obj.flags.activated) || {});
         if (!m.worldSeed) m.worldSeed = DEFAULT_SEED;
         if ((m.version || 0) < 7) { m.x = CENTER_T * TILE + 16; m.y = (CENTER_T + 1) * TILE + 16; m.mapId = "overworld"; m.version = 7; }
+        if ((m.version || 0) < 8) {
+          // 旧 1024×1024 地图的存档平移到新 2048 中心（老村落在 512 格附近）
+          const oldC = 512 * TILE;
+          if (Math.abs(m.x - oldC) < 2000 && Math.abs(m.y - oldC) < 2000) { m.x += 512 * TILE; m.y += 512 * TILE; }
+          m.version = 8;
+        }
         m.inventory.swordLv = clamp(Number(m.inventory.swordLv) || 1, 1, 10);
         return m;
       } catch { return createDefaultSave(); }
@@ -3390,7 +3396,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (Terrain.minimap && Maps.current().id === "overworld") {
           g.drawImage(Terrain.minimap, 0, 0, 280, 280);
           const worldPx = WORLD_T * TILE;
-          const px = Math.round(Player.x / worldPx * 280), py = Math.round(Player.y / worldPx * 280);
+          const clampMap = (v) => Math.max(2, Math.min(278, v));
+          const px = clampMap(Math.round(Player.x / worldPx * 280)), py = clampMap(Math.round(Player.y / worldPx * 280));
           g.fillStyle = "#fde047"; g.fillRect(px - 3, py - 3, 6, 6);
           for (const npc of Maps.current().npcs || []) { g.fillStyle = "#38bdf8"; g.fillRect(Math.round(npc.x / worldPx * 280) - 2, Math.round(npc.y / worldPx * 280) - 2, 4, 4); }
           const act = Save.data.flags.activated || {};
