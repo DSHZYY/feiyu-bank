@@ -1536,12 +1536,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         ]
       };
       this.defs.house = {
-        id: "house", name: "肥鱼小屋", w: 9, h: 7, tileSize: TILE, grid: buildHouseGrid(),
-        portals: [{ x: 4 * TILE, y: 6 * TILE, w: TILE, h: TILE, to: "overworld", tx: (C - 4) * TILE + 16, ty: (C - 4) * TILE + 16 }],
+        id: "house", name: "肥鱼小屋", w: 12, h: 9, tileSize: TILE, grid: buildHouseGrid(),
+        portals: [{ x: 5 * TILE, y: 8 * TILE, w: TILE, h: TILE, to: "overworld", tx: (C - 4) * TILE + 16, ty: (C - 4) * TILE + 16 }],
         npcs: [],
-        chests: [{ id: "house_c1", x: 6 * TILE + 16, y: 2 * TILE + 16, gold: 60, item: "fish", qty: 2, lockedRoom: true }],
-        pickups: [{ id: "house_p1", x: 7 * TILE + 16, y: 3 * TILE + 16, kind: "coin", qty: 20 }],
-        waypoints: [], steles: [], clueTable: { x: 2 * TILE + 16, y: 2 * TILE + 16 }
+        chests: [{ id: "house_c1", x: 8 * TILE + 16, y: 3 * TILE + 16, gold: 50, item: "artifact", qty: 1, lockedRoom: true }],
+        pickups: [{ id: "house_p1", x: 5 * TILE + 16, y: 3 * TILE + 16, kind: "coin", qty: 12 }],
+        waypoints: [], steles: [], clueTable: { x: 3 * TILE + 16, y: 4 * TILE + 16 }
       };
       this.defs.cave = {
         id: "cave", name: "回声矿洞", w: 20, h: 16, tileSize: TILE, grid: buildCaveGrid(), dark: true,
@@ -2739,6 +2739,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (d.inventory.key <= 0) { UI.showToast("需要钥匙才能开启宝箱！"); return; }
         d.inventory.key--; d.flags.chestsOpened[c.id] = true; d.gold += c.gold || 0; gainExp(15); d.stardust = (d.stardust || 0) + (c.special ? 2000 : 300);
         if (c.item && d.inventory[c.item] !== undefined) d.inventory[c.item] += (c.qty || 1);
+        if (c.item === "artifact") { for (let k = 0; k < (c.qty || 1); k++) d.artifacts.push(rollArtifact()); UI.showToast("储藏间宝箱：50金币 + 圣遗物！"); }
         Combat.addParticle(c.x, c.y - 12, "#fde047", 12); Combat.addFloat("+" + (c.gold || 0), c.x, c.y - 26, "#fde047"); if (Math.random() < 0.6) { d.artifacts.push(rollArtifact()); UI.showToast("开启宝箱！金币+" + (c.gold || 0) + "，掉落圣遗物！"); }
         if (Math.random() < 0.35) { d.inventory.key++; UI.showToast("宝箱里还有一把钥匙！"); }
         if (Math.random() < 0.4) { d.inventory.stamina = (d.inventory.stamina || 0) + 1; UI.showToast("宝箱里有一颗体力结晶！"); }
