@@ -2088,17 +2088,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     }
   };
   const MP = {
-    peer: null, conns: [], conn: null, host: false, code: null, remotes: {}, connectedNames: {},
-    myId: Math.random().toString(36).slice(2, 8), timer: 0,
-    iceCfg: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:global.stun.twilio.com:3478" }] },
-    ensureLib() { return typeof Peer !== "undefined"; },
+    mq: null, pc: null, dc: null, host: false, code: null, base: null, remotes: {}, timer: 0,
+    myId: Math.random().toString(36).slice(2, 8), pendingIce: [], mqUrls: ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"],
+    myName() { return (Save.data && Save.data._mpName) || Auth.currentUser || "肥鱼"; },
     openUI() {
       if (!Save.data) return;
-      const st = this.conn ? (this.host ? "房间 " + this.code + "（你是房主）" : "已加入房间，房主主机") : "未联机";
+      const st = this.dc && this.dc.readyState === "open" ? (this.host ? "房间 " + this.code + "（你是房主）" : "已连接房主") : (this.mq ? "正在连接中转…" : "未联机");
       const remoteN = Object.keys(this.remotes).length;
       const html = `<div class="modal-title">联机（电脑 ↔ 手机）</div>
         <div class="dlg-text" style="font-size:12px">状态：${st}${remoteN ? " · 房间内 " + (remoteN + 1) + " 人" : ""}<br>
-        同一局域网或不同网络都行，需要两边都开着游戏页。只能看到彼此走路和聊天，怪物各自打各自的。</div>
+        两边都要开着游戏页、都是最新版。目前只能看彼此走路和聊天，怪物各打各的。</div>
         <div class="item-row"><span>你的昵称</span><input id="mp-name" maxlength="10" value="${Auth.currentUser || "肥鱼"}" style="width:110px;background:#0f172a;color:#fff;border:2px solid #475569;padding:4px 6px;border-radius:6px"></div>
         <div class="item-row"><span>创建房间（房主）</span><button type="button" id="mp-create" class="pix-btn green">创建</button></div>
         <div class="item-row"><span>加入房间</span><span><input id="mp-code" maxlength="4" placeholder="4位码" style="width:70px;background:#0f172a;color:#fff;border:2px solid #475569;padding:4px 6px;border-radius:6px"> <button type="button" id="mp-join" class="pix-btn gold">加入</button></span></div>
@@ -2108,84 +2107,113 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       UI.openModal(html, () => {
         const setMsg = t => { const e = $("mp-msg"); if (e) e.innerHTML = t; };
         $("mp-create").addEventListener("click", () => {
-          if (!this.ensureLib()) { UI.showToast("联机组件没加载出来，检查网络后刷新"); return; }
+          if (typeof mqtt === "undefined") { UI.showToast("联机组件没加载出来（vendor/mqtt.min.js）"); return; }
           this.leave(); this.host = true;
           const code = String(1000 + Math.floor(Math.random() * 9000));
-          this.code = code;
-          this.peer = new Peer("fjadv-" + code, { config: this.iceCfg });
-          this.peer.on("open", () => { setMsg("房间创建好了，代码：<b style='color:#fde047;font-size:18px'>" + code + "</b><br>让另一台点「加入房间」输入这个码"); });
-          this.peer.on("connection", conn => {
-            this.setupConn(conn);
-            this.conns.push(conn); this.conn = conn;
-            setMsg("有人加入了！开始玩吧");
-          });
-          this.peer.on("error", e => setMsg("联机出错：" + e.type + "（可能是房间码冲突或被网络挡住）"));
+          this.code = code; this.base = "feiyuadv/" + code;
+          setMsg("正在连接中转服务器…");
+          this.startMqtt(() => {
+            this.mq.subscribe(this.base + "/h");
+            this.mq.subscribe(this.base + "/g");
+            setMsg("房间创建好了，代码：<b style='color:#fde047;font-size:18px'>" + code + "</b><br>让另一台点「加入房间」输入这个码");
+          }, e => setMsg("中转连接失败：" + e));
         });
         $("mp-join").addEventListener("click", () => {
-          if (!this.ensureLib()) { UI.showToast("联机组件没加载出来，检查网络后刷新"); return; }
+          if (typeof mqtt === "undefined") { UI.showToast("联机组件没加载出来（vendor/mqtt.min.js）"); return; }
           const code = ($("mp-code").value || "").trim();
           if (!/^\d{4}$/.test(code)) { UI.showToast("输入 4 位房间码"); return; }
-          this.leave();
-          this.peer = new Peer(null, { config: this.iceCfg });
-          this.peer.on("open", () => {
-            const conn = this.peer.connect("fjadv-" + code, { reliable: true });
-            this.setupConn(conn); this.conn = conn;
-            setMsg("正在连接房间 " + code + "…");
-          });
-          this.peer.on("error", e => setMsg("连接失败：" + e.type + "（房主开了房间吗？两边是否都是最新版？）"));
+          this.leave(); this.host = false;
+          this.code = code; this.base = "feiyuadv/" + code;
+          setMsg("正在连接中转服务器…");
+          this.startMqtt(() => {
+            this.mq.subscribe(this.base + "/g");
+            this.pub(this.base + "/h", { t: "join", id: this.myId });
+            setMsg("已发出加入请求，等待房主回应…");
+          }, e => setMsg("中转连接失败：" + e));
         });
         $("mp-send").addEventListener("click", () => {
           const msg = ($("mp-chat").value || "").trim(); if (!msg) return;
-          const payload = { t: "chat", id: this.myId, name: this.myName(), msg, map: Maps.currentId };
-          this.broadcast(payload); UI.showToast("我说：" + msg); $("mp-chat").value = "";
+          this.send({ t: "chat", id: this.myId, name: this.myName(), msg, map: Maps.currentId });
+          UI.showToast("我说：" + msg); $("mp-chat").value = "";
         });
         $("mp-leave").addEventListener("click", () => { this.leave(); setMsg("已断开"); this.refreshBadge(); });
-        $("mp-close").addEventListener("click", () => this.refreshBadge() || UI.closeModal());
+        $("mp-close").addEventListener("click", () => { this.refreshBadge(); UI.closeModal(); });
       });
     },
-    myName() { return (Save.data && Save.data._mpName) || Auth.currentUser || "肥鱼"; },
-    saveName() { const el = $("mp-name"); if (el && Save.data) { Save.data._mpName = el.value.trim() || Auth.currentUser; } },
-    setupConn(conn) {
-      conn.on("open", () => { this.refreshBadge(); UI.showToast("联机已连接！"); UI.updateHUD(); });
-      conn.on("data", d => this.onData(d));
-      conn.on("close", () => { this.conns = this.conns.filter(c => c !== conn); if (this.conn === conn) this.conn = null; UI.showToast("对方断开了"); });
-      conn.on("error", () => {});
+    refreshBadge() { const b = $("btn-mp"); if (b) b.textContent = (this.dc && this.dc.readyState === "open") ? "联机●" : "联机"; },
+    startMqtt(ok, fail, attempt) {
+      attempt = attempt || 0;
+      if (attempt >= this.mqUrls.length) { fail("所有中转地址都连不上，可能是网络限制"); return; }
+      const url = this.mqUrls[attempt];
+      const client = mqtt.connect(url, { clientId: "fj_" + this.myId + "_" + Math.floor(Math.random() * 9999), clean: true, connectTimeout: 8000, reconnectPeriod: 0, keepalive: 30 });
+      let done = false;
+      client.on("connect", () => { if (done) return; done = true; this.mq = client; client.on("message", (topic, payload) => this.onSignal(topic, payload)); ok(); });
+      client.on("error", err => { if (done) return; try { client.end(true); } catch (e) {} this.startMqtt(ok, fail, attempt + 1); });
+      client.on("close", () => { if (!done) { try { client.end(true); } catch (e) {} this.startMqtt(ok, fail, attempt + 1); } });
+      setTimeout(() => { if (!done) { try { client.end(true); } catch (e) {} this.startMqtt(ok, fail, attempt + 1); } }, 9000);
     },
-    broadcast(payload) {
-      if (this.conn && this.conn.open) this.conn.send(payload);
-      for (const c of this.conns) if (c !== this.conn && c.open) c.send(payload);
+    pub(topic, obj) { try { if (this.mq) this.mq.publish(topic, JSON.stringify(obj)); } catch (e) {} },
+    send(obj) { try { if (this.dc && this.dc.readyState === "open") this.dc.send(JSON.stringify(obj)); } catch (e) {} },
+    onSignal(topic, payload) {
+      let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
+      if (!m || !m.t) return;
+      if (m.t === "join" && this.host) { this.makePeer(); this.pendingJoin = true; this.createOffer(); }
+      else if (m.t === "offer" && !this.host) { this.makePeer(); this.pc.ondatachannel = e => this.bindDc(e.channel); this.pc.setRemoteDescription({ type: "offer", sdp: m.sdp }).then(() => this.pc.createAnswer()).then(a => this.pc.setLocalDescription(a)).then(() => this.pub(this.base + "/h", { t: "answer", sdp: this.pc.localDescription.sdp })).catch(e => console.log(e)); }
+      else if (m.t === "answer" && this.host) { this.pc.setRemoteDescription({ type: "answer", sdp: m.sdp }).catch(e => console.log(e)); }
+      else if (m.t === "ice") {
+        if (!this.pc) { this.pendingIce.push(m.c); return; }
+        this.pc.addIceCandidate(m.c).catch(() => {});
+      }
+    },
+    makePeer() {
+      try { if (this.pc) this.pc.close(); } catch (e) {}
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }] });
+      this.pc = pc;
+      pc.onicecandidate = e => { if (e.candidate) this.pub(this.base + (this.host ? "/g" : "/h"), { t: "ice", c: e.candidate }); };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "disconnected") { const msg = $("mp-msg"); if (msg) msg.textContent = "连接断开/失败了（可能网络不允许点对点）"; } };
+      for (const c of this.pendingIce.splice(0)) pc.addIceCandidate(c).catch(() => {});
+      return pc;
+    },
+    createOffer() {
+      const pc = this.pc;
+      const dc = pc.createDataChannel("game", { ordered: true });
+      this.bindDc(dc);
+      pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => this.pub(this.base + "/g", { t: "offer", sdp: pc.localDescription.sdp })).catch(e => console.log(e));
+    },
+    bindDc(dc) {
+      this.dc = dc;
+      dc.onopen = () => { UI.showToast("联机已连接！"); this.refreshBadge(); const msg = $("mp-msg"); if (msg) msg.textContent = "已连接，可以一起玩了！"; };
+      dc.onclose = () => { UI.showToast("对方断开了"); this.dc = null; this.refreshBadge(); };
+      dc.onmessage = e => { try { this.onData(JSON.parse(e.data)); } catch (err) {} };
     },
     onData(d) {
       if (!d || !d.id) return;
-      if (d.t === "s") {
-        this.remotes[d.id] = Object.assign({}, d, { last: performance.now(), shown: this.remotes[d.id] ? this.remotes[d.id].shown : 0 });
-      } else if (d.t === "chat") {
+      if (d.t === "s") { this.remotes[d.id] = Object.assign({}, d, { last: performance.now() }); }
+      else if (d.t === "chat") {
         this.remotes[d.id] = this.remotes[d.id] || { id: d.id, x: Player.x, y: Player.y, map: d.map, name: d.name || "玩家", last: performance.now() };
         this.remotes[d.id].chat = d.msg; this.remotes[d.id].chatUntil = performance.now() + 4000;
         UI.showToast((d.name || "玩家") + "：" + d.msg);
       }
     },
-    refreshBadge() { const b = $("btn-mp"); if (b) b.textContent = this.conn ? "联机●" : "联机"; },
     leave() {
-      try { if (this.peer) this.peer.destroy(); } catch (e) {}
-      this.peer = null; this.conns = []; this.conn = null; this.host = false; this.code = null; this.remotes = {};
+      try { if (this.dc) this.dc.close(); } catch (e) {} try { if (this.pc) this.pc.close(); } catch (e) {} try { if (this.mq) this.mq.end(true); } catch (e) {}
+      this.mq = null; this.pc = null; this.dc = null; this.host = false; this.code = null; this.base = null; this.remotes = {}; this.pendingIce = [];
       this.refreshBadge();
     },
     update(dt) {
-      if (!this.peer || !Save.data) return;
+      if (!this.mq || !Save.data) return;
       this.timer += dt;
-      if (this.timer > 0.1) {
+      if (this.timer > 0.1 && this.dc && this.dc.readyState === "open") {
         this.timer = 0;
-        if (this.conn && this.conn.open) {
-          this.conn.send({ t: "s", id: this.myId, name: this.myName(), x: Player.x, y: Player.y, dir: Player.dir, map: Maps.currentId, char: Save.data.flags.activeChar || "", hp: Save.data.hp, moving: Player.moving });
-        }
-        for (const c of this.conns) if (c !== this.conn && c.open) c.send({ t: "s", id: this.myId, name: this.myName(), x: Player.x, y: Player.y, dir: Player.dir, map: Maps.currentId, char: Save.data.flags.activeChar || "", hp: Save.data.hp, moving: Player.moving });
+        this.send({ t: "s", id: this.myId, name: this.myName(), x: Player.x, y: Player.y, dir: Player.dir, map: Maps.currentId, char: Save.data.flags.activeChar || "", hp: Save.data.hp, moving: Player.moving });
       }
       const now = performance.now();
       for (const id of Object.keys(this.remotes)) {
         const r = this.remotes[id];
-        if (now - r.last > 6000) delete this.remotes[id];
-        else { const k = Math.min(1, dt * 12); r.shown = r.shown || 0; r.x + 0; r._ix = r._ix === undefined ? r.x : r._ix + (r.x - r._ix) * k; r._iy = r._iy === undefined ? r.y : r._iy + (r.y - r._iy) * k; }
+        if (now - r.last > 6000) { delete this.remotes[id]; continue; }
+        const k = Math.min(1, dt * 12);
+        r._ix = r._ix === undefined ? r.x : r._ix + (r.x - r._ix) * k;
+        r._iy = r._iy === undefined ? r.y : r._iy + (r.y - r._iy) * k;
       }
     }
   };
@@ -3387,10 +3415,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.showToast(Save.expired ? "10天没登录，旧存档已清空，重新开始" : "欢迎，" + Auth.currentUser + "！冒险继续");
       AudioFX.play("quest"); this.updateHUD();
       HomeNotify.start();
-      // 新手引导（只第一次进游戏弹一次，手机/电脑都弹）
-      if (!Save.data.flags.tutorial) {
-        setTimeout(() => { UI.showTutorial(); }, 350);
-      }
     },
     updateHUD() {
       if (!Save.data) return;
@@ -3589,24 +3613,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div style="display:flex;gap:8px"><button type="button" id="quest-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => $("quest-close").addEventListener("click", () => this.closeModal()));
     },
-    showTutorial() {
-      const mobile = !(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-      const ctrl = mobile
-        ? "左下角那个大圆是移动摇杆：手指按住，往哪边拖人物就往哪走，松手就停。"
-        : "电脑：WASD 移动，J 攻击，E 互动，Z X C 技能，K 格挡，B 背包，M 地图，双击 W 或 Shift 疾跑。";
-      const ctrl2 = mobile
-        ? "右下：剑形按钮是攻击，短按按当前方向出招，按住拖到别的方向松手就往那边打；蓝色盾按住格挡；互动点一下。技能按钮在右下偏上，点一下放。"
-        : "打怪和用技能：靠近怪物按 J 或空格攻击，按 Z/X/C 放三个技能；按住 K 举盾，伤害全免。";
-      Dialogue.playScript([
-        { who: "新手引导", text: "欢迎来到肥鱼冒险！" },
-        { who: "新手引导", text: ctrl },
-        { who: "新手引导", text: ctrl2 },
-        { who: "新手引导", text: "先回北边肥鱼小屋看桌上的旧纸条，再去找长老。" },
-        { who: "新手引导", text: "打怪掉金币和材料，死了可以选已激活的锚点复活。开始冒险吧！每句话右下角点「继续」下一句，点「跳过」直接关掉。" }
-      ], () => {
-        if (Save.data) { Save.data.flags.tutorial = true; Save.markDirty(); Save.saveNow(true); }
-      });
-    },
     openSettings() {
       const cur = parseFloat(localStorage.getItem("fatfish_ui_scale") || "0.85");
       const op = parseFloat(localStorage.getItem("fatfish_btn_op") || "1");
@@ -3617,7 +3623,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <input type="range" id="op-range" min="0.3" max="1" step="0.05" value="${op}" style="width:100%;margin:8px 0">
         <div class="item-row"><span>血条位置</span><button type="button" id="bar-side-btn" class="pix-btn" style="padding:4px 10px">${localStorage.getItem("fatfish_bar_side") === "right" ? "右边" : "左边"}</button></div>
         <div class="item-row"><span>消息提醒（客户端）</span><button type="button" id="notify-btn" class="pix-btn" style="padding:4px 10px">开启</button></div>
-        <div class="item-row"><span>操作说明</span><button type="button" id="tut-btn" class="pix-btn" style="padding:4px 10px">查看</button></div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="set-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         $("scale-range").addEventListener("input", e => {
@@ -3633,7 +3638,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           this.applyScale();
         });
         $("notify-btn").addEventListener("click", () => HomeNotify.ask());
-        $("tut-btn").addEventListener("click", () => this.showTutorial());
         $("bar-side-btn").addEventListener("click", () => {
           const cur = localStorage.getItem("fatfish_bar_side") === "right" ? "left" : "right";
           localStorage.setItem("fatfish_bar_side", cur);
