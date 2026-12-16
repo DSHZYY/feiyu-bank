@@ -1102,6 +1102,27 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         mk(sx + 4, sy + 4, 5, 4, T.HOUSE_WALL);       // 铁匠铺
         settlements.push({ name: sname, tx: sx, ty: sy, house: { x: sx - 2 - hw + 1, y: sy - 2 - hh + hh }, shop: { x: sx + 1 + 1, y: sy - 3 + 4 }, rest: { x: sx - 14 + 1, y: sy + 2 + 4 }, forge: { x: sx + 4 + 1, y: sy + 4 + 4 } });
       }
+      // 宝箱与地面拾取物（避开建筑）
+      const randPick = mulberry32(s ^ 0x51ed270b);
+      const walkable = new Set([T.GRASS, T.FLOWER, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA, T.PATH]);
+      const chests = []; let tries = 0;
+      while (chests.length < 18 && tries < 6000) {
+        tries++;
+        const tx = 40 + Math.floor(randPick() * (N - 80)), ty = 40 + Math.floor(randPick() * (N - 80));
+        if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 20) continue;
+        if (!walkable.has(tiles[ty * N + tx])) continue;
+        chests.push({ id: "wc_" + chests.length, x: tx * TILE + 16, y: ty * TILE + 16, gold: 30 + Math.floor(randPick() * 50), item: randPick() < 0.45 ? "potion" : (randPick() < 0.6 ? "food" : "key"), qty: 1 });
+      }
+      const pickups = []; tries = 0;
+      while (pickups.length < 34 && tries < 6000) {
+        tries++;
+        const tx = 30 + Math.floor(randPick() * (N - 60)), ty = 30 + Math.floor(randPick() * (N - 60));
+        if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 10) continue;
+        if (!walkable.has(tiles[ty * N + tx])) continue;
+        const kr = randPick();
+        const kind = kr < 0.58 ? "coin" : (kr < 0.82 ? "bread" : "shard");
+        pickups.push({ id: "wp_" + pickups.length, x: tx * TILE + 16, y: ty * TILE + 16, kind, qty: kind === "coin" ? 8 + Math.floor(randPick() * 15) : 1 });
+      }
       // 整张地图散开的锚点与石碑
       const walk = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
       const snap = (tx, ty) => {
@@ -1135,6 +1156,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           if (walkOK.has(tiles[y * N + x])) { o.x = x * TILE + 16; o.y = y * TILE + 16; return; }
         }
       };
+      // 小地图缓存（100×100）
+      const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
+      const mmCol = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#8a8f9a",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7",[T.PLAZA]:"#98a4b5",[T.ROOF]:"#a8483a",[T.MOUNTAIN]:"#8d97a8",[T.TREE_SMALL]:"#2e9b5c",[T.FENCE_WOOD]:"#b88352",[T.FENCE_STONE]:"#cbd5e0",[T.STAIRS]:"#8b95a8",[T.TEMPLE_FLOOR]:"#4b5563",[T.TEMPLE_WALL]:"#374151",[T.LOCKED_DOOR]:"#d97706" };
+      for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) {
+        const t = tiles[Math.min(N - 1, Math.floor(my * N / 100)) * N + Math.min(N - 1, Math.floor(mx * N / 100))];
+        mctx.fillStyle = mmCol[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1);
+      }
       chests.forEach(relocate); pickups.forEach(relocate);
       this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
       this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements;
