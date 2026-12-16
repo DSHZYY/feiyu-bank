@@ -2675,7 +2675,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const sBtn = $("act-shop"); if (sBtn) sBtn.addEventListener("click", () => Shop.open(att));
       const gBtn = $("act-guard-help");
       if (gBtn) gBtn.addEventListener("click", () => {
-        if (att === "friendly") { d.hp = clamp(d.hp + 35, 0, d.maxHp); d.inventory.key++; Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("potion"); UI.showToast("守卫赠予 1 把钥匙并为你包扎（HP+35）"); }
+        if (att === "friendly") {
+          d.hp = clamp(d.hp + 35, 0, d.maxHp);
+          if (!d.flags.guardKey) { d.flags.guardKey = true; d.inventory.key++; UI.showToast("守卫赠予 1 把钥匙并为你包扎（HP+35）"); }
+          else UI.showToast("守卫为你包扎（HP+35），钥匙已经给过你了");
+          Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("potion");
+        }
         else if (att === "hostile") UI.showToast("守卫冷哼一声拒绝协助");
         else UI.showToast("守卫说：先对我友好一点再说");
       });
