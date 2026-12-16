@@ -211,7 +211,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     tome:   { id:"tome",   name:"魔法书", kind:"magic",  dmg:[12,14,28], reach:150, cd:[0.34,0.34,0.62], proj:"fire", color:"#fb923c", element:"火", speed:250, desc:"中距火球（火）", price:150 },
     staff:  { id:"staff",  name:"法杖",   kind:"magic",  dmg:[9,11,20],  reach:180, cd:[0.26,0.26,0.48], proj:"bolt", color:"#67e8f9", element:"雷", speed:290, desc:"中远程魔弹（雷）", price:100 }
   };
-  const WEAPON_ORDER = ["sword1","sword2","orb","tome","staff"];
+  WEAPONS.tideblade = { id:"tideblade", name:"潮汐之刃", kind:"melee", dmg:[22,26,48], reach:104, arc:1.35, cd:[0.30,0.30,0.60], color:"#67e8f9", element:"水", desc:"水伤长刃，范围大", price:0, rarity:5 };
+  WEAPONS.whalesong = { id:"whalesong", name:"鲸歌法杖", kind:"magic", dmg:[20,24,44], reach:230, cd:[0.28,0.28,0.52], proj:"bolt", color:"#38bdf8", element:"水", speed:330, desc:"五阶水法杖", price:0, rarity:5 };
+  WEAPONS.coralbow = { id:"coralbow", name:"珊瑚弓", kind:"ranged", dmg:[15,18,32], reach:240, cd:[0.30,0.30,0.54], proj:"orb", color:"#fb7185", element:"水", speed:360, desc:"四阶远射", price:0, rarity:4 };
+  WEAPONS.ironblade = { id:"ironblade", name:"精铁弯刀", kind:"melee", dmg:[16,20,38], reach:86, arc:1.4, cd:[0.28,0.28,0.56], color:"#cbd5e1", element:"物理", desc:"四阶近战", price:0, rarity:4 };
+  const WEAPON_ORDER = ["sword1","sword2","orb","tome","staff","coralbow","ironblade","tideblade","whalesong"];
+  const WEAPON_RARITY = { sword1:1, sword2:2, orb:2, tome:2, staff:2, coralbow:4, ironblade:4, tideblade:5, whalesong:5 };
   const Events = {
     map: new Map(),
     on(ev, fn) { if (!this.map.has(ev)) this.map.set(ev, []); this.map.get(ev).push(fn); },
@@ -248,12 +253,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("auth-msg").textContent = "已退出，可换号登录或注册";
     }
   };
-  const WORLD_T = 800, TILE = 32, CENTER_T = 400, DEFAULT_SEED = 20261215;
+  const WORLD_T = 1024, TILE = 32, CENTER_T = 512, DEFAULT_SEED = 20261215;
   function createDefaultSave() {
-    return { version: 6, worldSeed: DEFAULT_SEED, mapId: "overworld",
-      x: 400 * TILE + 16, y: 401 * TILE + 16, dir: "down",
+    return { version: 7, worldSeed: DEFAULT_SEED, mapId: "overworld",
+      x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, dir: "down",
       hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, exp: 0, level: 1, expNext: 50, buffs: { atkMul: 1, atkUntil: 0 },
-      gold: 30, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, swordLv: 1 }, artifacts: [],
+      gold: 30, exp: 0, level: 1, expNext: 50, inventory: { potion: 2, food: 3, fish: 0, key: 1, torch: 1, stamina: 2, core: 0, swordLv: 1 }, artifacts: [],
       weaponId: "sword1", ownedWeapons: { sword1: true },
       questStage: 0, questProgress: 0, loopCount: 0, playTime: 0,
       flags: { houseClue: false, chestsOpened: {}, pickupsTaken: {}, activated: {},
@@ -290,6 +295,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         m.flags.pickupsTaken = Object.assign({}, (obj.flags && obj.flags.pickupsTaken) || {});
         m.flags.activated = Object.assign({}, (obj.flags && obj.flags.activated) || {});
         if (!m.worldSeed) m.worldSeed = DEFAULT_SEED;
+        if ((m.version || 0) < 7) { m.x = CENTER_T * TILE + 16; m.y = (CENTER_T + 1) * TILE + 16; m.mapId = "overworld"; m.version = 7; }
         m.inventory.swordLv = clamp(Number(m.inventory.swordLv) || 1, 1, 10);
         return m;
       } catch { return createDefaultSave(); }
@@ -328,8 +334,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       return sum / norm;
     }
   }
-  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21 };
-  const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR]);
+  const T = { DEEP: 0, WATER: 1, SAND: 2, GRASS: 3, FLOWER: 4, PATH: 5, BRIDGE: 6, STONE: 7, TREE: 8, HOUSE_WALL: 9, HOUSE_DOOR: 10, INDOOR_FLOOR: 11, INDOOR_WALL: 12, TABLE: 13, BED: 14, CAVE_FLOOR: 15, CAVE_WALL: 16, CAVE_EXIT: 17, LOCKED_DOOR: 18, PLAZA: 19, TREE_SMALL: 20, ROOF: 21, MOUNTAIN: 22, TEMPLE_FLOOR: 23, TEMPLE_WALL: 24 };
+  const SOLID = new Set([T.TREE, T.HOUSE_WALL, T.INDOOR_WALL, T.TABLE, T.BED, T.CAVE_WALL, T.LOCKED_DOOR, T.TEMPLE_WALL]);
   const C = { o:"#12183B", d:"#1E2A68", b:"#3457C4", B:"#4E7AF0", L:"#7BA6FF", c:"#6CE3F5", cD:"#2B8A9E", w:"#FFFFFF", s:"#CFD8F2", k:"#FFE8DC", kp:"#F4B8C0", e:"#16204E", i:"#3F6EE8", g:"#E8B84B", gd:"#A66A1E", y:"#FDE047", r:"#E63946", rd:"#9E1B34", wood:"#8B5A2B", woodL:"#B87D4B", woodD:"#5C3A1E", gray:"#94A3B8", grayL:"#E2E8F0", grayD:"#475569", dark:"#0B1120", purple:"#A855F7", purpleD:"#6B21A8", purpleL:"#D8B4FE", green:"#22C55E", greenD:"#15803D", orange:"#F97316", cyan:"#22D3EE" };
   function mkSprite(fn) {
     const c = makeCanvas(32, 32), ctx = c.getContext("2d");
@@ -546,6 +552,18 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     px(11,26,4,5,C.o); px(12,27,2,3,C.grayL); px(17,26,4,5,C.o); px(18,27,2,3,C.grayL);
     px(24,15,2,10,C.o); px(25,16,1,8,C.grayL);
   }
+  function drawTreant(px) {
+    px(10,2,12,4,C.o); px(8,6,16,3,C.o); px(11,3,10,2,C.greenD); px(12,4,8,1,C.green);
+    px(10,8,12,12,C.o); px(11,9,10,10,C.wood); px(12,10,3,8,C.woodL); px(18,11,2,7,C.woodD);
+    px(13,12,2,2,C.e); px(17,12,2,2,C.e); px(13,12,1,1,C.w); px(17,12,1,1,C.w);
+    px(14,16,4,1,C.o); px(8,20,4,6,C.o); px(9,21,2,4,C.woodD); px(20,20,4,6,C.o); px(21,21,2,4,C.woodD);
+  }
+  function drawImp(px) {
+    px(13,2,4,3,C.o); px(11,5,8,3,C.o); px(9,8,12,10,C.o); px(11,18,8,4,C.o);
+    px(14,3,2,2,C.orange); px(12,6,6,2,C.orange); px(10,9,10,8,C.r); px(12,9,4,4,C.y);
+    px(12,11,2,2,C.e); px(17,11,2,2,C.e); px(12,11,1,1,C.w); px(17,11,1,1,C.w);
+    px(10,17,10,2,C.rd); px(7,9,3,7,C.o); px(8,10,1,5,C.r); px(22,9,3,7,C.o); px(23,10,1,5,C.r);
+  }
   function drawElder(px) {
     px(10,4,12,10,C.o); px(11,5,10,8,C.s); px(10,9,12,6,C.o); px(11,10,10,5,C.w);
     px(12,11,3,2,C.e); px(17,11,3,2,C.e); px(13,12,1,1,C.w); px(18,12,1,1,C.w);
@@ -632,15 +650,31 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     px(21,15,4,4,"#d9a036"); px(22,16,2,2,"#fde047"); px(23,17,1,1,"#ffffff");
     px(0,0,32,2,"#2b180c"); px(0,30,32,2,"#2b180c"); px(0,0,2,32,"#2b180c"); px(30,0,2,32,"#2b180c");
   }
-  function drawRoofTile(px) {
-    px(0,0,32,32,"#5a2a22");
+  function drawMountainTile(px) {
+    px(0,0,32,32,"#6b7280");
+    px(0,0,32,4,"#8d97a8"); px(2,6,10,4,"#4b5563"); px(14,10,12,5,"#4b5563");
+    px(4,14,8,4,"#9ca3af"); px(18,18,8,4,"#aeb6c4"); px(6,24,16,4,"#4b5563");
+    px(20,4,6,3,"#cbd5e1"); px(2,18,4,3,"#e2e8f0");
+  }
+  function drawTempleFloorTile(px) {
+    px(0,0,32,32,"#4b5563"); px(0,0,32,2,"#6b7280");
     for (let row = 0; row < 4; row++) {
-      const y = row * 8;
-      px(0, y, 32, 7, row % 2 === 0 ? "#a8483a" : "#8f3a2e");
-      for (let x = row % 2 === 0 ? 0 : 4; x < 32; x += 8) px(x, y, 1, 7, "#6e2a22");
-      px(0, y, 32, 1, "#c86656");
+      const y = row * 8 + 2, off = row % 2 === 0 ? 0 : -8;
+      for (let x = off; x < 32; x += 16) { px(x+1,y,14,6,"#6b7280"); px(x+1,y,14,1,"#8b95a8"); px(x+1,y+5,14,1,"#374151"); }
     }
-    px(0,0,32,2,"#6e2a22");
+  }
+  function drawTempleWallTile(px) {
+    px(0,0,32,32,"#1f2937"); px(2,2,28,28,"#374151"); px(4,4,24,10,"#4b5563"); px(6,6,12,4,"#6b7280");
+    px(4,18,24,2,"#111827"); px(4,24,24,2,"#111827"); px(14,12,4,12,"#1f2937");
+  }
+  function drawRoofTile(px) {
+    // 斜屋顶：上窄下宽的层层瓦片，带屋檐阴影
+    px(0,0,32,32,"#5a2a22");
+    px(0,0,32,5,"#c86656"); px(2,6,28,6,"#a8483a"); px(0,13,32,6,"#8f3a2e");
+    px(0,20,32,7,"#7a3026"); px(0,28,32,4,"#4a211c");
+    for (let x = 0; x < 32; x += 8) { px(x, 6, 1, 7, "#6e2a22"); px(x+4, 13, 1, 7, "#6e2a22"); px(x, 20, 1, 8, "#5a211c"); }
+    px(0,5,32,1,"#e08070"); px(0,12,32,1,"#c06050"); px(0,19,32,1,"#a04a3c");
+    px(0,28,32,1,"#2e1410");
   }
   function drawPlazaTile(px) {
     px(0,0,32,32,"#7c8798");
@@ -767,7 +801,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       this.monsters = {}; this.monstersFlash = {};
       for (const k of Object.keys(slimes)) { this.monsters["slime_" + k] = slimes[k]; this.monstersFlash["slime_" + k] = slimesFlash[k]; }
-      for (const [type, base] of [["bat", mBat], ["skeleton", mSkel]]) {
+      const mTreant = mkSprite(drawTreant), mImp = mkSprite(drawImp);
+      for (const [type, base] of [["bat", mBat], ["skeleton", mSkel], ["treant", mTreant], ["imp", mImp]]) {
         for (const el of Object.keys(SLIME_ELEMENTS)) {
           const col = SLIME_ELEMENTS[el].color;
           const sp = recolorSprite(base, col, 0.45);
@@ -783,7 +818,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.tiles[T.HOUSE_WALL] = mkSprite(drawBrickTile); this.tiles[T.HOUSE_DOOR] = mkSprite(drawHouseDoorTile);
       this.tiles[T.INDOOR_FLOOR] = mkSprite(drawWoodFloorTile); this.tiles[T.INDOOR_WALL] = mkSprite(drawIndoorWallTile);
       this.tiles[T.TABLE] = mkSprite(drawTableTile); this.tiles[T.BED] = mkSprite(drawBedTile);
-      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile); this.tiles[T.PLAZA] = mkSprite(drawPlazaTile); this.tiles[T.TREE_SMALL] = mkSprite(drawTreeSmallTile); this.tiles[T.ROOF] = mkSprite(drawRoofTile);
+      this.tiles[T.CAVE_FLOOR] = mkSprite(drawCaveFloorTile); this.tiles[T.CAVE_WALL] = mkSprite(drawCaveWallTile); this.tiles[T.CAVE_EXIT] = mkSprite(drawCaveExitTile); this.tiles[T.LOCKED_DOOR] = mkSprite(drawLockedDoorTile); this.tiles[T.PLAZA] = mkSprite(drawPlazaTile); this.tiles[T.TREE_SMALL] = mkSprite(drawTreeSmallTile); this.tiles[T.ROOF] = mkSprite(drawRoofTile); this.tiles[T.MOUNTAIN] = mkSprite(drawMountainTile); this.tiles[T.TEMPLE_FLOOR] = mkSprite(drawTempleFloorTile); this.tiles[T.TEMPLE_WALL] = mkSprite(drawTempleWallTile);
     },
     tileFor(t, tx, ty, nowSec) {
       if (t === T.WATER) return this.waterFrames[(Math.floor(nowSec * 2) + tx + ty) & 1];
@@ -820,138 +855,84 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           tiles[y * N + x] = t;
         }
       }
-      // 地噪里的零散水坑改成沙地，水只留给河
+      // 噪声水坑改沙地，水只留给河
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.WATER || tiles[i] === T.DEEP) tiles[i] = T.SAND;
-      // 河流（横贯原野北部，宽 7 格，村北 20 多格）
+      // 高海拔升级成山（可攀爬）
+      for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.STONE) tiles[i] = T.MOUNTAIN;
+      const C = CENTER_T;
+      // 河（村北）
       for (let x = 2; x < N - 2; x++) {
-        const cy = Math.round(345 + 25 * Math.sin(x * 0.02) + 10 * Math.sin(x * 0.05 + 1.3));
-        for (let d = -3; d <= 3; d++) {
-          const ty = cy + d;
-          if (ty < 1 || ty >= N - 1) continue;
-          if (Math.abs(d) <= 2) tiles[ty * N + x] = T.WATER;
-          else tiles[ty * N + x] = T.WATER;
-        }
+        const cy = Math.round(C - 155 + 30 * Math.sin(x * 0.02) + 12 * Math.sin(x * 0.05 + 1.3));
+        for (let d = -4; d <= 4; d++) { const ty = cy + d; if (ty < 1 || ty >= N - 1) continue; tiles[ty * N + x] = T.WATER; }
       }
+      const put = (dx, dy, t) => { const x = C + dx, y = C + dy; if (x > 0 && y > 0 && x < N - 1 && y < N - 1) tiles[y * N + x] = t; };
+      // 村子平地
       for (let dy = -16; dy <= 16; dy++) for (let dx = -16; dx <= 16; dx++) {
-        const tx = CENTER_T + dx, ty = CENTER_T + dy;
-        if (tx < 1 || ty < 1 || tx >= N - 1 || ty >= N - 1) continue;
-        const h = (Math.sin(tx * 12.9898 + ty * 78.233) * 43758.5453) % 1;
-        tiles[ty * N + tx] = Math.abs(h) > 0.72 ? T.FLOWER : T.GRASS;
+        const h = (Math.sin((C + dx) * 12.9898 + (C + dy) * 78.233) * 43758.5453) % 1;
+        put(dx, dy, Math.abs(h) > 0.72 ? T.FLOWER : T.GRASS);
       }
-      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) tiles[(CENTER_T + dy) * N + (CENTER_T + dx)] = T.PATH;
-      for (let y = 392; y <= 395; y++) for (let x = 395; x <= 398; x++) tiles[y * N + x] = (y === 395 && (x === 396 || x === 397)) ? T.HOUSE_DOOR : T.HOUSE_WALL;
-      for (let y = 396; y <= 398; y++) { tiles[y * N + 396] = T.PATH; tiles[y * N + 397] = T.PATH; }
-      for (let y = 392; y <= 394; y++) for (let x = 405; x <= 407; x++) tiles[y * N + x] = T.WATER;
-      for (const [x, y] of [[391,395],[391,396],[409,393],[409,394],[394,408],[407,407]]) tiles[y * N + x] = T.TREE;
-      for (const [x, y] of [[404,408],[394,408],[408,394],[392,398],[409,398],[394,405],[402,404],[398,405],[406,403]]) tiles[y * N + x] = T.GRASS;
-      for (let y = 397; y <= 402; y++) for (let x = 433; x <= 440; x++) tiles[y * N + x] = T.STONE;
-      for (let y = 399; y <= 400; y++) for (let x = 436; x <= 437; x++) tiles[y * N + x] = T.CAVE_EXIT;
-      for (let x = 405; x <= 432; x++) {
-        const off = Math.round(Math.sin(x * 0.4) * 2);
-        for (const y of [400 + off]) { const cur = tiles[y * N + x]; if (cur !== T.WATER && cur !== T.DEEP) tiles[y * N + x] = T.PATH; }
-      }
-      const rand = mulberry32(s ^ 0x51ed270b), walkable = new Set([T.GRASS, T.FLOWER, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
-      const chests = []; let tries = 0;
-      while (chests.length < 14 && tries < 5000) {
-        tries++;
-        const tx = 40 + Math.floor(rand() * (N - 80)), ty = 40 + Math.floor(rand() * (N - 80));
-        if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 28) continue;
-        if (Math.abs(tx - CENTER_T) < 4 || Math.abs(ty - CENTER_T) < 4) continue;
-        if (!walkable.has(tiles[ty * N + tx])) continue;
-        chests.push({ id: "wc_" + chests.length, x: tx * TILE + 16, y: ty * TILE + 16, gold: 30 + Math.floor(rand() * 50), item: rand() < 0.45 ? "potion" : (rand() < 0.6 ? "food" : "key"), qty: 1 });
-      }
-      const pickups = []; tries = 0;
-      while (pickups.length < 26 && tries < 5000) {
-        tries++;
-        const tx = 30 + Math.floor(rand() * (N - 60)), ty = 30 + Math.floor(rand() * (N - 60));
-        if (Math.hypot(tx - CENTER_T, ty - CENTER_T) < 10) continue;
-        if (!walkable.has(tiles[ty * N + tx])) continue;
-        const kr = rand();
-        const kind = kr < 0.58 ? "coin" : (kr < 0.82 ? "bread" : "shard");
-        pickups.push({ id: "wp_" + pickups.length, x: tx * TILE + 16, y: ty * TILE + 16, kind, qty: kind === "coin" ? 8 + Math.floor(rand() * 15) : 1 });
-      }
-      const mm = makeCanvas(100, 100), mctx = mm.getContext("2d");
-      const colors = { [T.DEEP]:"#12356b",[T.WATER]:"#1e5aa8",[T.SAND]:"#c2a370",[T.GRASS]:"#3b7a57",[T.FLOWER]:"#4e9a6b",[T.PATH]:"#8a5a36",[T.BRIDGE]:"#b88352",[T.STONE]:"#64748b",[T.TREE]:"#1f6f43",[T.HOUSE_WALL]:"#d97706",[T.HOUSE_DOOR]:"#fbbf24",[T.CAVE_EXIT]:"#a855f7" };
-      for (let my = 0; my < 100; my++) for (let mx = 0; mx < 100; mx++) { const t = tiles[Math.min(N - 1, my * 8) * N + Math.min(N - 1, mx * 8)]; mctx.fillStyle = colors[t] || "#3b7a57"; mctx.fillRect(mx, my, 1, 1); }
-      // 中央广场：石板路圆盘
-      for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
-        if (Math.hypot(dx, dy) <= 6.5) {
-          const x = CENTER_T + dx, y = CENTER_T + dy;
-          if (x > 0 && y > 0 && x < N - 1 && y < N - 1) tiles[y * N + x] = T.PLAZA;
-        }
-      }
-      // 广场通往四方的石板路
-      for (let i = -10; i <= 10; i++) {
-        for (const [x, y] of [[CENTER_T + i, CENTER_T - 6], [CENTER_T + i, CENTER_T + 6], [CENTER_T - 6, CENTER_T + i], [CENTER_T + 6, CENTER_T + i]]) {
-          if (x > 0 && y > 0 && x < N - 1 && y < N - 1 && tiles[y * N + x] !== T.WATER) tiles[y * N + x] = T.PLAZA;
-        }
-      }
-      // 出生村：住宅 + 杂货铺 + 武器店 + 厨房
+      // 肥鱼小屋（4 格宽 4 格高，门朝南）
+      for (let y = -8; y <= -5; y++) for (let x = -5; x <= -2; x++) put(x, y, (y === -8) ? T.ROOF : ((y === -5 && (x === -4 || x === -3)) ? T.HOUSE_DOOR : T.HOUSE_WALL));
+      for (let y = -4; y <= -2; y++) { put(-4, y, T.PATH); put(-3, y, T.PATH); }
+      // 水塘
+      for (let y = -8; y <= -6; y++) for (let x = 5; x <= 7; x++) put(x, y, T.WATER);
+      // 树
+      for (const [x, y] of [[-9,-5],[-9,-4],[9,-7],[9,-6],[-6,8],[7,7]]) put(x, y, T.TREE);
+      for (const [x, y] of [[4,8],[-6,8],[8,-6],[-8,-2],[9,-2],[-6,5],[2,4],[-2,5],[6,3]]) put(x, y, T.GRASS);
+      // 矿洞入口
+      for (let y = -3; y <= 2; y++) for (let x = 33; x <= 40; x++) put(x, y, T.STONE);
+      for (let y = -1; y <= 0; y++) for (let x = 36; x <= 37; x++) put(x, y, T.CAVE_EXIT);
+      for (let x = 5; x <= 32; x++) { const off = Math.round(Math.sin(x * 0.4) * 2); if (Math.abs(off) <= 2) put(x, off, T.PATH); }
+      // 中央广场（只留圆盘 + 四条短石板）
+      for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) if (Math.hypot(dx, dy) <= 6.5) put(dx, dy, T.PLAZA);
+      for (let i = 7; i <= 10; i++) { put(i, 0, T.PLAZA); put(-i, 0, T.PLAZA); put(0, i, T.PLAZA); put(0, -i, T.PLAZA); }
+      // 出生村建筑：大小不一，全部带斜屋顶
       const vBuild = [
-        { x: 391, y: 403, w: 5, h: 4, name: "鲸鱼村杂货铺" },
-        { x: 407, y: 393, w: 4, h: 5, name: "村舍" },
-        { x: 405, y: 407, w: 3, h: 3, name: "村舍" },
-        { x: 414, y: 400, w: 6, h: 4, name: "武器店" },
-        { x: 380, y: 401, w: 5, h: 5, name: "厨房" }
+        { x: -9, y: 3, w: 5, h: 4, name: "杂货铺", wall: T.HOUSE_WALL },
+        { x: 7, y: -7, w: 4, h: 5, name: "村舍", wall: T.HOUSE_WALL },
+        { x: 5, y: 7, w: 3, h: 3, name: "村舍", wall: T.HOUSE_WALL },
+        { x: 14, y: 0, w: 6, h: 4, name: "铁匠铺", wall: T.HOUSE_WALL },
+        { x: -22, y: 0, w: 6, h: 5, name: "餐厅", wall: T.TEMPLE_WALL },
+        { x: 10, y: -10, w: 5, h: 5, name: "石神庙", wall: T.TEMPLE_WALL },
+        { x: -12, y: -10, w: 5, h: 4, name: "冒险家协会", wall: T.HOUSE_WALL }
       ];
       for (const b of vBuild) {
         for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
-          if (y === b.y) tiles[y * N + x] = T.ROOF;
-          else if (y === b.y + b.h - 1 && x === b.x + 1) tiles[y * N + x] = T.HOUSE_DOOR;
-          else tiles[y * N + x] = T.HOUSE_WALL;
+          if (y === b.y) put(x, y, T.ROOF);
+          else if (y === b.y + b.h - 1 && x === b.x + 1 && b.name !== "石神庙") put(x, y, T.HOUSE_DOOR);
+          else put(x, y, b.wall);
         }
       }
-      // 通往各居民点的小路（带一点拐弯）
-      for (const [sx, sy] of [[150,150],[650,150],[150,650],[650,650]]) {
-        let x = CENTER_T, y = CENTER_T;
-        const stepX = sx > x ? 1 : -1, stepY = sy > y ? 1 : -1;
-        while (Math.abs(x - sx) > 2) {
-          const j = Math.round(Math.sin(x * 0.3 + y * 0.7) * 5);
-          for (let k = -1; k <= 1; k++) {
-            const xx = x, yy = clamp(y + j + k, 2, N - 3);
-            if (tiles[yy * N + xx] !== T.WATER && tiles[yy * N + xx] !== T.DEEP && tiles[yy * N + xx] !== T.HOUSE_WALL) tiles[yy * N + xx] = T.PATH;
-          }
-          x += stepX * 2;
-        }
-        y = clamp(y + Math.round(Math.sin(x * 0.3 + y * 0.7) * 5), 2, N - 3);
-        while (Math.abs(y - sy) > 2) {
-          for (let k = -1; k <= 1; k++) {
-            const xx = clamp(x + Math.round(Math.sin(y * 0.25 + x * 0.5) * 4) + k, 2, N - 3);
-            if (tiles[y * N + xx] !== T.WATER && tiles[y * N + xx] !== T.DEEP && tiles[y * N + xx] !== T.HOUSE_WALL) tiles[y * N + xx] = T.PATH;
-          }
-          y += stepY * 2;
-        }
-      }
-      // 林间小径：沿等高线似的细路
+      // 石神庙入口（南墙中间留门）
+      put(12, -6, T.HOUSE_DOOR);
+      // 林间小径
       for (let y = 30; y < N - 30; y++) for (let x = 30; x < N - 30; x++) {
         const cur = tiles[y * N + x];
         if (cur !== T.GRASS && cur !== T.TREE_SMALL && cur !== T.FLOWER) continue;
         const rr = Math.abs(detailNoise.noise2D(x * 0.025 + 17, y * 0.025 + 5));
         if (rr < 0.022) tiles[y * N + x] = T.PATH;
       }
-      // 散落的居民点：清空地、盖房子和商店
+      // 散落的居民点（住宅 + 商店 + 餐厅 + 铁匠铺）
       const settlements = [];
-      const settleSpots = [[150,150,"渔湾村"],[650,150,"矿北村"],[150,650,"林脚村"],[650,650,"东港村"]];
+      const settleSpots = [[180,180,"渔湾村"],[820,180,"矿北村"],[180,820,"林脚村"],[820,820,"东港村"],[512,150,"北岭镇"],[512,880,"南岸镇"]];
       for (const [sx, sy, sname] of settleSpots) {
-        for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+        for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) {
           const x = sx + dx, y = sy + dy;
           if (x < 2 || y < 2 || x >= N - 2 || y >= N - 2) continue;
-          tiles[y * N + x] = (Math.abs(dx) <= 1 || Math.abs(dy) <= 1) && (Math.abs(dx) <= 5 && Math.abs(dy) <= 5) ? T.PATH : T.GRASS;
+          tiles[y * N + x] = (Math.abs(dx) <= 1 || Math.abs(dy) <= 1) ? T.PATH : T.GRASS;
         }
-        // 一间住宅（大小轮换 + 屋顶）
+        const mk = (bx, by, w, h, wall) => {
+          for (let y = by; y < by + h; y++) for (let x = bx; x < bx + w; x++) {
+            if (y === by) tiles[y * N + x] = T.ROOF;
+            else tiles[y * N + x] = (y === by + h - 1 && x === bx + 1) ? T.HOUSE_DOOR : wall;
+          }
+        };
         const hw = 3 + ((sx / 10) % 3), hh = 3 + ((sy / 10) % 3);
-        const hx = sx - 2 - hw, hy = sy - 2 - hh;
-        for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) {
-          if (y === hy) tiles[y * N + x] = T.ROOF;
-          else tiles[y * N + x] = (y === hy + hh - 1 && x === hx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
-        }
-        // 一家商店（5x4 + 屋顶）
-        const shx = sx + 1, shy = sy - 3;
-        for (let y = shy; y < shy + 4; y++) for (let x = shx; x < shx + 5; x++) {
-          if (y === shy) tiles[y * N + x] = T.ROOF;
-          else tiles[y * N + x] = (y === shy + 3 && x === shx + 1) ? T.HOUSE_DOOR : T.HOUSE_WALL;
-        }
-        settlements.push({ name: sname, tx: sx, ty: sy, house: { x: hx + 1, y: hy + 4 }, shop: { x: shx + 1, y: shy + 4 } });
+        mk(sx - 2 - hw, sy - 2 - hh, hw, hh, T.HOUSE_WALL);
+        mk(sx + 1, sy - 3, 5, 4, T.HOUSE_WALL);       // 商店
+        mk(sx - 14, sy + 2, 5, 4, T.TEMPLE_WALL);     // 餐厅（石砖）
+        mk(sx + 4, sy + 4, 5, 4, T.HOUSE_WALL);       // 铁匠铺
+        settlements.push({ name: sname, tx: sx, ty: sy, house: { x: sx - 2 - hw + 1, y: sy - 2 - hh + hh }, shop: { x: sx + 1 + 1, y: sy - 3 + 4 }, rest: { x: sx - 14 + 1, y: sy + 2 + 4 }, forge: { x: sx + 4 + 1, y: sy + 4 + 4 } });
       }
       // 整张地图散开的锚点与石碑
       const walk = new Set([T.GRASS, T.FLOWER, T.PATH, T.SAND, T.STONE, T.TREE_SMALL, T.PLAZA]);
@@ -965,12 +946,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         return { x: tx * TILE + 16, y: ty * TILE + 16 };
       };
       const wps = [], steles = [];
-      for (let gx = 100; gx < N; gx += 200) for (let gy = 100; gy < N; gy += 200) {
-        if (Math.abs(gx - 400) < 30 && Math.abs(gy - 400) < 30) continue;
+      for (let gx = 128; gx < N; gx += 256) for (let gy = 128; gy < N; gy += 256) {
+        if (Math.abs(gx - CENTER_T) < 30 && Math.abs(gy - CENTER_T) < 30) continue;
         const pos = snap(gx, gy);
         wps.push({ id: "tp_" + gx + "_" + gy, name: "锚点(" + gx + "," + gy + ")", x: pos.x, y: pos.y });
       }
-      for (const [sx, sy] of [[50,50],[750,50],[50,750],[750,750],[400,60],[400,740],[60,400],[740,400]]) {
+      for (const [sx, sy] of [[60,60],[N-60,60],[60,N-60],[N-60,N-60],[CENTER_T,70],[CENTER_T,N-70],[70,CENTER_T],[N-70,CENTER_T]]) {
         const pos = snap(sx, sy);
         steles.push({ id: "st_" + sx + "_" + sy, name: "鲸愿石碑", x: pos.x, y: pos.y });
       }
@@ -989,18 +970,23 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       chests.forEach(relocate); pickups.forEach(relocate);
       this.tiles = tiles; this.minimap = mm; this.worldChests = chests; this.worldPickups = pickups;
       this.worldWaypoints = wps; this.worldSteles = steles; this.settlements = settlements;
+      const vp = (dx, dy) => ({ x: (CENTER_T + dx) * TILE + 16, y: (CENTER_T + dy) * TILE + 16 });
       const wNpcs = [
-        { id: "shop_village", name: "鲸鱼村·杂货商", x: 393 * TILE + 16, y: 409 * TILE + 16, role: "shop", sprite: "merchant" },
-        { id: "villager_v1", name: "街坊·小鳍", x: 409 * TILE + 16, y: 399 * TILE + 16, role: "villager", sprite: "elder" },
-        { id: "villager_v2", name: "街坊·老鳞", x: 407 * TILE + 16, y: 411 * TILE + 16, role: "villager", sprite: "guard" },
-        { id: "villager_v3", name: "街坊·小贝", x: 401 * TILE + 16, y: 405 * TILE + 16, role: "villager", sprite: "elder" },
-        { id: "weapon_village", name: "武器店·铁锤", x: 416 * TILE + 16, y: 406 * TILE + 16, role: "weapon_shop", sprite: "guard" },
-        { id: "kitchen_village", name: "厨房·汤勺", x: 382 * TILE + 16, y: 406 * TILE + 16, role: "kitchen", sprite: "merchant" },
-        { id: "villager_v4", name: "街坊·小潮", x: 404 * TILE + 16, y: 408 * TILE + 16, role: "villager", sprite: "elder" }
+        { id: "shop_village", name: "杂货铺·小螺", ...vp(-8, 8), role: "shop", sprite: "merchant" },
+        { id: "villager_v1", name: "街坊·小鳍", ...vp(9, -1), role: "villager", sprite: "elder" },
+        { id: "villager_v2", name: "街坊·老鳞", ...vp(7, 11), role: "villager", sprite: "guard" },
+        { id: "villager_v3", name: "街坊·小贝", ...vp(1, 5), role: "villager", sprite: "elder" },
+        { id: "weapon_village", name: "铁匠铺·铁锤", ...vp(15, 5), role: "weapon_shop", sprite: "guard" },
+        { id: "kitchen_village", name: "餐厅·汤勺", ...vp(-21, 6), role: "kitchen", sprite: "merchant" },
+        { id: "villager_v4", name: "街坊·小潮", ...vp(4, 8), role: "villager", sprite: "elder" },
+        { id: "temple_village", name: "石神庙·祭司", ...vp(12, -5), role: "temple", sprite: "elder" },
+        { id: "guild_village", name: "冒险家协会·干事", ...vp(-11, -5), role: "guild", sprite: "guard" }
       ];
       for (const st of settlements) {
         wNpcs.push({ id: "shop_" + st.name, name: st.name + "·杂货商", x: st.shop.x * TILE + 16, y: (st.shop.y + 1) * TILE + 16, role: "shop", sprite: "merchant" });
         wNpcs.push({ id: "villager_" + st.name, name: st.name + "·居民", x: st.house.x * TILE + 16, y: (st.house.y + 1) * TILE + 16, role: "villager", sprite: "elder", tx: st.tx, ty: st.ty, sname: st.name });
+        wNpcs.push({ id: "rest_" + st.name, name: st.name + "·餐厅老板", x: st.rest.x * TILE + 16, y: (st.rest.y + 1) * TILE + 16, role: "kitchen", sprite: "merchant" });
+        wNpcs.push({ id: "forge_" + st.name, name: st.name + "·铁匠", x: st.forge.x * TILE + 16, y: (st.forge.y + 1) * TILE + 16, role: "weapon_shop", sprite: "guard" });
       }
       this.worldNpcs = wNpcs;
       this.cache[s] = { tiles, minimap: mm, worldChests: chests, worldPickups: pickups, worldWaypoints: wps, worldSteles: steles, settlements, worldNpcs: wNpcs };
@@ -1008,17 +994,25 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     tileAt(tx, ty) { if (!this.tiles || tx < 0 || ty < 0 || tx >= WORLD_T || ty >= WORLD_T) return T.DEEP; return this.tiles[ty * WORLD_T + tx]; }
   };
   function buildHouseGrid() {
-    const w = 13, h = 11, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
+    const w = 9, h = 7, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
     for (let x = 0; x < w; x++) { g[0][x] = T.INDOOR_WALL; g[h - 1][x] = T.INDOOR_WALL; }
     for (let y = 0; y < h; y++) { g[y][0] = T.INDOOR_WALL; g[y][w - 1] = T.INDOOR_WALL; }
-    g[h - 1][6] = T.HOUSE_DOOR;
-    g[3][3] = T.TABLE; g[3][4] = T.TABLE; g[4][3] = T.TABLE; g[4][4] = T.TABLE;
-    g[3][9] = T.BED; g[3][10] = T.BED; g[4][9] = T.BED; g[4][10] = T.BED;
-    // 右上角上锁的小房间
-    for (let x = 7; x <= 11; x++) { g[2][x] = T.INDOOR_WALL; g[5][x] = T.INDOOR_WALL; }
-    for (let y = 2; y <= 5; y++) { g[y][7] = T.INDOOR_WALL; g[y][11] = T.INDOOR_WALL; }
-    for (let y = 3; y <= 4; y++) for (let x = 8; x <= 10; x++) g[y][x] = T.INDOOR_FLOOR;
-    g[5][9] = T.LOCKED_DOOR;
+    g[h - 1][4] = T.HOUSE_DOOR;
+    g[2][2] = T.TABLE; g[3][2] = T.TABLE; g[2][3] = T.TABLE;
+    // 右上角上锁的小储藏间（1 格宽）
+    g[1][5] = T.INDOOR_WALL; g[1][6] = T.INDOOR_WALL; g[1][7] = T.INDOOR_WALL;
+    g[2][5] = T.INDOOR_WALL; g[2][7] = T.INDOOR_WALL;
+    g[3][5] = T.INDOOR_WALL; g[3][6] = T.LOCKED_DOOR; g[3][7] = T.INDOOR_WALL;
+    g[2][6] = T.INDOOR_FLOOR;
+    g[2][2] = T.TABLE; g[3][2] = T.TABLE; g[2][3] = T.TABLE;
+    return g;
+  }
+  function buildTempleGrid() {
+    const w = 16, h = 14, g = Array.from({ length: h }, () => Array(w).fill(T.TEMPLE_FLOOR));
+    for (let x = 0; x < w; x++) { g[0][x] = T.TEMPLE_WALL; g[h - 1][x] = T.TEMPLE_WALL; }
+    for (let y = 0; y < h; y++) { g[y][0] = T.TEMPLE_WALL; g[y][w - 1] = T.TEMPLE_WALL; }
+    g[h - 1][7] = T.HOUSE_DOOR; g[h - 1][8] = T.HOUSE_DOOR;
+    for (const [x, y] of [[3,3],[4,3],[11,3],[12,3],[3,9],[4,9],[11,9],[12,9]]) g[y][x] = T.TEMPLE_WALL;
     return g;
   }
   function buildCaveGrid() {
@@ -1032,48 +1026,56 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   const Maps = {
     defs: {}, currentId: "overworld",
     init() {
+      const C = CENTER_T;
       this.defs.overworld = {
         id: "overworld", name: "鲸鱼原野", w: WORLD_T, h: WORLD_T, procedural: true,
         portals: [
-          { x: 396 * TILE, y: 395 * TILE, w: TILE * 2, h: TILE, to: "house", tx: 6 * TILE + 16, ty: 8 * TILE + 16 },
-          { x: 436 * TILE, y: 399 * TILE, w: TILE * 2, h: TILE * 2, to: "cave", tx: 9 * TILE + 16, ty: 13 * TILE + 16 }
+          { x: (C - 4) * TILE, y: (C - 5) * TILE, w: TILE * 2, h: TILE, to: "house", tx: 4 * TILE + 16, ty: 5 * TILE + 16 },
+          { x: (C + 36) * TILE, y: (C - 1) * TILE, w: TILE * 2, h: TILE * 2, to: "cave", tx: 9 * TILE + 16, ty: 13 * TILE + 16 },
+          { x: (C + 12) * TILE, y: (C - 6) * TILE, w: TILE, h: TILE, to: "temple", tx: 7 * TILE + 16, ty: 12 * TILE + 16 }
         ],
         npcs: [
-          { id: "elder", name: "村长老·鲸伯", x: 396 * TILE + 16, y: 402 * TILE + 16 },
-          { id: "merchant", name: "杂货商·小螺", x: 405 * TILE + 16, y: 402 * TILE + 16 },
-          { id: "guard", name: "守卫·鳍叔", x: 402 * TILE + 16, y: 396 * TILE + 16 }
+          { id: "elder", name: "村长老·鲸伯", x: (C - 4) * TILE + 16, y: (C + 2) * TILE + 16 },
+          { id: "merchant", name: "杂货商·小螺", x: (C - 8) * TILE + 16, y: (C + 7.6) * TILE },
+          { id: "guard", name: "守卫·鳍叔", x: (C + 2) * TILE + 16, y: (C - 4) * TILE + 16 }
         ],
         chests: [
-          { id: "ow_c1", x: 392 * TILE + 16, y: 398 * TILE + 16, gold: 35, item: "key", qty: 1 },
-          { id: "ow_c2", x: 409 * TILE + 16, y: 398 * TILE + 16, gold: 50, item: "potion", qty: 2 },
-          { id: "ow_c3", x: 394 * TILE + 16, y: 405 * TILE + 16, gold: 40, item: "food", qty: 2 }
+          { id: "ow_c1", x: (C - 12) * TILE + 16, y: (C + 12) * TILE + 16, gold: 35, item: "key", qty: 1 },
+          { id: "ow_c2", x: (C + 12) * TILE + 16, y: (C - 12) * TILE + 16, gold: 50, item: "potion", qty: 2 },
+          { id: "ow_c3", x: (C - 14) * TILE + 16, y: (C - 12) * TILE + 16, gold: 40, item: "food", qty: 2 }
         ],
-        steles: [{ id: "st_village", name: "鲸愿石碑", x: 403 * TILE + 16, y: 405 * TILE + 16 }],
+        steles: [{ id: "st_village", name: "鲸愿石碑", x: (C + 4) * TILE + 16, y: (C + 4) * TILE + 16 }],
         waypoints: [
-          { id: "tp_village", name: "村口锚点", x: 397 * TILE + 16, y: 404 * TILE + 16 },
-          { id: "tp_cave", name: "矿洞口锚点", x: 434 * TILE + 16, y: 401 * TILE + 16 },
-          { id: "tp_north", name: "河岸锚点", x: 400 * TILE + 16, y: 382 * TILE + 16 }
+          { id: "tp_village", name: "村口锚点", x: (C - 1) * TILE + 16, y: (C + 7) * TILE + 16 },
+          { id: "tp_cave", name: "矿洞口锚点", x: (C + 36) * TILE + 16, y: (C + 2) * TILE + 16 },
+          { id: "tp_north", name: "河岸锚点", x: C * TILE + 16, y: (C - 148) * TILE + 16 }
         ],
         pickups: [
-          { id: "ow_p1", x: 402 * TILE + 16, y: 404 * TILE + 16, kind: "coin", qty: 12 },
-          { id: "ow_p2", x: 398 * TILE + 16, y: 405 * TILE + 16, kind: "bread", qty: 1 },
-          { id: "ow_p3", x: 406 * TILE + 16, y: 403 * TILE + 16, kind: "coin", qty: 18 }
+          { id: "ow_p1", x: (C + 2) * TILE + 16, y: (C + 4) * TILE + 16, kind: "coin", qty: 12 },
+          { id: "ow_p2", x: (C - 2) * TILE + 16, y: (C + 5) * TILE + 16, kind: "bread", qty: 1 },
+          { id: "ow_p3", x: (C + 6) * TILE + 16, y: (C + 3) * TILE + 16, kind: "coin", qty: 18 }
         ]
       };
       this.defs.house = {
-        id: "house", name: "肥鱼小屋", w: 13, h: 11, tileSize: TILE, grid: buildHouseGrid(),
-        portals: [{ x: 6 * TILE, y: 10 * TILE, w: TILE, h: TILE, to: "overworld", tx: 397 * TILE + 16, ty: 397 * TILE + 16 }],
+        id: "house", name: "肥鱼小屋", w: 9, h: 7, tileSize: TILE, grid: buildHouseGrid(),
+        portals: [{ x: 4 * TILE, y: 6 * TILE, w: TILE, h: TILE, to: "overworld", tx: (C - 4) * TILE + 16, ty: (C - 4) * TILE + 16 }],
         npcs: [],
-        chests: [{ id: "house_c1", x: 8 * TILE + 16, y: 3 * TILE + 16, gold: 60, item: "fish", qty: 2 }],
-        pickups: [{ id: "house_p1", x: 10 * TILE + 16, y: 3 * TILE + 16, kind: "coin", qty: 20 }],
-        waypoints: [], clueTable: { x: 3 * TILE + 16, y: 4 * TILE + 16 }
+        chests: [{ id: "house_c1", x: 6 * TILE + 16, y: 2 * TILE + 16, gold: 60, item: "fish", qty: 2, lockedRoom: true }],
+        pickups: [{ id: "house_p1", x: 7 * TILE + 16, y: 3 * TILE + 16, kind: "coin", qty: 20 }],
+        waypoints: [], steles: [], clueTable: { x: 2 * TILE + 16, y: 2 * TILE + 16 }
       };
       this.defs.cave = {
         id: "cave", name: "回声矿洞", w: 20, h: 16, tileSize: TILE, grid: buildCaveGrid(), dark: true,
-        portals: [{ x: 9 * TILE, y: 15 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: 436 * TILE + 32, ty: 403 * TILE }],
+        portals: [{ x: 9 * TILE, y: 15 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: (C + 36) * TILE + 32, ty: (C + 3) * TILE }],
         npcs: [],
         chests: [{ id: "cave_c1", x: 16 * TILE + 16, y: 4 * TILE + 16, gold: 80, item: "potion", qty: 2 }],
         pickups: [{ id: "cave_p1", x: 4 * TILE + 16, y: 8 * TILE + 16, kind: "coin", qty: 25 }], waypoints: [], steles: []
+      };
+      this.defs.temple = {
+        id: "temple", name: "石神庙", w: 16, h: 14, tileSize: TILE, grid: buildTempleGrid(), dark: true,
+        portals: [{ x: 7 * TILE, y: 13 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: (C + 12) * TILE + 16, ty: (C - 4) * TILE + 16 }],
+        npcs: [], steles: [], waypoints: [],
+        chests: [], pickups: []
       };
     },
     current() { return this.defs[this.currentId] || this.defs.overworld; },
@@ -1135,7 +1137,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
   };
   const DIGITS = { "0":["111","101","101","101","111"],"1":["010","110","010","010","111"],"2":["111","001","111","100","111"],"3":["111","001","111","001","111"],"4":["101","101","111","001","001"],"5":["111","100","111","001","111"],"6":["111","100","111","101","111"],"7":["111","001","010","010","010"],"8":["111","101","111","101","111"],"9":["111","101","111","001","111"],"-":["000","000","111","000","000"],"+":["000","010","111","010","000"] };
   function makeMonster(id, type, x, y, mapId) {
-    const base = { slime:{ hp:26, atk:6, speed:32, gold:9, name:"史莱姆" }, bat:{ hp:20, atk:8, speed:56, gold:11, name:"蝙蝠" }, skeleton:{ hp:48, atk:13, speed:36, gold:22, name:"骷髅" } }[type] || { hp:26, atk:6, speed:32, gold:9, name:"史莱姆" };
+    const base = { slime:{ hp:70, atk:15, speed:36, gold:16, name:"史莱姆" }, bat:{ hp:56, atk:20, speed:60, gold:22, name:"蝙蝠" }, skeleton:{ hp:130, atk:32, speed:40, gold:44, name:"骷髅" }, treant:{ hp:190, atk:26, speed:26, gold:55, name:"树妖" }, imp:{ hp:95, atk:28, speed:52, gold:34, name:"火灵" } }[type] || { hp:70, atk:15, speed:36, gold:16, name:"史莱姆" };
     let name = base.name, spriteKey = type, element = null, horned = false, maxHp = base.hp;
     const keys = Object.keys(SLIME_ELEMENTS);
     element = keys[Math.floor(Math.random() * keys.length)];
@@ -1187,6 +1189,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         this.monsters.push(makeMonster("cv_b1", "bat", 6 * TILE + 16, 4 * TILE + 16, map.id));
         this.monsters.push(makeMonster("cv_s1", "skeleton", 13 * TILE + 16, 6 * TILE + 16, map.id));
         this.monsters.push(makeMonster("cv_s2", "skeleton", 15 * TILE + 16, 10 * TILE + 16, map.id));
+      } else if (map.id === "temple") {
+        this.monsters.push(makeMonster("tm_s1", "slime", 4 * TILE + 16, 4 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("tm_s2", "slime", 11 * TILE + 16, 4 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("tm_b1", "bat", 8 * TILE + 16, 3 * TILE + 16, map.id));
+        this.monsters.push(makeMonster("tm_k1", "skeleton", 8 * TILE + 16, 8 * TILE + 16, map.id));
+        Save.data.flags.templeBoss = false;
+        Save.data.flags.templeCleared = Save.data.flags.templeCleared || false;
       }
     },
     addParticle(x, y, color, count) {
@@ -1257,6 +1266,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           }
         }
         Renderer.shake(2, 0.1);
+        if (Math.random() < 0.12) { d.inventory.core = (d.inventory.core || 0) + 1; this.addFloat("元素核心+1", m.x, m.y - 56, "#c084fc"); }
       }
       m.hp -= total; m.flash = 0.14;
       this.addParticle(m.x, m.y - 10, step === 2 ? "#fde047" : "#e0f2fe", step === 2 ? 12 : 6);
@@ -1301,6 +1311,27 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.monsters.push(makeMonster("dyn_" + Date.now() + "_" + Math.floor(Math.random() * 9999), type, sx, sy, map.id));
     },
     update(dt, map) {
+      if (map.id === "temple" && Save.data) {
+        const d = Save.data;
+        const alive = this.monsters.filter(m => m.alive);
+        if (!d.flags.templeBoss && alive.length === 0) {
+          d.flags.templeBoss = true;
+          const boss = makeMonster("temple_boss", "skeleton", 8 * TILE + 16, 5 * TILE + 16, map.id);
+          boss.name = "石像守卫"; boss.hp = boss.maxHp = 420; boss.atk = 38; boss.speed = 34; boss.gold = 150;
+          this.monsters.push(boss);
+          Renderer.shake(6, 0.4); AudioFX.play("up");
+          UI.showToast("石像守卫出现了！");
+        }
+        if (d.flags.templeBoss && !d.flags.templeCleared && !this.monsters.some(m => m.id === "temple_boss" && m.alive)) {
+          d.flags.templeCleared = true;
+          const tm = map;
+          if (!tm.chests.some(c => c.id === "temple_c")) {
+            tm.chests.push({ id: "temple_c", x: 8 * TILE + 16, y: 6 * TILE + 16, gold: 200, item: "core", qty: 3, special: true });
+          }
+          UI.showToast("石像守卫倒下了！神庙宝箱出现了");
+          Save.markDirty(); Save.saveNow(true);
+        }
+      }
       if (this.attackCd > 0) this.attackCd -= dt;
       if (this.attackAnim > 0) this.attackAnim -= dt;
       const d = Save.data;
@@ -1346,12 +1377,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
             m.hitCd = 1.0;
             let dmg = m.atk;
             if (Player.blocking && d.stamina > 0) {
-              dmg = Math.max(1, Math.round(dmg * 0.25));
-              d.stamina = clamp(d.stamina - 8, 0, d.maxStamina);
+              dmg = 0;
+              d.stamina = clamp(d.stamina - 4, 0, d.maxStamina);
               Player.invuln = 0.35;
               this.addFloat("格挡 -" + dmg, Player.x, Player.y - 30, "#93c5fd");
               AudioFX.play("block"); Renderer.shake(2, 0.1);
-              UI.showToast("盾牌格挡！仅受 " + dmg + " 伤害");
+              UI.showToast("盾牌格挡！伤害全免");
             } else {
               Player.invuln = 0.55; Player.hurtFlash = 0.25;
               this.addParticle(Player.x, Player.y - 10, "#ef4444", 8);
@@ -1361,7 +1392,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
             d.hp = clamp(d.hp - dmg, 0, d.maxHp);
             if (d.hp <= 0) {
               d.hp = Math.floor(d.maxHp * 0.5); d.gold = Math.max(0, d.gold - 5);
-              Player.x = 400 * TILE + 16; Player.y = 401 * TILE + 16;
+              Player.x = CENTER_T * TILE + 16; Player.y = (CENTER_T + 1) * TILE + 16;
               Maps.currentId = "overworld"; d.mapId = "overworld"; d.x = Player.x; d.y = Player.y;
               Combat.loadMapMonsters(Maps.current());
               UI.showToast("肥鱼倒下被救回村庄！损失5金币，永不结束");
@@ -1380,7 +1411,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     }
   };
   const Player = {
-    x: 400 * TILE + 16, y: 401 * TILE + 16, speed: 125, dir: "down", moving: false, animTime: 0,
+    x: CENTER_T * TILE + 16, y: (CENTER_T + 1) * TILE + 16, speed: 125, dir: "down", moving: false, animTime: 0,
     portalCooldown: 0, hurtFlash: 0, invuln: 0, blocking: false, comboStep: 0, comboTimer: 0, swimming: false,
     syncFromSave() {
       if (!Save.data) return;
@@ -1411,11 +1442,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (this.invuln > 0) this.invuln -= dt;
       if (this.comboTimer > 0) { this.comboTimer -= dt; if (this.comboTimer <= 0) { this.comboStep = 0; this.comboTimer = 0; } }
       const d = Save.data;
-      if (Input.blockHeld && d.stamina > 1) { this.blocking = true; d.stamina = clamp(d.stamina - dt * 5, 0, d.maxStamina); }
+      if (Input.blockHeld && d.stamina > 1) { this.blocking = true; d.stamina = clamp(d.stamina - dt * 3, 0, d.maxStamina); }
       else this.blocking = false;
       const mx = Input.moveX, my = Input.moveY, mag = Math.hypot(mx, my);
       const feetTile = Maps.tileAt(map, Math.floor(this.x / TILE), Math.floor((this.y + 2) / TILE));
       this.swimming = (feetTile === T.WATER || feetTile === T.DEEP);
+      const onMountain = feetTile === T.MOUNTAIN;
+      if (onMountain) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 3 : 1), 0, d.maxStamina);
       const running = this.swimming ? false : (this.blocking ? false : (mag > 0.78 || Input.runHeld));
       this.running = running && mag > 0.08;
       if (this.swimming) d.stamina = clamp(d.stamina - dt * (mag > 0.08 ? 3 : 1.2), 0, d.maxStamina);
@@ -1423,6 +1456,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const nxv = mx / Math.max(1, mag), nyv = my / Math.max(1, mag);
         let slow = this.running ? 1.55 : 1;
         if (this.swimming) slow = 0.55;
+        if (onMountain) slow = 0.5;
         if (this.blocking) slow = 0.55; else if (d.stamina < 5) slow = 0.65;
         if (this.swimming && d.stamina <= 1) slow = 0.3;
         const dx = nxv * this.speed * slow * dt, dy = nyv * this.speed * slow * dt;
@@ -1589,6 +1623,47 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           <button type="button" id="wshop-bye" class="pix-btn danger" style="flex:1">离开</button></div>`, () => {
           $("wshop-open").addEventListener("click", () => Shop.open("neutral", true));
           $("wshop-bye").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
+      if (npc.role === "temple") {
+        this.currentNpc = npc;
+        const cost = 20, d2 = Save.data;
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">「石神在上。要来点祝福吗？」<br>当前生命 ${Math.ceil(d2.hp)}/${d2.maxHp}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button type="button" id="temple-heal" class="pix-btn green">回复满血（${cost}金）</button>
+            <button type="button" id="temple-bye" class="pix-btn danger">离开</button></div>`, () => {
+          $("temple-heal").addEventListener("click", () => {
+            if (d2.gold < cost) { UI.showToast("金币不够"); return; }
+            d2.gold -= cost; d2.hp = d2.maxHp; d2.stamina = d2.maxStamina;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("potion");
+            UI.showToast("神庙祝福：生命与体力回满"); UI.closeModal();
+          });
+          $("temple-bye").addEventListener("click", () => UI.closeModal());
+        });
+        return;
+      }
+      if (npc.role === "guild") {
+        this.currentNpc = npc;
+        const gd = Save.data;
+        const lvl = gd.level || 1;
+        const ranks = ["见习", "铜牌", "银牌", "金牌", "铂金", "钻石", "传说"];
+        const rk = ranks[Math.min(ranks.length - 1, Math.floor((lvl - 1) / 2))];
+        const canClaim = (gd.flags.guildClaimed || 0) < lvl;
+        UI.openModal(`<div class="modal-title">${npc.name}</div>
+          <div class="dlg-text">冒险等级：Lv.${lvl}（${rk}）<br>讨伐怪物、开宝箱、做主线都会涨冒险等级。<br>每升一级可来领一次奖励。</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button type="button" id="guild-claim" class="pix-btn gold">${canClaim ? "领取等级奖励" : "奖励已领"}</button>
+            <button type="button" id="guild-bye" class="pix-btn danger">离开</button></div>`, () => {
+          $("guild-claim").addEventListener("click", () => {
+            if ((gd.flags.guildClaimed || 0) >= lvl) { UI.showToast("奖励已经领过了"); return; }
+            gd.flags.guildClaimed = lvl;
+            const gold = 30 + lvl * 20; gd.gold += gold; gd.inventory.potion++;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
+            UI.showToast("冒险等级奖励：" + gold + "金币 + 1药水"); UI.closeModal();
+          });
+          $("guild-bye").addEventListener("click", () => UI.closeModal());
         });
         return;
       }
@@ -1887,6 +1962,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         Combat.addParticle(c.x, c.y - 12, "#fde047", 12); Combat.addFloat("+" + (c.gold || 0), c.x, c.y - 26, "#fde047"); if (Math.random() < 0.6) { d.artifacts.push(rollArtifact()); UI.showToast("开启宝箱！金币+" + (c.gold || 0) + "，掉落圣遗物！"); }
         if (Math.random() < 0.35) { d.inventory.key++; UI.showToast("宝箱里还有一把钥匙！"); }
         if (Math.random() < 0.4) { d.inventory.stamina = (d.inventory.stamina || 0) + 1; UI.showToast("宝箱里有一颗体力结晶！"); }
+        if (c.special) { d.artifacts.push(rollArtifact()); d.artifacts.push(rollArtifact()); d.inventory.core = (d.inventory.core || 0) + 2; UI.showToast("神庙宝箱：特殊材料到手！"); }
         Quest.onChestOpened(); Save.markDirty(); Save.saveNow(true); UI.updateHUD();
         AudioFX.play("chest"); UI.showToast("开启宝箱！金币+" + (c.gold || 0)); return;
       }
@@ -1921,15 +1997,21 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         return;
       }
       const crystals = d.inventory.stamina || 0;
+      d.flags.staminaUp = d.flags.staminaUp || 0;
+      const upN = d.flags.staminaUp;
+      const needCrystal = upN === 0 ? 3 : 5;
+      const needCore = upN >= 2 ? 1 : 0;
       Dialogue.choose("石碑亮着微光，上面刻着鲸鱼记号。要做点什么？", [
-        { label: "上交体力结晶（" + crystals + "/3）：体力上限+10、生命上限+5", run: () => {
-            if (crystals < 3) { UI.showToast("结晶不够，需要3个（当前" + crystals + "）"); return; }
+        { label: "上交：" + needCrystal + " 结晶" + (needCore ? " + " + needCore + " 元素核心" : "") + "（当前 " + crystals + " 结晶 / " + (d.inventory.core || 0) + " 核心）→ 体力上限+10", run: () => {
+            if (crystals < needCrystal || (d.inventory.core || 0) < needCore) { UI.showToast("材料不够，需要 " + needCrystal + " 结晶" + (needCore ? " 和 1 元素核心" : "")); return; }
             if (d.maxStamina >= 220) { UI.showToast("体力上限已到顶(220)"); return; }
-            d.inventory.stamina -= 3; d.maxStamina = clamp(d.maxStamina + 10, 0, 220);
+            d.inventory.stamina -= needCrystal; if (needCore) d.inventory.core -= needCore;
+            d.flags.staminaUp = upN + 1;
+            d.maxStamina = clamp(d.maxStamina + 10, 0, 220);
             d.maxHp = clamp(d.maxHp + 5, 0, 999); d.hp = d.maxHp; d.stamina = d.maxStamina;
             Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
             Combat.addParticle(st.x, st.y - 20, "#22d3ee", 18);
-            UI.showToast("石碑回应：体力上限+10，生命上限+5"); Dialogue.openStele();
+            UI.showToast("石碑回应：体力上限+10，生命上限+5（第" + (upN + 1) + "次）"); Dialogue.openStele();
           } },
         { label: "传送", run: () => { UI.closeModal(); Dialogue.openTeleport(); } },
         { label: "离开", run: () => UI.closeModal() }
@@ -1942,10 +2024,22 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (Maps.tileAt(map, ptx + dx, pty + dy) === T.HOUSE_DOOR) {
           AudioFX.play("hit");
           Combat.addParticle((ptx + dx) * TILE + 16, (pty + dy) * TILE + 12, "#fde047", 8);
-          Dialogue.playScript([
-            { who: "屋里", text: "（门里传来脚步声）谁啊？" },
-            { who: "屋里", text: "「门没锁，推一下就开——不过主人在忙，别乱翻东西。」" }
-          ], () => UI.showToast("敲了敲门"));
+          const roll = Math.random();
+          if (roll < 0.35) {
+            // 门开了：送点小东西
+            Dialogue.playScript([
+              { who: "屋里", text: "（门吱呀一声开了）" },
+              { who: "屋里", text: "「进来坐坐吧——拿着，路上用。」" }
+            ], () => {
+              const gift = Math.random() < 0.5 ? "potion" : "food";
+              d.inventory[gift] = (d.inventory[gift] || 0) + 1; Save.markDirty(); Save.saveNow(true); UI.updateHUD();
+              UI.showToast("门开了！主人送了你一份" + (gift === "potion" ? "红药水" : "面包"));
+            });
+          } else if (roll < 0.7) {
+            Dialogue.playScript([{ who: "屋里", text: "「谁呀？主人不在家，改天再来吧。」" }]);
+          } else {
+            UI.showToast("敲了敲门，没人应");
+          }
           return;
         }
       }
@@ -2038,8 +2132,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const drawables = [], d = Save.data;
       const shadow = (x, y) => { ctx.fillStyle = "rgba(10,15,35,0.32)"; ctx.fillRect(Math.round(x - 8 - camX), Math.round(y - 3 - camY), 16, 4); };
       for (const c of Maps.getChests(map)) {
-        if (c.x < camX - 40 || c.x > camX + this.viewW + 40 || c.y < camY - 60 || c.y > camY + this.viewH + 60) continue;
-        drawables.push({ y: c.y, draw: () => { shadow(c.x, c.y); ctx.drawImage(d.flags.chestsOpened[c.id] ? Sprites.items.chestOpen : Sprites.items.chest, Math.round(c.x - 16 - camX), Math.round(c.y - 30 - camY)); } });
+        if (d.flags.chestsOpened[c.id]) continue;
+        if (c.x < camX - 40 || c.x > camX + 16 + this.viewW || c.y < camY - 60 || c.y > camY + this.viewH + 60) continue;
+        drawables.push({ y: c.y, draw: () => { shadow(c.x, c.y); ctx.drawImage(Sprites.items.chest, Math.round(c.x - 16 - camX), Math.round(c.y - 30 - camY)); } });
       }
       for (const pk of Maps.getPickups(map)) {
         if (d.flags.pickupsTaken[pk.id]) continue;
@@ -2202,7 +2297,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("btn-auth-submit").addEventListener("click", () => this.submitAuth());
       $("btn-logout").addEventListener("click", () => Auth.logout());
       $("btn-bag").addEventListener("click", () => this.openBag());
-      $("btn-gacha").addEventListener("click", () => this.openGacha());
+      $("btn-gacha").addEventListener("click", () => this.openWeaponGacha());
       $("btn-map").addEventListener("click", () => this.openMap());
       $("btn-quest").addEventListener("click", () => this.openQuest());
       $("btn-set").addEventListener("click", () => this.openSettings());
@@ -2270,7 +2365,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const d = Save.data, upCost = 30 * d.inventory.swordLv;
       const weaponRows = WEAPON_ORDER.filter(id => d.ownedWeapons[id]).map(id => {
         const w = WEAPONS[id], cur = d.weaponId === id;
-        return `<div class="item-row"><span>${w.name} <span style="color:#94a3b8">${w.desc}｜范围 ${w.reach}</span></span>${cur ? `<span style="color:#4ade80">使用中</span>` : `<button type="button" class="pix-btn" data-w="${id}">切换</button>`}</div>`;
+        return `<div class="item-row"><span>${"★".repeat(WEAPON_RARITY[id] || 3)} ${w.name} <span style="color:#94a3b8">${w.desc}｜范围 ${w.reach}</span></span>${cur ? `<span style="color:#4ade80">使用中</span>` : `<button type="button" class="pix-btn" data-w="${id}">切换</button>`}</div>`;
       }).join("");
       const html = `
         <div class="modal-title">背包 · ${Auth.currentUser}</div>
@@ -2416,7 +2511,54 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         $("set-close").addEventListener("click", () => this.closeModal());
       });
     },
-    openGacha() {
+    openWeaponGacha(result) {
+      const d = Save.data; if (!d) return;
+      d.flags.gacha5 = d.flags.gacha5 || 0; d.flags.gacha4 = d.flags.gacha4 || 0;
+      if (!d.flags.gachaTarget) d.flags.gachaTarget = "tideblade";
+      const five = ["tideblade","whalesong"], four = ["coralbow","ironblade"], three = ["sword2","orb","tome","staff"];
+      const starTxt = id => "★".repeat(WEAPON_RARITY[id] || 3) + " " + WEAPONS[id].name;
+      const targetBtns = five.map(id => `<button type="button" class="pix-btn ${d.flags.gachaTarget === id ? "green" : ""}" data-tg="${id}" style="flex:1;font-size:11px">${WEAPONS[id].name}</button>`).join("");
+      const html = `<div class="modal-title">武器卡池</div>
+        <div class="dlg-text">金币：<strong style="color:#fde047">${d.gold}</strong><br>
+          指定保底：${WEAPONS[d.flags.gachaTarget].name}（80 抽内必出指定五星）<br>
+          五星距离保底：${80 - d.flags.gacha5} 抽 · 四星距离保底：${10 - d.flags.gacha4} 抽</div>
+        <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px"><span>选择指定五星</span><div style="display:flex;gap:6px">${targetBtns}</div></div>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="gacha1" class="pix-btn gold" style="flex:1">单抽 100金</button>
+          <button type="button" id="gacha10" class="pix-btn gold" style="flex:1">十连 900金</button>
+        </div>
+        <div id="gacha-result" style="margin-top:8px;font-size:12px;line-height:1.5;color:#e0f2fe">${result || "还没有抽。"}</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="gacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      const pull = n => {
+        const cost = n === 1 ? 100 : 900;
+        if (d.gold < cost) { UI.showToast("金币不够，需要 " + cost); return; }
+        d.gold -= cost;
+        const got = [];
+        for (let i = 0; i < n; i++) {
+          d.flags.gacha5++; d.flags.gacha4++;
+          let id, r;
+          if (d.flags.gacha5 >= 80) { id = d.flags.gachaTarget; r = "指定保底"; d.flags.gacha5 = 0; d.flags.gacha4 = 0; }
+          else if (d.flags.gacha4 >= 10) { id = four[Math.floor(Math.random() * four.length)]; r = "四星保底"; d.flags.gacha4 = 0; }
+          else {
+            const x = Math.random();
+            if (x < 0.04) { id = five[Math.floor(Math.random() * five.length)]; r = "五星"; d.flags.gacha5 = 0; }
+            else if (x < 0.26) { id = four[Math.floor(Math.random() * four.length)]; r = "四星"; d.flags.gacha4 = 0; }
+            else { id = three[Math.floor(Math.random() * three.length)]; r = "三星"; }
+          }
+          d.ownedWeapons[id] = true;
+          got.push((r === "五星" || r === "指定保底" ? "🌟 " : (r === "四星" || r === "四星保底" ? "✨ " : "")) + starTxt(id) + (r.includes("保底") ? "（" + r + "）" : ""));
+        }
+        Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
+        UI.openWeaponGacha(got.join("<br>"));
+      };
+      this.openModal(html, () => {
+        document.querySelectorAll("[data-tg]").forEach(b => b.addEventListener("click", () => { d.flags.gachaTarget = b.dataset.tg; Save.markDirty(); Save.saveNow(true); UI.openWeaponGacha(); }));
+        $("gacha1").addEventListener("click", () => pull(1));
+        $("gacha10").addEventListener("click", () => pull(10));
+        $("gacha-close").addEventListener("click", () => this.closeModal());
+      });
+    },
+    openGachaOld() {
       const html = `
         <div class="modal-title">卡池</div>
         <div class="dlg-text" style="text-align:center;min-height:96px">
@@ -2500,12 +2642,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("水弹！");
       } else if (id === 2) {
         // 潮涌：周身水浪 AOE
-        const r = 70;
+        const r = 60;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((14 + lvl * 3) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            Combat.damageMonster(m, Math.round((10 + lvl * 2) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
           }
         }
         for (let k = 0; k < 18; k++) {
@@ -2518,13 +2660,13 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.showToast("潮涌！");
       } else {
         // 鲸潮：大范围水柱
-        const r = 100;
+        const r = 85;
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
           if (dist(Player, m) <= r) {
             const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((26 + lvl * 4) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
-            m.frozen = Math.max(m.frozen || 0, 1.0);
+            Combat.damageMonster(m, Math.round((18 + lvl * 3) * getAtkMul()), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "水");
+            m.frozen = Math.max(m.frozen || 0, 0.7);
           }
         }
         for (let k = 0; k < 30; k++) {
