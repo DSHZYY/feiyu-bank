@@ -2103,7 +2103,14 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       };
       atkBtn.addEventListener("pointerup", atkEnd);
       atkBtn.addEventListener("pointercancel", atkEnd);
-      $("btn-int").addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; GameInteract(); });
+      let intLast = 0;
+      const doInteract = e => {
+        if (e && e.preventDefault) e.preventDefault();
+        const now = Date.now(); if (now - intLast < 250) return; intLast = now;
+        AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; GameInteract();
+      };
+      $("btn-int").addEventListener("pointerdown", doInteract);
+      $("btn-int").addEventListener("click", doInteract);
       const blockBtn = $("btn-block");
       blockBtn.addEventListener("pointerdown", e => {
         e.preventDefault(); AudioFX.init();
@@ -2115,6 +2122,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       blockBtn.addEventListener("pointerup", unblock);
       blockBtn.addEventListener("pointercancel", unblock);
       blockBtn.addEventListener("pointerleave", unblock);
+      blockBtn.addEventListener("contextmenu", e => e.preventDefault());
       window.addEventListener("blur", () => { this.blockHeld = false; blockBtn.style.background = "rgba(37,99,235,.9)"; });
       window.addEventListener("keydown", e => {
         const k = e.key.toLowerCase(); this.keys[k] = true;
