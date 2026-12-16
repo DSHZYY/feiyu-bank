@@ -139,7 +139,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       <button type="button" id="btn-map" class="pix-btn" style="background:#0c4a6e;border-color:#38bdf8;color:#bae6fd">地图</button>
       <button type="button" id="btn-set" class="pix-btn" title="设置">⚙</button>
       <button type="button" id="btn-gacha" class="pix-btn" style="background:#4c1d95;border-color:#c4b5fd;color:#ede9fe">武器池</button>
-      <button type="button" id="btn-char" class="pix-btn" style="background:#831843;border-color:#f9a8d4;color:#fdf2f8">角色</button>
+
       <button type="button" id="btn-bag" class="pix-btn gold">背包</button>
       <button type="button" id="btn-logout" class="pix-btn danger">退出</button>
     </div>
@@ -1207,8 +1207,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const h = (Math.sin((C + dx) * 12.9898 + (C + dy) * 78.233) * 43758.5453) % 1;
         put(dx, dy, Math.abs(h) > 0.72 ? T.FLOWER : T.GRASS);
       }
-      // 肥鱼小屋（7 格宽 5 格高，门朝南）
-      for (let y = -9; y <= -5; y++) for (let x = -8; x <= -2; x++) put(x, y, (y <= -8) ? T.ROOF : ((y === -5 && (x === -4 || x === -3)) ? T.HOUSE_DOOR : T.HOUSE_WALL));
+      // 肥鱼小屋（10 格宽 7 格高，门朝南）
+      for (let y = -11; y <= -5; y++) for (let x = -10; x <= -1; x++) put(x, y, (y <= -10) ? T.ROOF : ((y === -5 && (x === -4 || x === -3)) ? T.HOUSE_DOOR : T.HOUSE_WALL));
       for (let y = -4; y <= -2; y++) { put(-4, y, T.PATH); put(-3, y, T.PATH); }
       // 水塘
       for (let y = -8; y <= -6; y++) for (let x = 5; x <= 7; x++) put(x, y, T.WATER);
@@ -1228,9 +1228,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       // 中央广场（只留圆盘 + 四条短石板）
       for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) if (Math.hypot(dx, dy) <= 6.5) put(dx, dy, T.PLAZA);
       for (let i = 7; i <= 10; i++) { put(i, 0, T.PLAZA); put(-i, 0, T.PLAZA); put(0, i, T.PLAZA); put(0, -i, T.PLAZA); }
-      // 重新盖一遍肥鱼小屋（防止被广场/道路覆盖缺角）：两行屋顶 + 墙 + 门
-      for (let y = -9; y <= -5; y++) for (let x = -8; x <= -2; x++) {
-        if (y <= -8) put(x, y, T.ROOF);
+      // 重新盖一遍肥鱼小屋（防止被覆盖缺角）：两行屋顶 + 墙 + 门
+      for (let y = -11; y <= -5; y++) for (let x = -10; x <= -1; x++) {
+        if (y <= -10) put(x, y, T.ROOF);
         else if (y === -5 && (x === -4 || x === -3)) put(x, y, T.HOUSE_DOOR);
         else put(x, y, T.HOUSE_WALL);
       }
@@ -1375,6 +1375,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         return { x: tx * TILE + 16, y: ty * TILE + 16 };
       };
       const wps = [], steles = [];
+      // 全图均匀铺开锚点（覆盖左下角）
+      for (let gx = 256; gx < N; gx += 512) for (let gy = 256; gy < N; gy += 512) {
+        if (Math.abs(gx - CENTER_T) < 40 && Math.abs(gy - CENTER_T) < 40) continue;
+        const pos = snap(gx, gy);
+        wps.push({ id: "tp_" + gx + "_" + gy, name: "锚点(" + gx + "," + gy + ")", x: pos.x, y: pos.y });
+      }
       // 每个镇一个锚点
       for (const st of settlements) {
         const pos = snap(st.tx, st.ty + 3);
@@ -1421,15 +1427,17 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     tileAt(tx, ty) { if (!this.tiles || tx < 0 || ty < 0 || tx >= WORLD_T || ty >= WORLD_T) return T.DEEP; return this.tiles[ty * WORLD_T + tx]; }
   };
   function buildHouseGrid() {
-    const w = 8, h = 6, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
+    const w = 12, h = 9, g = Array.from({ length: h }, () => Array(w).fill(T.INDOOR_FLOOR));
     for (let x = 0; x < w; x++) { g[0][x] = T.INDOOR_WALL; g[h - 1][x] = T.INDOOR_WALL; }
     for (let y = 0; y < h; y++) { g[y][0] = T.INDOOR_WALL; g[y][w - 1] = T.INDOOR_WALL; }
-    g[h - 1][3] = T.HOUSE_DOOR;
-    g[2][2] = T.TABLE; g[2][3] = T.TABLE;
-    g[2][6] = T.BED;
+    g[h - 1][5] = T.HOUSE_DOOR;
+    g[3][3] = T.TABLE; g[3][4] = T.TABLE; g[4][3] = T.TABLE;
+    g[2][4] = T.BED; g[2][5] = T.BED;
     // 右上角上锁的小储藏间
-    g[1][5] = T.INDOOR_WALL; g[1][6] = T.INDOOR_WALL;
-    g[2][5] = T.INDOOR_WALL; g[2][6] = T.LOCKED_DOOR;
+    for (let x = 7; x <= 10; x++) { g[1][x] = T.INDOOR_WALL; g[5][x] = T.INDOOR_WALL; }
+    for (let y = 1; y <= 5; y++) { g[y][7] = T.INDOOR_WALL; g[y][10] = T.INDOOR_WALL; }
+    g[5][8] = T.LOCKED_DOOR;
+    for (let y = 2; y <= 4; y++) for (let x = 8; x <= 9; x++) g[y][x] = T.INDOOR_FLOOR;
     return g;
   }
   function buildTempleGrid() {
@@ -1455,7 +1463,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.defs.overworld = {
         id: "overworld", name: "鲸鱼原野", w: WORLD_T, h: WORLD_T, procedural: true,
         portals: [
-          { x: (C - 4) * TILE, y: (C - 5) * TILE, w: TILE * 2, h: TILE, to: "house", tx: 3 * TILE + 16, ty: 4 * TILE + 16 },
+          { x: (C - 4) * TILE, y: (C - 5) * TILE, w: TILE * 2, h: TILE, to: "house", tx: 5 * TILE + 16, ty: 7 * TILE + 16 },
           { x: (C + 36) * TILE, y: (C - 1) * TILE, w: TILE * 2, h: TILE * 2, to: "cave", tx: 9 * TILE + 16, ty: 13 * TILE + 16 },
           { x: (C + 11) * TILE, y: (C - 5) * TILE, w: TILE, h: TILE, to: "temple", tx: 7 * TILE + 16, ty: 12 * TILE + 16 }
         ],
@@ -3069,8 +3077,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("btn-auth-submit").addEventListener("click", () => this.submitAuth());
       $("btn-logout").addEventListener("click", () => Auth.logout());
       $("btn-bag").addEventListener("click", () => this.openBag());
-      $("btn-gacha").addEventListener("click", () => this.openWeaponGacha());
-      $("btn-char").addEventListener("click", () => this.openCharGacha());
+      $("btn-gacha").addEventListener("click", () => this.openGachaTabs("char"));
       $("btn-map").addEventListener("click", () => this.openMap());
       $("btn-quest").addEventListener("click", () => this.openQuest());
       $("btn-set").addEventListener("click", () => this.openSettings());
@@ -3330,6 +3337,17 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         $("set-close").addEventListener("click", () => this.closeModal());
       });
     },
+    openGachaTabs(mode) {
+      if (mode === "weapon") this.openWeaponGacha(); else this.openCharGacha();
+    },
+    gachaTabs() {
+      return `<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="pix-btn" id="tab-gacha-char" style="flex:1">角色池</button><button type="button" class="pix-btn" id="tab-gacha-weapon" style="flex:1">武器池</button></div>`;
+    },
+    bindGachaTabs() {
+      const a = $("tab-gacha-char"), b = $("tab-gacha-weapon");
+      if (a) a.addEventListener("click", () => this.openCharGacha());
+      if (b) b.addEventListener("click", () => this.openWeaponGacha());
+    },
     openCharGacha() {
       const d = Save.data; if (!d) return;
       d.flags.gachaChar = d.flags.gachaChar || 0;
@@ -3338,7 +3356,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const portraits = CHARS.map(c => `<div style="text-align:center;flex:1"><div style="display:flex;align-items:center;justify-content:center;height:84px;background:#0f172a;border:2px solid ${d.flags.characters[c.id] ? "#fbbf24" : "#334155"}">${c.img ? `<img src="${c.img}/front.png" style="height:84px;width:auto;image-rendering:pixelated">` : `<canvas data-char="${c.id}" width="48" height="56" style="image-rendering:pixelated;width:72px;height:84px"></canvas>`}</div><div style="font-size:11px;color:#fde047">★★★★★ ${c.name}</div><div style="font-size:10px;color:#94a3b8">${c.title}</div></div>`).join("");
       const owned = CHARS.filter(c => d.flags.characters[c.id] || d.flags.activeChar === c.id);
       const ownedBtns = CHARS.filter(c => d.flags.characters[c.id]).map(c => `<button type="button" class="pix-btn ${d.flags.activeChar === c.id ? "green" : ""}" data-usechar="${c.id}" style="flex:1;font-size:11px">${c.name}${d.flags.activeChar === c.id ? "(使用中)" : ""}</button>`).join("") || `<span style="font-size:11px;color:#94a3b8">还没抽到角色</span>`;
-      const html = `<div class="modal-title">角色卡池 · 五星</div>
+      const html = `<div class="modal-title">卡池 · 角色</div>${this.gachaTabs()}
         <div style="display:flex;gap:6px;justify-content:center">${portraits}</div>
         <div class="dlg-text" style="text-align:center;margin-top:8px">
           星尘：<strong style="color:#a5b4fc">${d.stardust || 0}</strong> · 祈愿币：<strong style="color:#fde047">${d.tokens || 0}</strong><br>
@@ -3355,6 +3373,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白龙 50% / 千问 50%），130 抽必出白龙。<br>星尘来自主线、开宝箱、打怪。</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cgacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
+        this.bindGachaTabs();
         document.querySelectorAll("canvas[data-char]").forEach(cv => {
           const c = CHARS.find(x => x.id === cv.dataset.char);
           drawChibiBase(cv.getContext("2d"), c.color, c.accent, 0, 0);
@@ -3408,7 +3427,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (!d.flags.weaponTarget || !five.includes(d.flags.weaponTarget)) d.flags.weaponTarget = five[0];
       const starTxt = id => "★".repeat(WEAPON_RARITY[id] || 3) + " " + WEAPONS[id].name + (WEAPONS[id].sig ? "（" + (WEAPONS[id].sig === "gpt" ? "白龙" : "千问") + "专属）" : "");
       const targetBtns = five.map(id => { const ic = ["frostfang","frosttome","tianyan","tideblade","whalesong"].includes(id) ? `<img src="img/wpn/${id}.png" style="width:22px;height:22px;image-rendering:pixelated;vertical-align:middle;margin-right:2px">` : ""; return `<button type="button" class="pix-btn ${d.flags.weaponTarget === id ? "green" : ""}" data-tg="${id}" style="flex:1;min-width:76px;font-size:10px;padding:4px 2px">${ic}${WEAPONS[id].name}</button>`; }).join("");
-      const html = `<div class="modal-title">武器卡池 · 传说</div>
+      const html = `<div class="modal-title">卡池 · 武器</div>${this.gachaTabs()}
         <div class="dlg-text">铸武币：<strong style="color:#fde047">${d.weaponTokens || 0}</strong> · 星尘：<strong style="color:#a5b4fc">${d.stardust || 0}</strong><br>
           指定大保底：${WEAPONS[d.flags.weaponTarget].name}（130 抽必出）<br>
           距小保底：${90 - d.flags.weaponPity} 抽 · 距大保底：${130 - d.flags.weaponPity} 抽</div>
@@ -3439,6 +3458,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         UI.openWeaponGacha(got.join("<br>"));
       };
       this.openModal(html, () => {
+        this.bindGachaTabs();
         document.querySelectorAll("[data-tg]").forEach(b => b.addEventListener("click", () => { d.flags.weaponTarget = b.dataset.tg; Save.markDirty(); Save.saveNow(true); UI.openWeaponGacha(); }));
         $("wgacha-ex").addEventListener("click", () => {
           if ((d.stardust || 0) < 1000) { UI.showToast("星尘不够，需要 1000"); return; }
