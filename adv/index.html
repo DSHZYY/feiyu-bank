@@ -161,7 +161,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       <button type="button" id="btn-quest" class="pix-btn green">主线</button>
       <button type="button" id="btn-map" class="pix-btn" style="background:#0c4a6e;border-color:#38bdf8;color:#bae6fd">地图</button>
       <button type="button" id="btn-set" class="pix-btn" title="设置">⚙</button>
-      <button type="button" id="btn-gacha" class="pix-btn" style="background:#4c1d95;border-color:#c4b5fd;color:#ede9fe">武器池</button>
+      <button type="button" id="btn-gacha" class="pix-btn" style="background:#831843;border-color:#f9a8d4;color:#fdf2f8">卡池</button>
+      <button type="button" id="btn-mp" class="pix-btn" style="background:#064e3b;border-color:#34d399;color:#d1fae5">联机</button>
 
       <button type="button" id="btn-bag" class="pix-btn gold">背包</button>
       <button type="button" id="btn-logout" class="pix-btn danger">退出</button>
@@ -2086,6 +2087,108 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       Save.data.x = this.x; Save.data.y = this.y; Save.data.dir = this.dir;
     }
   };
+  const MP = {
+    peer: null, conns: [], conn: null, host: false, code: null, remotes: {}, connectedNames: {},
+    myId: Math.random().toString(36).slice(2, 8), timer: 0,
+    iceCfg: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:global.stun.twilio.com:3478" }] },
+    ensureLib() { return typeof Peer !== "undefined"; },
+    openUI() {
+      if (!Save.data) return;
+      const st = this.conn ? (this.host ? "房间 " + this.code + "（你是房主）" : "已加入房间，房主主机") : "未联机";
+      const remoteN = Object.keys(this.remotes).length;
+      const html = `<div class="modal-title">联机（电脑 ↔ 手机）</div>
+        <div class="dlg-text" style="font-size:12px">状态：${st}${remoteN ? " · 房间内 " + (remoteN + 1) + " 人" : ""}<br>
+        同一局域网或不同网络都行，需要两边都开着游戏页。只能看到彼此走路和聊天，怪物各自打各自的。</div>
+        <div class="item-row"><span>你的昵称</span><input id="mp-name" maxlength="10" value="${Auth.currentUser || "肥鱼"}" style="width:110px;background:#0f172a;color:#fff;border:2px solid #475569;padding:4px 6px;border-radius:6px"></div>
+        <div class="item-row"><span>创建房间（房主）</span><button type="button" id="mp-create" class="pix-btn green">创建</button></div>
+        <div class="item-row"><span>加入房间</span><span><input id="mp-code" maxlength="4" placeholder="4位码" style="width:70px;background:#0f172a;color:#fff;border:2px solid #475569;padding:4px 6px;border-radius:6px"> <button type="button" id="mp-join" class="pix-btn gold">加入</button></span></div>
+        <div id="mp-msg" class="dlg-text" style="font-size:12px;color:#93c5fd"></div>
+        <div class="item-row"><span>快捷聊天</span><span><input id="mp-chat" maxlength="30" placeholder="说一句" style="width:120px;background:#0f172a;color:#fff;border:2px solid #475569;padding:4px 6px;border-radius:6px"> <button type="button" id="mp-send" class="pix-btn">发送</button></span></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="mp-leave" class="pix-btn danger" style="flex:1">断开</button><button type="button" id="mp-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
+      UI.openModal(html, () => {
+        const setMsg = t => { const e = $("mp-msg"); if (e) e.innerHTML = t; };
+        $("mp-create").addEventListener("click", () => {
+          if (!this.ensureLib()) { UI.showToast("联机组件没加载出来，检查网络后刷新"); return; }
+          this.leave(); this.host = true;
+          const code = String(1000 + Math.floor(Math.random() * 9000));
+          this.code = code;
+          this.peer = new Peer("fjadv-" + code, { config: this.iceCfg });
+          this.peer.on("open", () => { setMsg("房间创建好了，代码：<b style='color:#fde047;font-size:18px'>" + code + "</b><br>让另一台点「加入房间」输入这个码"); });
+          this.peer.on("connection", conn => {
+            this.setupConn(conn);
+            this.conns.push(conn); this.conn = conn;
+            setMsg("有人加入了！开始玩吧");
+          });
+          this.peer.on("error", e => setMsg("联机出错：" + e.type + "（可能是房间码冲突或被网络挡住）"));
+        });
+        $("mp-join").addEventListener("click", () => {
+          if (!this.ensureLib()) { UI.showToast("联机组件没加载出来，检查网络后刷新"); return; }
+          const code = ($("mp-code").value || "").trim();
+          if (!/^\d{4}$/.test(code)) { UI.showToast("输入 4 位房间码"); return; }
+          this.leave();
+          this.peer = new Peer(null, { config: this.iceCfg });
+          this.peer.on("open", () => {
+            const conn = this.peer.connect("fjadv-" + code, { reliable: true });
+            this.setupConn(conn); this.conn = conn;
+            setMsg("正在连接房间 " + code + "…");
+          });
+          this.peer.on("error", e => setMsg("连接失败：" + e.type + "（房主开了房间吗？两边是否都是最新版？）"));
+        });
+        $("mp-send").addEventListener("click", () => {
+          const msg = ($("mp-chat").value || "").trim(); if (!msg) return;
+          const payload = { t: "chat", id: this.myId, name: this.myName(), msg, map: Maps.currentId };
+          this.broadcast(payload); UI.showToast("我说：" + msg); $("mp-chat").value = "";
+        });
+        $("mp-leave").addEventListener("click", () => { this.leave(); setMsg("已断开"); this.refreshBadge(); });
+        $("mp-close").addEventListener("click", () => this.refreshBadge() || UI.closeModal());
+      });
+    },
+    myName() { return (Save.data && Save.data._mpName) || Auth.currentUser || "肥鱼"; },
+    saveName() { const el = $("mp-name"); if (el && Save.data) { Save.data._mpName = el.value.trim() || Auth.currentUser; } },
+    setupConn(conn) {
+      conn.on("open", () => { this.refreshBadge(); UI.showToast("联机已连接！"); UI.updateHUD(); });
+      conn.on("data", d => this.onData(d));
+      conn.on("close", () => { this.conns = this.conns.filter(c => c !== conn); if (this.conn === conn) this.conn = null; UI.showToast("对方断开了"); });
+      conn.on("error", () => {});
+    },
+    broadcast(payload) {
+      if (this.conn && this.conn.open) this.conn.send(payload);
+      for (const c of this.conns) if (c !== this.conn && c.open) c.send(payload);
+    },
+    onData(d) {
+      if (!d || !d.id) return;
+      if (d.t === "s") {
+        this.remotes[d.id] = Object.assign({}, d, { last: performance.now(), shown: this.remotes[d.id] ? this.remotes[d.id].shown : 0 });
+      } else if (d.t === "chat") {
+        this.remotes[d.id] = this.remotes[d.id] || { id: d.id, x: Player.x, y: Player.y, map: d.map, name: d.name || "玩家", last: performance.now() };
+        this.remotes[d.id].chat = d.msg; this.remotes[d.id].chatUntil = performance.now() + 4000;
+        UI.showToast((d.name || "玩家") + "：" + d.msg);
+      }
+    },
+    refreshBadge() { const b = $("btn-mp"); if (b) b.textContent = this.conn ? "联机●" : "联机"; },
+    leave() {
+      try { if (this.peer) this.peer.destroy(); } catch (e) {}
+      this.peer = null; this.conns = []; this.conn = null; this.host = false; this.code = null; this.remotes = {};
+      this.refreshBadge();
+    },
+    update(dt) {
+      if (!this.peer || !Save.data) return;
+      this.timer += dt;
+      if (this.timer > 0.1) {
+        this.timer = 0;
+        if (this.conn && this.conn.open) {
+          this.conn.send({ t: "s", id: this.myId, name: this.myName(), x: Player.x, y: Player.y, dir: Player.dir, map: Maps.currentId, char: Save.data.flags.activeChar || "", hp: Save.data.hp, moving: Player.moving });
+        }
+        for (const c of this.conns) if (c !== this.conn && c.open) c.send({ t: "s", id: this.myId, name: this.myName(), x: Player.x, y: Player.y, dir: Player.dir, map: Maps.currentId, char: Save.data.flags.activeChar || "", hp: Save.data.hp, moving: Player.moving });
+      }
+      const now = performance.now();
+      for (const id of Object.keys(this.remotes)) {
+        const r = this.remotes[id];
+        if (now - r.last > 6000) delete this.remotes[id];
+        else { const k = Math.min(1, dt * 12); r.shown = r.shown || 0; r.x + 0; r._ix = r._ix === undefined ? r.x : r._ix + (r.x - r._ix) * k; r._iy = r._iy === undefined ? r.y : r._iy + (r.y - r._iy) * k; }
+      }
+    }
+  };
   const Input = {
     moveX: 0, moveY: 0, keys: {}, joyActive: false, joyId: null, blockHeld: false, runHeld: false,
     init() {
@@ -3068,6 +3171,35 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           ctx.drawImage(sh, Math.round(shX - 8 - camX), Math.round(shY - 8 - camY));
         } });
       }
+      if (typeof MP !== "undefined") {
+        const curMap = Maps.currentId;
+        for (const r of Object.values(MP.remotes)) {
+          if (r.map !== curMap) continue;
+          const rx = r._ix !== undefined ? r._ix : r.x, ry = r._iy !== undefined ? r._iy : r.y;
+          drawables.push({ y: ry, draw: () => {
+            const set = (r.char && Sprites.charImgsByChar && Sprites.charImgsByChar[r.char]) || Sprites.fish;
+            const st = (r.moving && Math.floor(performance.now() / 140) % 2) ? 1 : 0;
+            let img, flip = false;
+            if (r.dir === "up") img = set.back[st]; else if (r.dir === "left") img = set.side[st]; else if (r.dir === "right") { img = set.side[st]; flip = true; } else img = set.front[st];
+            const Hh = 46, Ww = Math.round(Hh * (img.width || 32) / (img.height || 32));
+            const bx = Math.round(rx - camX), by = Math.round(ry + 4 - camY);
+            ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(bx, by, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            if (flip) { ctx.translate(bx, 0); ctx.scale(-1, 1); ctx.drawImage(img, Math.round(-Ww / 2), Math.round(by - Hh), Ww, Hh); }
+            else ctx.drawImage(img, Math.round(bx - Ww / 2), Math.round(by - Hh), Ww, Hh);
+            ctx.restore();
+            ctx.font = "bold 11px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(15,23,42,.85)";
+            const nm = r.name || "玩家"; const tw = ctx.measureText(nm).width + 8;
+            ctx.fillRect(Math.round(bx - tw / 2), Math.round(by - Hh - 16), Math.round(tw), 14);
+            ctx.fillStyle = "#86efac"; ctx.fillText(nm, Math.round(bx), Math.round(by - Hh - 5));
+            if (r.chat && r.chatUntil > performance.now()) {
+              ctx.font = "11px monospace"; const cw = ctx.measureText(r.chat).width + 10;
+              ctx.fillStyle = "rgba(15,23,42,.9)"; ctx.fillRect(Math.round(bx - cw / 2), Math.round(by - Hh - 36), Math.round(cw), 16);
+              ctx.fillStyle = "#fff"; ctx.fillText(r.chat, Math.round(bx), Math.round(by - Hh - 24));
+            }
+          } });
+        }
+      }
       drawables.sort((a, b) => a.y - b.y);
       for (const it of drawables) it.draw();
 
@@ -3213,6 +3345,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       $("btn-logout").addEventListener("click", () => Auth.logout());
       $("btn-bag").addEventListener("click", () => this.openBag());
       $("btn-gacha").addEventListener("click", () => this.openGachaTabs("char"));
+      $("btn-mp").addEventListener("click", () => MP.openUI());
       $("btn-map").addEventListener("click", () => this.openMap());
       $("btn-quest").addEventListener("click", () => this.openQuest());
       $("btn-set").addEventListener("click", () => this.openSettings());
@@ -3841,6 +3974,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
     }
     Quest.tick();
+    MP.update(dt);
     SkillPatch.update(dt);
     Combat.update(dt, map);
     updateSurvival(dt);
