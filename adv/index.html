@@ -2392,6 +2392,23 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           const bounce = Math.round(Math.sin(nowSec * 4) * 2);
           ctx.fillStyle = "#12183B"; ctx.fillRect(sx + 12, sy - 8 + bounce, 8, 8);
           ctx.fillStyle = mc; ctx.fillRect(sx + 13, sy - 7 + bounce, 6, 6);
+          // 店铺招牌（街坊不显示）
+          const roleName = { shop: "杂货铺", weapon_shop: "铁匠铺", kitchen: "餐厅", temple: "石神庙", guild: "冒险家协会" }[npc.role];
+          if (roleName) {
+            ctx.save();
+            ctx.font = "bold 9px monospace";
+            const tw = ctx.measureText(roleName).width + 8;
+            const tx0 = Math.round(npc.x - camX - tw / 2), ty0 = Math.round(npc.y - camY - 62);
+            ctx.fillStyle = "rgba(15,23,42,0.92)"; ctx.fillRect(tx0, ty0, tw, 13);
+            ctx.fillStyle = "#fde047"; ctx.fillRect(tx0, ty0, tw, 1); ctx.fillRect(tx0, ty0 + 12, tw, 1);
+            ctx.fillRect(tx0, ty0, 1, 13); ctx.fillRect(tx0 + tw - 1, ty0, 1, 13);
+            ctx.fillStyle = "#fde047"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(roleName, npc.x - camX, ty0 + 7);
+            // 名字小字
+            ctx.font = "8px monospace"; ctx.fillStyle = "#bae6fd";
+            ctx.fillText(npc.name.split("·")[1] || "", npc.x - camX, ty0 + 20);
+            ctx.restore();
+          }
         } });
       }
       for (const m of Combat.monsters) {
