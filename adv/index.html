@@ -3386,7 +3386,11 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const worldPx = WORLD_T * TILE, pxm = mmX + Math.round(Player.x / worldPx * mmS), pym = mmY + Math.round(Player.y / worldPx * mmS);
         ctx.fillStyle = "#12183B"; ctx.fillRect(pxm - 3, pym - 3, 6, 6); ctx.fillStyle = "#fde047"; ctx.fillRect(pxm - 2, pym - 2, 4, 4);
         for (const npc of map.npcs || []) { const nx = mmX + Math.round(npc.x / worldPx * mmS), ny = mmY + Math.round(npc.y / worldPx * mmS); ctx.fillStyle = "#38bdf8"; ctx.fillRect(nx - 1, ny - 1, 3, 3); }
-        ctx.fillStyle = "#a855f7"; ctx.fillRect(mmX + Math.round(436 / WORLD_T * mmS) - 1, mmY + Math.round(400 / WORLD_T * mmS) - 1, 3, 3);
+        for (const pt of map.portals || []) {
+          if (pt.to !== "cave" && pt.to !== "temple") continue;
+          ctx.fillStyle = "#a855f7";
+          ctx.fillRect(mmX + Math.round((pt.x + pt.w / 2) / worldPx * mmS) - 1, mmY + Math.round((pt.y + pt.h / 2) / worldPx * mmS) - 1, 3, 3);
+        }
         const actNow = Save.data.flags.activated || {};
         for (const st of Maps.getSteles(map)) { ctx.fillStyle = actNow[st.id] ? "#ef4444" : "#64748b"; ctx.fillRect(mmX + Math.round(st.x / worldPx * mmS) - 1, mmY + Math.round(st.y / worldPx * mmS) - 1, 3, 3); }
         for (const wp of Maps.getWaypoints(map)) { ctx.fillStyle = actNow[wp.id] ? "#3b82f6" : "#64748b"; ctx.fillRect(mmX + Math.round(wp.x / worldPx * mmS) - 1, mmY + Math.round(wp.y / worldPx * mmS) - 1, 3, 3); }
@@ -3610,7 +3614,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     openMap() {
       const html = `<div class="modal-title">${Maps.current().name}</div>
         <canvas id="bigmap" width="280" height="280" style="image-rendering:pixelated;width:280px;height:280px;display:block;margin:0 auto;border:2px solid #60a5fa;background:#0f172a"></canvas>
-        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送锚点 · 红点=石碑 · 绿点=村镇（点锚点/石碑可传送）</div>
+        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送锚点 · 红点=石碑 · 绿点=村镇 · 紫点=矿洞/神庙入口（点锚点/石碑可传送）</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="map-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         const c = $("bigmap"), g = c.getContext("2d");
@@ -3631,6 +3635,11 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           for (const st of Maps.getSteles(Maps.current())) {
             g.fillStyle = act[st.id] ? "#ef4444" : "#475569";
             g.beginPath(); g.arc(st.x / worldPx * 280, st.y / worldPx * 280, 3.2, 0, 7); g.fill();
+          }
+          // 矿洞/神庙入口
+          for (const pt of Maps.current().portals || []) {
+            if (pt.to !== "cave" && pt.to !== "temple") continue;
+            g.fillStyle = "#a855f7"; g.fillRect(Math.round((pt.x + pt.w / 2) / worldPx * 280) - 2, Math.round((pt.y + pt.h / 2) / worldPx * 280) - 2, 4, 4);
           }
           // 村镇标记
           for (const st of Terrain.settlements || []) {
