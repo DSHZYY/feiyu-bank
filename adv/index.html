@@ -1562,7 +1562,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       };
       this.defs.temple = {
         id: "temple", name: "石神庙", w: 16, h: 14, tileSize: TILE, grid: buildTempleGrid(), dark: true,
-        portals: [{ x: 7 * TILE, y: 13 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: (C + 12) * TILE + 16, ty: (C - 4) * TILE + 16 }],
+        portals: [{ x: 7 * TILE, y: 13 * TILE, w: TILE * 2, h: TILE, to: "overworld", tx: (C + 10) * TILE + 16, ty: (C - 9) * TILE + 16 }],
         npcs: [], steles: [], waypoints: [],
         chests: [], pickups: []
       };
@@ -1746,13 +1746,20 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         this.monsters.push(makeMonster("tm_b1", "bat", 8 * TILE + 16, 3 * TILE + 16, map.id));
         this.monsters.push(makeMonster("tm_k1", "skeleton", 8 * TILE + 16, 8 * TILE + 16, map.id));
         Save.data.flags.templeBoss = false;
-        Save.data.flags.templeCleared = Save.data.flags.templeCleared || false;
+        Save.data.flags.templeCleared = false;
       }
     },
     addParticle(x, y, color, count) {
       for (let i = 0; i < count; i++) this.particles.push({ x, y, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70 - 15, life: 0.3 + Math.random() * 0.25, maxLife: 0.55, color });
     },
     addFloat(text, x, y, color) { this.floats.push({ text: String(text), x, y, color: color || "#ffffff", life: 0.65, maxLife: 0.65 }); },
+    aimVector() {
+      let x = Input.moveX, y = Input.moveY, m = Math.hypot(x, y);
+      if (m < 0.15) { const fv = Player.getDirVec(); x = fv.x; y = fv.y; m = Math.hypot(x, y) || 1; }
+      // 8 方向：按 45° 吸附
+      const ang = Math.round(Math.atan2(y, x) / (Math.PI / 4)) * (Math.PI / 4);
+      return { x: Math.cos(ang), y: Math.sin(ang), ang };
+    },
     attack() {
       if (UI.modalOpen) return;
       if (this.attackCd > 0) return;
@@ -1762,14 +1769,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       const step = Player.comboTimer > 0 ? (Player.comboStep + 1) % 3 : 0;
       this.attackCd = w.cd[step];
       Player.comboStep = step; Player.comboTimer = w.cd[step] + 0.5;
-      this.attackAnim = 0.22; this.attackDur = 0.22; this.attackDir = Player.dir; this.attackWeapon = w.id; this.attackStep = step;
+      const aim = this.aimVector();
+      this.attackAnim = 0.22; this.attackDur = 0.22; this.attackDir = Player.dir; this.attackAng = aim.ang; this.attackWeapon = w.id; this.attackStep = step;
       AudioFX.play(step === 2 ? "heavy" : "attack");
       Renderer.shake(step === 2 ? 3 : 1, step === 2 ? 0.14 : 0.07);
-      Renderer.addSlash(Player.x, Player.y - 10, Player.dir, step, w);
+      Renderer.addSlash(Player.x, Player.y - 10, Player.dir, step, w, aim.ang);
       let dmg = Math.round(((w.dmg[step] || w.dmg[0]) + (d.inventory.swordLv - 1) * 2) * getAtkMul());
       let crit = false;
       if (d.artCrit && Math.random() * 100 < d.artCrit) { dmg = Math.round(dmg * 1.5); crit = true; }
-      const dv = Player.getDirVec();
+      const dv = aim;
       if (w.kind === "melee") {
         const reach = w.reach * (step === 2 ? 1.18 : 1), halfArc = (w.arc * (step === 2 ? 1.15 : 1)) / 2;
         let hitAny = false;
@@ -1789,7 +1797,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         for (let i = 0; i < count; i++) {
           const ang = step === 2 ? (i - 1) * 0.22 : 0;
           const cs = Math.cos(ang), sn = Math.sin(ang);
-          this.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * w.speed, vy: (dv.x * sn + dv.y * cs) * w.speed, life: 1.3, radius: step === 2 ? 9 : 7, dmg, color: w.color, element: w.element, heavy: step === 2, weapon: w });
+          this.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * w.speed, vy: (dv.x * sn + dv.y * cs) * w.speed, life: 1.3, radius: step === 2 ? 9 : 7, dmg, color: w.color, element: w.element, heavy: step === 2, weapon: w, bow: (w.id === "coralbow" || w.id === "thunderbow") });
         }
       }
       Save.markDirty();
@@ -2325,15 +2333,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         if (k === "shift") this.runHeld = false;
       });
     },
-    aiming: false,
+    aiming: false, aimAng: null,
     setAim(v) {
-      const ang = Math.atan2(v.dy, v.dx);
+      const ang = Math.round(Math.atan2(v.dy, v.dx) / (Math.PI / 4)) * (Math.PI / 4);
+      this.aimAng = ang;
       let d;
       if (ang >= -Math.PI * 0.75 && ang < -Math.PI * 0.25) d = "up";
       else if (ang >= -Math.PI * 0.25 && ang < Math.PI * 0.25) d = "right";
       else if (ang >= Math.PI * 0.25 && ang < Math.PI * 0.75) d = "down";
       else d = "left";
-      Player.dir = d; Combat.attackDir = d;
+      Player.dir = d; Combat.attackDir = d; Combat.attackAng = ang;
     },
     pollKeyboard() {
       if (this.joyActive) return;
@@ -3030,7 +3039,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       this.canvas.width = this.viewW; this.canvas.height = this.viewH; this.ctx.imageSmoothingEnabled = false;
     },
     shake(mag, dur) { this.shakeMag = mag; this.shakeDur = dur; this.shakeT = dur; },
-    addSlash(x, y, dir, stage, w) { this.slashes.push({ x, y, dir, stage, t: 0, dur: stage === 2 ? 0.30 : 0.20, color: stage === 2 ? "#fde047" : w.color, reach: w.kind === "melee" ? w.reach : Math.min(120, w.reach * 0.7), arc: w.kind === "melee" ? w.arc : 1.0 }); },
+    addSlash(x, y, dir, stage, w, ang) { this.slashes.push({ x, y, dir, ang, stage, t: 0, dur: stage === 2 ? 0.30 : 0.20, color: stage === 2 ? "#fde047" : w.color, reach: w.kind === "melee" ? w.reach : Math.min(120, w.reach * 0.7), arc: w.kind === "melee" ? w.arc : 1.0 }); },
     updateCamera(map) {
       const mw = map.w * TILE, mh = map.h * TILE;
       let tx = Player.x - this.viewW / 2, ty = Player.y - this.viewH / 2 - 10;
@@ -3281,11 +3290,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const prog = 0.5;
         const cx = Player.x - camX, cy = Player.y - 16 - camY;
         let baseAng = 0;
-        const aimD = Input.aiming ? Player.dir : Combat.attackDir;
-        if (aimD === "right") baseAng = 0;
-        else if (aimD === "left") baseAng = Math.PI;
-        else if (aimD === "down") baseAng = Math.PI / 2;
-        else baseAng = -Math.PI / 2;
+        if (Input.aiming && Input.aimAng !== null) baseAng = Input.aimAng;
+        else if (Combat.attackAng !== undefined) baseAng = Combat.attackAng;
+        else {
+          const aimD = Input.aiming ? Player.dir : Combat.attackDir;
+          if (aimD === "right") baseAng = 0;
+          else if (aimD === "left") baseAng = Math.PI;
+          else if (aimD === "down") baseAng = Math.PI / 2;
+          else baseAng = -Math.PI / 2;
+        }
         const heavy = Combat.attackStep === 2;
         ctx.save();
         if (w.kind === "melee") {
@@ -3315,14 +3328,27 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       for (const p of Combat.projectiles) {
         const x = Math.round(p.x - camX), y = Math.round(p.y - camY), r = p.radius;
-        ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x - r - 4, y - r - 4, (r + 4) * 2, (r + 4) * 2);
-        ctx.fillStyle = p.color || "#a78bfa"; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(x - Math.max(1, r - 4), y - Math.max(1, r - 4), 3, 3);
+        if (p.bow) {
+          // 箭矢：按飞行方向旋转，带箭杆、箭头和尾羽
+          const ang = Math.atan2(p.vy, p.vx);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+          ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(-18, -3, 40, 6);
+          ctx.strokeStyle = p.color || "#67e8f9"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(12, 0); ctx.stroke();
+          ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(9, -4); ctx.lineTo(9, 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = p.color || "#67e8f9"; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-19, -3); ctx.lineTo(-18, 0); ctx.lineTo(-19, 3); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x - r - 4, y - r - 4, (r + 4) * 2, (r + 4) * 2);
+          ctx.fillStyle = p.color || "#a78bfa"; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(x - Math.max(1, r - 4), y - Math.max(1, r - 4), 3, 3);
+        }
       }
       for (const s of this.slashes) {
         const k = 1 - s.t / s.dur, cx = s.x - camX, cy = s.y - camY;
         let base = 0;
-        if (s.dir === "right") base = 0; else if (s.dir === "left") base = Math.PI; else if (s.dir === "down") base = Math.PI / 2; else base = -Math.PI / 2;
+        if (s.ang !== undefined) base = s.ang;
+        else if (s.dir === "right") base = 0; else if (s.dir === "left") base = Math.PI; else if (s.dir === "down") base = Math.PI / 2; else base = -Math.PI / 2;
         const half = s.arc / 2, sweep = (1 - k) * 0.5, a0 = base - half + sweep, a1 = base + half - sweep;
         ctx.save(); ctx.globalAlpha = clamp(k, 0, 1);
         ctx.strokeStyle = s.color; ctx.lineWidth = s.stage === 2 ? 5 : 3;
@@ -3910,7 +3936,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (this.remaining[id] > 0) { UI.showToast(this.NAMES[id] + " 冷却中 " + this.remaining[id].toFixed(1) + "s"); return false; }
       const isZhi = Save.data.flags.activeChar === "gpt";
       this.remaining[id] = this.CD[id] * (isZhi ? 0.8 : 1);
-      const dv = Player.getDirVec();
+      const dv = Combat.aimVector();
       const map = Maps.current();
       const lvl = d.inventory.swordLv;
       if (id === 1) {
