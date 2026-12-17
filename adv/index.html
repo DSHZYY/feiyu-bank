@@ -1824,12 +1824,15 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           Renderer.shake(3, 0.15);
           UI.showToast("重斧破盾！" + m.name + " 的盾碎了");
         } else {
-          m.shield = Math.max(0, m.shield - Math.round(dmg * 0.5));
-          this.addFloat("盾挡", m.x, m.y - 30, "#93c5fd");
+          // 没破盾的武器：盾吸收一半伤害，剩下打到血量上，不会完全打不动
+          const absorbed = Math.min(m.shield, Math.round(dmg * 0.5));
+          m.shield -= absorbed;
+          dmg = Math.max(0, dmg - absorbed);
+          this.addFloat("盾挡 -" + absorbed, m.x, m.y - 30, "#93c5fd");
           this.addParticle(m.x, m.y - 10, "#93c5fd", 6);
           AudioFX.play("block");
-          Save.markDirty();
-          return;
+          if (m.shield <= 0) { m.shield = 0; this.addFloat("破盾！", m.x, m.y - 42, "#f97316"); }
+          if (dmg <= 0) { Save.markDirty(); return; }
         }
       }
       const rx = getReaction(atkElem, m.element);
