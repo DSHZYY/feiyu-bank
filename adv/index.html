@@ -1440,18 +1440,22 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         return { x: tx * TILE + 16, y: ty * TILE + 16 };
       };
       const wps = [], steles = [];
-      // 全图均匀铺开锚点（覆盖左下角）
-      for (let gx = 256; gx < N; gx += 512) for (let gy = 256; gy < N; gy += 512) {
-        if (Math.abs(gx - CENTER_T) < 40 && Math.abs(gy - CENTER_T) < 40) continue;
-        const pos = snap(gx, gy);
-        wps.push({ id: "tp_" + gx + "_" + gy, name: "锚点(" + gx + "," + gy + ")", x: pos.x, y: pos.y });
-      }
-      // 每个镇一个锚点
+      // 传送锚点：一个镇子一个（不铺全图）
       for (const st of settlements) {
         const pos = snap(st.tx, st.ty + 3);
         wps.push({ id: "tp_" + st.name, name: st.name + "·锚点", x: pos.x, y: pos.y });
       }
-      // 野外一块超大石碑
+      // 石碑：野外各个方向都散落几块
+      for (const [sx, sy, nm] of [
+        [180, 180, "西北石碑"], [1868, 180, "东北石碑"], [180, 1868, "西南石碑"], [1868, 1868, "东南石碑"],
+        [CENTER_T, 150, "北岭石碑"], [CENTER_T, 1900, "南岸石碑"], [150, CENTER_T, "西原石碑"], [1900, CENTER_T, "东原石碑"],
+        [CENTER_T - 520, CENTER_T + 520, "西南里石碑"], [CENTER_T + 520, CENTER_T - 520, "东北里石碑"],
+        [CENTER_T - 520, CENTER_T - 520, "西北里石碑"], [CENTER_T + 520, CENTER_T + 520, "东南里石碑"]
+      ]) {
+        const pos = snap(sx, sy);
+        steles.push({ id: "st_" + nm, name: nm, x: pos.x, y: pos.y });
+      }
+      // 一块超大石碑（特殊）
       const gs = snap(CENTER_T + 150, CENTER_T - 140);
       steles.push({ id: "st_giant", name: "鲸愿大石碑", x: gs.x, y: gs.y, big: true });
       // 把落在建筑/水上的宝箱和拾取物挪到最近可走格
