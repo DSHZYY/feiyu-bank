@@ -1445,14 +1445,12 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const pos = snap(st.tx, st.ty + 3);
         wps.push({ id: "tp_" + st.name, name: st.name + "·锚点", x: pos.x, y: pos.y });
       }
-      // 石碑：靠山脚放，一个山区一块（找不到就退回野外定点）
-      const reserved = new Set([T.HOUSE_WALL, T.HOUSE_DOOR, T.ROOF, T.STAIRS, T.STONE_WALL, T.WINDOW, T.TEMPLE_WALL, T.TEMPLE_FLOOR, T.INDOOR_WALL, T.INDOOR_FLOOR, T.LOCKED_DOOR, T.TABLE, T.BED, T.FENCE_WOOD, T.FENCE_STONE, T.STONE_ROAD, T.PLAZA]);
+      // 山脚传送锚点：靠山放，一个山区一个
       const picked = [];
       const tryPick = (x, y) => {
         if (x < 8 || y < 8 || x >= N - 8 || y >= N - 8) return false;
         if (Math.hypot(x - CENTER_T, y - CENTER_T) < 40) return false;
-        if (tiles[y * N + x] !== T.GRASS && tiles[y * N + x] !== T.FLOWER && tiles[y * N + x] !== T.SAND && tiles[y * N + x] !== T.PATH && tiles[y * N + x] !== T.STONE) return false;
-        // 旁边 3 格内要有山
+        if (![T.GRASS, T.FLOWER, T.SAND, T.PATH, T.STONE].includes(tiles[y * N + x])) return false;
         let nearMt = false;
         for (let dy = -3; dy <= 3 && !nearMt; dy++) for (let dx = -3; dx <= 3 && !nearMt; dx++) {
           const xx = x + dx, yy = y + dy;
@@ -1462,24 +1460,28 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         for (const p2 of picked) if (Math.hypot(p2.x - x, p2.y - y) < 90) return false;
         picked.push({ x, y }); return true;
       };
-      // 扫全图找山脚位置（先粗后细）
-      for (let y = 16; y < N - 16 && picked.length < 10; y += 24) for (let x = 16; x < N - 16 && picked.length < 10; x += 24) {
+      for (let y = 16; y < N - 16 && picked.length < 8; y += 24) for (let x = 16; x < N - 16 && picked.length < 8; x += 24) {
         if (tiles[y * N + x] === T.MOUNTAIN) tryPick(x + 4, y + 4);
       }
       picked.forEach((pt, i) => {
         const pos = snap(pt.x, pt.y);
-        steles.push({ id: "st_mtn_" + i, name: "山脚石碑" + (i + 1), x: pos.x, y: pos.y });
+        wps.push({ id: "tp_mtn_" + i, name: "山脚锚点" + (i + 1), x: pos.x, y: pos.y });
       });
-      // 全图至少保证 4 块石碑
-      const fallback = [[180, 180], [1868, 180], [180, 1868], [1868, 1868], [CENTER_T, 160], [CENTER_T, 1890], [160, CENTER_T], [1890, CENTER_T]];
-      for (const [sx, sy] of fallback) {
+      const fbPos = [[180, 180], [1868, 180], [180, 1868], [1868, 1868], [CENTER_T, 160], [CENTER_T, 1890], [160, CENTER_T], [1890, CENTER_T]];
+      for (const [sx, sy] of fbPos) {
         if (picked.length >= 4) break;
-        let ok = true;
         const near = snap(sx, sy), nx = Math.floor(near.x / TILE), ny = Math.floor(near.y / TILE);
-        for (const p2 of picked) if (Math.hypot(p2.x - nx, p2.y - ny) < 80) { ok = false; break; }
-        if (!ok) continue;
+        if (picked.some(p2 => Math.hypot(p2.x - nx, p2.y - ny) < 80)) continue;
         picked.push({ x: nx, y: ny });
-        steles.push({ id: "st_fb_" + sx + "_" + sy, name: "山脚石碑" + (steles.length + 1), x: near.x, y: near.y });
+        wps.push({ id: "tp_fb_" + sx + "_" + sy, name: "山脚锚点" + (picked.length), x: near.x, y: near.y });
+      }
+      // 石碑：野外散落（全图至少 6 块）
+      for (const [sx, sy, nm] of [
+        [400, 380, "野外石碑·北西"], [1640, 380, "野外石碑·北东"], [400, 1660, "野外石碑·南西"], [1640, 1660, "野外石碑·南东"],
+        [CENTER_T, 300, "野外石碑·正北"], [CENTER_T, 1780, "野外石碑·正南"], [300, CENTER_T, "野外石碑·正西"], [1780, CENTER_T, "野外石碑·正东"]
+      ]) {
+        const pos = snap(sx, sy);
+        steles.push({ id: "st_w_" + sx + "_" + sy, name: nm, x: pos.x, y: pos.y });
       }
       // 一块超大石碑（特殊）
       const gs = snap(CENTER_T + 150, CENTER_T - 140);
