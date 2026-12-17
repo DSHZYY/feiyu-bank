@@ -114,6 +114,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
 @media (hover: hover) and (pointer: fine){
   #desktop-skills{display:flex !important}
 }
+#gacha-anim{display:none;position:fixed;inset:0;z-index:9999;background:#010a18;align-items:center;justify-content:center}
+#gacha-anim canvas{display:block}
+.gcards{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;justify-items:center}
+@media (max-width:560px){.gcards{grid-template-columns:repeat(5,1fr);gap:3px}}
+.gcard{width:100%;max-width:96px;border-radius:8px;padding:5px 2px 4px;text-align:center;background:linear-gradient(180deg,#0f172a,#1e293b);border:2px solid #334155;animation:gpop .32s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gpop{0%{transform:scale(.2) rotate(-8deg);opacity:0}70%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.gcard img,.gcard canvas{width:46px;height:54px;object-fit:contain;image-rendering:pixelated}
+.gcard .gname{font-size:10px;color:#f8fafc;line-height:1.2;margin-top:2px;word-break:break-all}
+.gcard .gsub{font-size:9px;color:#94a3b8;line-height:1.2}
+.gcard .gstar{font-size:9px;letter-spacing:-1px}
 #desktop-hints{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:26;gap:10px;align-items:center;background:rgba(15,23,42,.82);border:2px solid #334155;border-radius:10px;padding:8px 14px;font-size:13px;color:#cbd5e1;pointer-events:none;flex-wrap:wrap;justify-content:center}
 #desktop-hints b{display:inline-block;min-width:20px;text-align:center;background:#1e293b;border:1px solid #64748b;border-bottom-width:3px;border-radius:5px;padding:1px 6px;margin-right:3px;color:#f8fafc;font-family:monospace}
 @media (hover: hover) and (pointer: fine){
@@ -3736,41 +3746,39 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           const cost = n === 1 ? 1 : 10;
           if ((d.tokens || 0) < cost) { UI.showToast("祈愿币不够，去兑换或做任务攒星尘"); return; }
           d.tokens -= cost;
-          const got = [];
+          const cards = [];
           for (let i = 0; i < n; i++) {
             d.flags.gachaChar++;
             let id = null, how = "";
             if (d.flags.gachaChar >= 130) { id = "gpt"; how = "大保底"; d.flags.gachaChar = 0; }
             else if (d.flags.gachaChar >= 90) { id = Math.random() < 0.5 ? "gpt" : "qianwen"; how = "小保底"; d.flags.gachaChar = 0; }
-            else if (Math.random() < 0.02) { id = Math.random() < 0.4 ? "gpt" : "qianwen"; how = "欧气"; d.flags.gachaChar = 0; }
+            else if (Math.random() < 0.04) { id = Math.random() < 0.4 ? "gpt" : "qianwen"; how = "欧气"; d.flags.gachaChar = 0; }
             if (id) {
               const c = CHARS.find(x => x.id === id);
               d.flags.characters[c.id] = true;
-              got.push("★★★★★ " + c.name + "（" + c.title + "）" + (how ? " - " + how : ""));
+              cards.push({ stars: 5, kind: "char", name: c.name, sub: c.title + (how ? " · " + how : ""), img: (c.img || "img/char_gpt") + "/front.png" });
             }
-            // 每一抽都额外给一样实用东西：武器/圣遗物/星尘/金币
+            // 每一抽都额外给一样实用东西
             const rr = Math.random();
             if (rr < 0.35) {
               const pool = ["coralbow", "ironblade", "moonblade", "stormstaff"];
               const wid = pool[Math.floor(Math.random() * pool.length)];
               d.ownedWeapons[wid] = true;
-              got.push("★★★★ " + WEAPONS[wid].name + "（武器）");
+              cards.push({ stars: 4, kind: "weapon", id: wid, name: WEAPONS[wid].name, sub: "武器" });
             } else if (rr < 0.62) {
               const a = rollArtifact();
               d.artifacts.push(a);
-              got.push("圣遗物 " + a.set + "·" + a.name + "（" + a.grade + "）");
+              cards.push({ stars: 3, kind: "item", name: a.set + "·" + a.name, sub: a.main + " " + a.val + " · " + a.grade });
             } else if (rr < 0.82) {
               d.stardust = (d.stardust || 0) + 300;
-              got.push("星尘 +300");
+              cards.push({ stars: 3, kind: "item", name: "星尘", sub: "+300" });
             } else {
               d.gold += 20;
-              got.push("金币 +20");
+              cards.push({ stars: 3, kind: "item", name: "金币", sub: "+20" });
             }
           }
           Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("up");
-          if (got.length) UI.showToast("抽到：" + got.join("、"));
-          else 
-          UI.openCharGacha();
+          UI.playGachaAnim(() => UI.showGachaCards(cards, "char"));
         };
         $("cgacha-ex").addEventListener("click", () => {
           if ((d.stardust || 0) < 1000) { UI.showToast("星尘不够，需要 1000，当前 " + (d.stardust || 0)); return; }
@@ -3879,6 +3887,92 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           Save.markDirty(); Save.saveNow(true); AudioFX.play("buy"); this.updateHUD(); this.openArtifacts();
         }));
         $("art-close").addEventListener("click", () => this.closeModal());
+      });
+    },
+    playGachaAnim(cb) {
+      let ov = document.getElementById("gacha-anim");
+      if (!ov) { ov = document.createElement("div"); ov.id = "gacha-anim"; ov.innerHTML = '<canvas id="gacha-canvas"></canvas>'; document.body.appendChild(ov); }
+      ov.style.display = "flex";
+      const cv = document.getElementById("gacha-canvas"), g = cv.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t0 = performance.now(), DUR = 2100;
+      const bubbles = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 6, sp: 18 + Math.random() * 46, ph: Math.random() * 6 }));
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / DUR);
+        const sea = g.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, "#02122b"); sea.addColorStop(0.5, "#072e63"); sea.addColorStop(1, "#010a18");
+        g.fillStyle = sea; g.fillRect(0, 0, W, H);
+        // 水下光柱
+        g.save(); g.globalAlpha = 0.10 + 0.06 * Math.sin(t * 9);
+        for (let i = 0; i < 5; i++) {
+          const x = W * (0.12 + i * 0.19);
+          g.fillStyle = "#7dd3fc"; g.beginPath(); g.moveTo(x - 20, 0); g.lineTo(x + 20, 0); g.lineTo(x + 110, H); g.lineTo(x - 110, H); g.closePath(); g.fill();
+        }
+        g.restore();
+        // 气泡
+        for (const b of bubbles) {
+          const by = (b.y - t * b.sp * 8 + H * 2) % H;
+          g.strokeStyle = "rgba(147,197,253,0.45)"; g.lineWidth = 1;
+          g.beginPath(); g.arc(b.x + Math.sin(t * 4 + b.ph) * 8, by, b.r, 0, Math.PI * 2); g.stroke();
+        }
+        // 中央四角星（旋转、放大、发光）
+        const cx = W / 2, cy = H / 2;
+        let scale;
+        if (t < 0.5) scale = 0.12 + (t / 0.5) * 0.5;
+        else if (t < 0.82) scale = 0.62 + (t - 0.5) / 0.32 * 1.1;
+        else scale = 1.72 + (t - 0.82) / 0.18 * 1.4;
+        const alpha = t < 0.86 ? 1 : Math.max(0, 1 - (t - 0.86) / 0.12);
+        g.save(); g.translate(cx, cy); g.rotate(t * Math.PI * 3.2); g.scale(scale, scale);
+        const draw4 = (R, rin, fill, blur) => {
+          g.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 === 0 ? R : rin;
+            const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+            if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+          }
+          g.closePath(); g.fillStyle = fill; g.shadowBlur = blur; g.shadowColor = "#93c5fd"; g.fill(); g.shadowBlur = 0;
+        };
+        draw4(90, 24, "rgba(96,165,250," + (alpha * 0.55) + ")", 80);
+        draw4(72, 18, "rgba(191,219,254," + (alpha * 0.9) + ")", 40);
+        draw4(48, 11, "rgba(255,255,255," + alpha + ")", 20);
+        g.restore();
+        // 中心光点
+        g.save(); g.globalAlpha = alpha * 0.85; const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 120 + scale * 80);
+        rg.addColorStop(0, "rgba(255,255,255,0.95)"); rg.addColorStop(0.4, "rgba(125,211,252,0.35)"); rg.addColorStop(1, "rgba(125,211,252,0)");
+        g.fillStyle = rg; g.fillRect(0, 0, W, H); g.restore();
+        if (t > 0.86) { g.fillStyle = "rgba(255,255,255," + Math.min(1, (t - 0.86) / 0.08) + ")"; g.fillRect(0, 0, W, H); }
+        if (t < 1) requestAnimationFrame(step);
+        else { ov.style.display = "none"; if (cb) cb(); }
+      };
+      requestAnimationFrame(step);
+    },
+    showGachaCards(cards, pool) {
+      const col = { 5: "#fbbf24", 4: "#a855f7", 3: "#3b82f6" };
+      const isMobile = window.innerWidth < 560;
+      const rows = cards.map((c, i) => {
+        let icon = "";
+        if (c.kind === "char") icon = `<img src="${c.img}" alt="">`;
+        else if (c.kind === "weapon") {
+          if (["frostfang","frosttome","tianyan","tideblade","whalesong"].includes(c.id)) icon = `<img src="img/wpn/${c.id}.png" alt="">`;
+          else { const spr = Sprites.weapons && Sprites.weapons[c.id]; icon = spr && spr.toDataURL ? `<canvas width="32" height="32" data-wicon="${c.id}"></canvas>` : ""; }
+        } else icon = `<div style="height:54px;display:flex;align-items:center;justify-content:center;font-size:26px">${c.stars === 5 ? "🌟" : "🎁"}</div>`;
+        return `<div class="gcard" style="border-color:${col[c.stars] || "#334155"};animation-delay:${(i * 0.09).toFixed(2)}s">
+          ${icon}<div class="gname">${c.name}</div><div class="gstar" style="color:${col[c.stars] || "#94a3b8"}">${"★".repeat(c.stars || 3)}</div>${c.sub ? `<div class="gsub">${c.sub}</div>` : ""}</div>`;
+      }).join("");
+      const html = `<div class="modal-title">抽到了！</div><div class="gcards">${rows}</div>
+        <div style="display:flex;gap:6px;margin-top:12px">
+          <button type="button" id="gc-again" class="pix-btn gold" style="flex:1">回到卡池</button>
+          <button type="button" id="gc-close" class="pix-btn danger" style="flex:1">关闭</button>
+        </div>`;
+      this.openModal(html, () => {
+        document.querySelectorAll("canvas[data-wicon]").forEach(cv => {
+          const wid = cv.dataset.wicon, spr = Sprites.weapons && Sprites.weapons[wid];
+          if (!spr) return;
+          const c = cv.getContext("2d"); c.imageSmoothingEnabled = false;
+          c.drawImage(spr, 0, 0, spr.width || 32, spr.height || 32, 0, 0, 32, 32);
+        });
+        $("gc-again").addEventListener("click", () => { if (pool === "char") UI.openCharGacha(); else UI.openWeaponGacha(); });
+        $("gc-close").addEventListener("click", () => UI.closeModal());
       });
     },
     openModal(html, onMount) { $("modal-card").innerHTML = html; $("modal-overlay").classList.remove("hidden"); this.modalOpen = true; if (onMount) onMount(); },
