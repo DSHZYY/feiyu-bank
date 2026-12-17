@@ -1470,11 +1470,16 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const pos = snap(pt.x, pt.y);
         steles.push({ id: "st_mtn_" + i, name: "山脚石碑" + (i + 1), x: pos.x, y: pos.y });
       });
-      if (picked.length === 0) {
-        for (const [sx, sy] of [[180, 180], [1868, 180], [180, 1868], [1868, 1868]]) {
-          const pos = snap(sx, sy);
-          steles.push({ id: "st_fb_" + sx, name: "山脚石碑", x: pos.x, y: pos.y });
-        }
+      // 全图至少保证 4 块石碑
+      const fallback = [[180, 180], [1868, 180], [180, 1868], [1868, 1868], [CENTER_T, 160], [CENTER_T, 1890], [160, CENTER_T], [1890, CENTER_T]];
+      for (const [sx, sy] of fallback) {
+        if (picked.length >= 4) break;
+        let ok = true;
+        const near = snap(sx, sy), nx = Math.floor(near.x / TILE), ny = Math.floor(near.y / TILE);
+        for (const p2 of picked) if (Math.hypot(p2.x - nx, p2.y - ny) < 80) { ok = false; break; }
+        if (!ok) continue;
+        picked.push({ x: nx, y: ny });
+        steles.push({ id: "st_fb_" + sx + "_" + sy, name: "山脚石碑" + (steles.length + 1), x: near.x, y: near.y });
       }
       // 一块超大石碑（特殊）
       const gs = snap(CENTER_T + 150, CENTER_T - 140);
@@ -3412,7 +3417,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         ctx.fillStyle = "#12183B"; ctx.fillRect(pxm - 3, pym - 3, 6, 6); ctx.fillStyle = "#fde047"; ctx.fillRect(pxm - 2, pym - 2, 4, 4);
         for (const npc of map.npcs || []) { const nx = mmX + Math.round(npc.x / worldPx * mmS), ny = mmY + Math.round(npc.y / worldPx * mmS); ctx.fillStyle = "#38bdf8"; ctx.fillRect(nx - 1, ny - 1, 3, 3); }
         const actNow = Save.data.flags.activated || {};
-        for (const st of Maps.getSteles(map)) { const sz = st.big ? 5 : 3; ctx.fillStyle = "rgba(15,23,42,.9)"; ctx.fillRect(mmX + Math.round(st.x / worldPx * mmS) - Math.ceil(sz/2) - 1, mmY + Math.round(st.y / worldPx * mmS) - Math.ceil(sz/2) - 1, sz + 2, sz + 2); ctx.fillStyle = actNow[st.id] ? "#ef4444" : "#94a3b8"; ctx.fillRect(mmX + Math.round(st.x / worldPx * mmS) - Math.floor(sz/2), mmY + Math.round(st.y / worldPx * mmS) - Math.floor(sz/2), sz, sz); }
+        for (const st of Maps.getSteles(map)) { const sz = st.big ? 5 : 3; ctx.fillStyle = "rgba(15,23,42,.9)"; ctx.fillRect(mmX + Math.round(st.x / worldPx * mmS) - Math.ceil(sz/2) - 1, mmY + Math.round(st.y / worldPx * mmS) - Math.ceil(sz/2) - 1, sz + 2, sz + 2); ctx.fillStyle = actNow[st.id] ? "#3b82f6" : "#64748b"; ctx.fillRect(mmX + Math.round(st.x / worldPx * mmS) - Math.floor(sz/2), mmY + Math.round(st.y / worldPx * mmS) - Math.floor(sz/2), sz, sz); }
         for (const wp of Maps.getWaypoints(map)) { ctx.fillStyle = actNow[wp.id] ? "#3b82f6" : "#64748b"; ctx.fillRect(mmX + Math.round(wp.x / worldPx * mmS) - 1, mmY + Math.round(wp.y / worldPx * mmS) - 1, 3, 3); }
       }
     }
@@ -3635,7 +3640,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     openMap() {
       const html = `<div class="modal-title">${Maps.current().name}</div>
         <canvas id="bigmap" width="280" height="280" style="image-rendering:pixelated;width:280px;height:280px;display:block;margin:0 auto;border:2px solid #60a5fa;background:#0f172a"></canvas>
-        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送锚点 · 红点/红圈=石碑（大石碑更大） · 绿点=村镇（点锚点/石碑可传送）</div>
+        <div style="margin-top:8px;color:#93c5fd;font-size:12px;text-align:center">当前位置：(${Math.floor(Player.x / TILE)}, ${Math.floor(Player.y / TILE)})<br>黄点=你 · 蓝点=传送点（锚点/石碑，已激活）· 灰点=未激活 · 绿点=村镇（点一下可传送）</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="map-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         const c = $("bigmap"), g = c.getContext("2d");
@@ -3655,9 +3660,9 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           }
           for (const st of Maps.getSteles(Maps.current())) {
             const sx2 = st.x / worldPx * 280, sy2 = st.y / worldPx * 280;
-            g.fillStyle = act[st.id] ? "#ef4444" : "#94a3b8";
-            g.beginPath(); g.arc(sx2, sy2, st.big ? 5.2 : 2.6, 0, 7); g.fill();
-            if (st.big) { g.fillStyle = "#fecaca"; g.font = "bold 10px monospace"; g.textAlign = "center"; g.fillText("大石碑", sx2, sy2 - 8); }
+            g.fillStyle = act[st.id] ? "#3b82f6" : "#64748b";
+            g.beginPath(); g.arc(sx2, sy2, st.big ? 5.2 : 2.8, 0, 7); g.fill();
+            if (st.big) { g.fillStyle = "#bfdbfe"; g.font = "bold 10px monospace"; g.textAlign = "center"; g.fillText("大石碑", sx2, sy2 - 8); }
           }
           // 村镇标记
           for (const st of Terrain.settlements || []) {
