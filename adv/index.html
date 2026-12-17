@@ -2537,16 +2537,32 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       }
       if (npc.role === "kitchen") {
         this.currentNpc = npc;
+        const kd = Save.data;
+        const freeLeft = !kd.flags.kitchenFree;
         UI.openModal(`<div class="modal-title">${npc.name}</div>
-          <div class="dlg-text">「灶上还热着。要做点吃的吗？」</div>
+          <div class="dlg-text">「灶上还热着。要吃点什么？点菜吧。」<br>当前金币：<strong style="color:#fde047">${kd.gold}</strong></div>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <button type="button" id="kit-cook" class="pix-btn gold">做一条烤鱼（免费，主线用）</button>
+            <button type="button" id="kit-fish" class="pix-btn gold">烤鱼 12金（攻击+35% 90秒，生命+30）</button>
+            <button type="button" id="kit-bread" class="pix-btn">面包 6金（攻击+20% 60秒）</button>
+            <button type="button" id="kit-potion" class="pix-btn">红药水 8金（+45生命）</button>
+            ${freeLeft ? '<button type="button" id="kit-cook" class="pix-btn green">主线：免费做一条烤鱼（仅一次）</button>' : ''}
             <button type="button" id="kit-bye" class="pix-btn danger">离开</button></div>`, () => {
-          $("kit-cook").addEventListener("click", () => {
-            Save.data.inventory.fish = (Save.data.inventory.fish || 0) + 1;
+          const buy = (item, cost, label) => {
+            if (kd.gold < cost) { UI.showToast("金币不够"); return; }
+            kd.gold -= cost; kd.inventory[item] = (kd.inventory[item] || 0) + 1;
+            Save.markDirty(); Save.saveNow(true); UI.updateHUD(); AudioFX.play("buy");
+            UI.showToast("买了" + label); UI.closeModal(); Dialogue.open(npc);
+          };
+          $("kit-fish").addEventListener("click", () => buy("fish", 12, "烤鱼"));
+          $("kit-bread").addEventListener("click", () => buy("food", 6, "面包"));
+          $("kit-potion").addEventListener("click", () => buy("potion", 8, "红药水"));
+          const fc = $("kit-cook");
+          if (fc) fc.addEventListener("click", () => {
+            if (kd.flags.kitchenFree) { UI.showToast("免费烤鱼已经领过了"); return; }
+            kd.flags.kitchenFree = true;
+            kd.inventory.fish = (kd.inventory.fish || 0) + 1;
             Save.markDirty(); Save.saveNow(true); UI.updateHUD();
-            AudioFX.play("eat"); UI.showToast("厨房做了一条烤鱼！");
-            Quest.onKitchen(); UI.closeModal();
+            AudioFX.play("eat"); UI.showToast("主线免费烤鱼：+1"); Quest.onKitchen(); UI.closeModal();
           });
           $("kit-bye").addEventListener("click", () => UI.closeModal());
         });
