@@ -1445,15 +1445,36 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         const pos = snap(st.tx, st.ty + 3);
         wps.push({ id: "tp_" + st.name, name: st.name + "·锚点", x: pos.x, y: pos.y });
       }
-      // 石碑：野外各个方向都散落几块
-      for (const [sx, sy, nm] of [
-        [180, 180, "西北石碑"], [1868, 180, "东北石碑"], [180, 1868, "西南石碑"], [1868, 1868, "东南石碑"],
-        [CENTER_T, 150, "北岭石碑"], [CENTER_T, 1900, "南岸石碑"], [150, CENTER_T, "西原石碑"], [1900, CENTER_T, "东原石碑"],
-        [CENTER_T - 520, CENTER_T + 520, "西南里石碑"], [CENTER_T + 520, CENTER_T - 520, "东北里石碑"],
-        [CENTER_T - 520, CENTER_T - 520, "西北里石碑"], [CENTER_T + 520, CENTER_T + 520, "东南里石碑"]
-      ]) {
-        const pos = snap(sx, sy);
-        steles.push({ id: "st_" + nm, name: nm, x: pos.x, y: pos.y });
+      // 石碑：靠山脚放，一个山区一块（找不到就退回野外定点）
+      const reserved = new Set([T.HOUSE_WALL, T.HOUSE_DOOR, T.ROOF, T.STAIRS, T.STONE_WALL, T.WINDOW, T.TEMPLE_WALL, T.TEMPLE_FLOOR, T.INDOOR_WALL, T.INDOOR_FLOOR, T.LOCKED_DOOR, T.TABLE, T.BED, T.FENCE_WOOD, T.FENCE_STONE, T.STONE_ROAD, T.PLAZA]);
+      const picked = [];
+      const tryPick = (x, y) => {
+        if (x < 8 || y < 8 || x >= N - 8 || y >= N - 8) return false;
+        if (Math.hypot(x - CENTER_T, y - CENTER_T) < 40) return false;
+        if (tiles[y * N + x] !== T.GRASS && tiles[y * N + x] !== T.FLOWER && tiles[y * N + x] !== T.SAND && tiles[y * N + x] !== T.PATH && tiles[y * N + x] !== T.STONE) return false;
+        // 旁边 3 格内要有山
+        let nearMt = false;
+        for (let dy = -3; dy <= 3 && !nearMt; dy++) for (let dx = -3; dx <= 3 && !nearMt; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && yy >= 0 && xx < N && yy < N && tiles[yy * N + xx] === T.MOUNTAIN) nearMt = true;
+        }
+        if (!nearMt) return false;
+        for (const p2 of picked) if (Math.hypot(p2.x - x, p2.y - y) < 90) return false;
+        picked.push({ x, y }); return true;
+      };
+      // 扫全图找山脚位置（先粗后细）
+      for (let y = 16; y < N - 16 && picked.length < 10; y += 24) for (let x = 16; x < N - 16 && picked.length < 10; x += 24) {
+        if (tiles[y * N + x] === T.MOUNTAIN) tryPick(x + 4, y + 4);
+      }
+      picked.forEach((pt, i) => {
+        const pos = snap(pt.x, pt.y);
+        steles.push({ id: "st_mtn_" + i, name: "山脚石碑" + (i + 1), x: pos.x, y: pos.y });
+      });
+      if (picked.length === 0) {
+        for (const [sx, sy] of [[180, 180], [1868, 180], [180, 1868], [1868, 1868]]) {
+          const pos = snap(sx, sy);
+          steles.push({ id: "st_fb_" + sx, name: "山脚石碑", x: pos.x, y: pos.y });
+        }
       }
       // 一块超大石碑（特殊）
       const gs = snap(CENTER_T + 150, CENTER_T - 140);
