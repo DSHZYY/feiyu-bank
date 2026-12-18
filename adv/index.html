@@ -3771,7 +3771,7 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           <button type="button" id="cgacha10" class="pix-btn gold" style="flex:1">十连 10 币</button>
         </div>
         <div class="item-row" style="flex-direction:column;align-items:stretch;gap:4px;margin-top:8px"><span>已拥有角色（点击切换形象）</span><div style="display:flex;gap:6px">${ownedBtns}</div></div>
-        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（白龙 50% / 千问 50%），130 抽必出白龙。<br>星尘来自主线、开宝箱、打怪。</div>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">90 抽小保底（千问 70% / 白龙 30%），130 抽必出白龙；非保底单抽 1/200 出角色。<br>星尘来自主线、开宝箱、打怪。</div>
         <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cgacha-close" class="pix-btn danger" style="flex:1">关闭</button></div>`;
       this.openModal(html, () => {
         this.bindGachaTabs();
@@ -3788,8 +3788,8 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
             d.flags.gachaChar++;
             let id = null, how = "";
             if (d.flags.gachaChar >= 130) { id = "gpt"; how = "大保底"; d.flags.gachaChar = 0; }
-            else if (d.flags.gachaChar >= 90) { id = Math.random() < 0.5 ? "gpt" : "qianwen"; how = "小保底"; d.flags.gachaChar = 0; }
-            else if (Math.random() < 0.04) { id = Math.random() < 0.4 ? "gpt" : "qianwen"; how = "欧气"; d.flags.gachaChar = 0; }
+            else if (d.flags.gachaChar >= 90) { id = Math.random() < 0.7 ? "qianwen" : "gpt"; how = "小保底"; d.flags.gachaChar = 0; }
+            else if (Math.random() < 0.005) { id = Math.random() < 0.7 ? "qianwen" : "gpt"; how = "欧气"; d.flags.gachaChar = 0; }
             if (id) {
               const c = CHARS.find(x => x.id === id);
               d.flags.characters[c.id] = true;
