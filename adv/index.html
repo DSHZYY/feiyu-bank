@@ -4046,6 +4046,58 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     },
     refresh() {
       const st = this.setFor();
+      for (let id = 1; id <= 3; id++) {
+        this.NAMES[id] = st.names[id];
+        const btn = $("btn-skill-" + id);
+        if (btn) { btn.title = st.names[id]; btn.style.backgroundImage = "url(" + this.icon(id, st) + ")"; btn.style.boxShadow = "0 0 8px " + st.col; }
+        const dEl = document.querySelector('.dskill[data-sk="' + id + '"]');
+        if (dEl) { dEl.style.backgroundImage = "url(" + this.icon(id, st) + ")"; dEl.title = st.names[id]; dEl.style.borderColor = st.col; }
+      }
+      this.syncButtons();
+    },
+    icon(id, set) {
+      const pal = set || this.setFor();
+      const L = pal.light, M = pal.col, D = pal.deep;
+      const c = makeCanvas(24, 24), g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+      if (id === 1) {
+        // 水弹：水滴
+        R(10, 3, 4, 3, "#12183B"); R(8, 6, 8, 3, "#12183B"); R(6, 9, 12, 9, "#12183B"); R(8, 18, 8, 3, "#12183B");
+        R(10, 6, 4, 3, L); R(8, 9, 8, 8, M); R(10, 10, 2, 4, "#fff"); R(14, 13, 2, 4, D);
+      } else if (id === 2) {
+        // 潮涌：三道浪
+        R(3, 6, 6, 2, "#12183B"); R(2, 8, 8, 3, M); R(3, 9, 3, 1, "#fff");
+        R(9, 11, 8, 2, "#12183B"); R(8, 13, 10, 3, D); R(10, 14, 4, 1, "#fff");
+        R(15, 16, 6, 2, "#12183B"); R(14, 18, 8, 3, M); R(16, 19, 3, 1, "#fff");
+      } else {
+        // 鲸潮：大浪 + 浪花
+        R(6, 2, 3, 3, "#12183B"); R(4, 5, 7, 3, "#12183B"); R(3, 8, 12, 10, "#12183B"); R(5, 18, 14, 3, "#12183B");
+        R(6, 3, 2, 2, L); R(5, 6, 6, 2, L); R(4, 8, 10, 8, M);
+        R(6, 10, 3, 4, "#fff"); R(10, 12, 4, 4, D); R(14, 3, 2, 2, "#e0f2fe"); R(17, 6, 2, 2, "#e0f2fe");
+      }
+      return c.toDataURL();
+    },
+    init() {
+      [1, 2, 3].forEach(id => {
+        const btn = $("btn-skill-" + id);
+        if (!btn) return;
+        // 去掉文字节点，保留冷却数字，换成像素图形
+        Array.from(btn.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); else if (n.nodeType === 1 && !n.classList.contains("cd-text")) n.remove(); });
+        btn.style.backgroundImage = "url(" + this.icon(id) + ")";
+        btn.style.backgroundSize = "26px 26px";
+        btn.style.backgroundPosition = "center";
+        btn.style.backgroundRepeat = "no-repeat";
+        btn.title = this.NAMES[id];
+        if (id === 3 && Save.data && Save.data.flags && Save.data.flags.activeChar === "gpt") { btn.textContent = ""; }
+        btn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.trigger(id); });
+      });
+      this.refresh();
+    },
+    trigger(id) {
+      const d = Save.data;
+      if (!this.CD[id] || !d) return false;
+      const st = this.setFor();
       const ch = (d.flags.activeChar) || "";
       if (this.remaining[id] > 0) { UI.showToast(st.names[id] + " 冷却中 " + this.remaining[id].toFixed(1) + "s"); return false; }
       const mult = st.mult;
@@ -4061,7 +4113,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
         }
       };
       if (ch === "gpt") {
-        // 白龙：冰霜龙
         if (id === 1) {
           for (let i = 0; i < 5; i++) {
             const ang = (i - 2) * 0.12, cs = Math.cos(ang), sn = Math.sin(ang);
@@ -4099,7 +4150,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           Renderer.shake(5, 0.25); AudioFX.play("up"); UI.showToast("霜龙吐息！");
         }
       } else if (ch === "qianwen") {
-        // 千问：算力 / 雷
         if (id === 1) {
           Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: dv.x * 340, vy: dv.y * 340, life: 1.6, radius: 9, dmg: Math.round((30 + lvl * 6) * mult), color: "#c084fc", element: "雷", heavy: false, homing: true, splash: 70 });
           Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, "#e9d5ff", 12);
@@ -4125,7 +4175,6 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
           Renderer.shake(6, 0.3); AudioFX.play("up"); UI.showToast("天罚！");
         }
       } else {
-        // 鲸鱼娘：水
         if (id === 1) {
           for (let i = 0; i < 3; i++) {
             const ang = (i - 1) * 0.16, cs = Math.cos(ang), sn = Math.sin(ang);
