@@ -1963,12 +1963,22 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
       if (this.attackAnim > 0) this.attackAnim -= dt;
       const d = Save.data;
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
-        const p = this.projectiles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        const p = this.projectiles[i];
+        if (p.homing) {
+          let best = null, bd = 1e9;
+          for (const m of this.monsters) { if (!m.alive) continue; const dd = Math.hypot(m.x - p.x, m.y - p.y); if (dd < bd) { bd = dd; best = m; } }
+          if (best) { const sp = Math.hypot(p.vx, p.vy) || 340, ang = Math.atan2(best.y - p.y, best.x - p.x); p.vx = p.vx * 0.82 + Math.cos(ang) * sp * 0.18; p.vy = p.vy * 0.82 + Math.sin(ang) * sp * 0.18; const sp2 = Math.hypot(p.vx, p.vy); p.vx = p.vx / sp2 * sp; p.vy = p.vy / sp2 * sp; }
+        }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
         let hit = false;
         for (const m of this.monsters) {
           if (m.alive && Math.hypot(m.x - p.x, m.y - p.y) < p.radius + 11) {
             const len = Math.hypot(p.vx, p.vy) || 1;
-            this.damageMonster(m, p.dmg, { x: p.vx / len, y: p.vy / len }, p.heavy ? 2 : 0, map, p.element, p.weapon); hit = true; break;
+            const dv2 = { x: p.vx / len, y: p.vy / len };
+            if (p.freezeChance && Math.random() < p.freezeChance) m.frozen = Math.max(m.frozen || 0, p.freezeT || 1.0);
+            this.damageMonster(m, p.dmg, dv2, p.heavy ? 2 : 0, map, p.element, p.weapon);
+            if (p.splash) for (const o of this.monsters) { if (o !== m && o.alive && Math.hypot(o.x - m.x, o.y - m.y) < p.splash) this.damageMonster(o, Math.round(p.dmg * 0.4), dv2, 0, map, p.element, p.weapon); }
+            hit = true; break;
           }
         }
         const out = p.x < 0 || p.y < 0 || p.x >= map.w * TILE || p.y >= map.h * TILE;
@@ -4036,103 +4046,107 @@ canvas#game{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixe
     },
     refresh() {
       const st = this.setFor();
-      for (let id = 1; id <= 3; id++) {
-        this.NAMES[id] = st.names[id];
-        const btn = $("btn-skill-" + id);
-        if (btn) { btn.title = st.names[id]; btn.style.backgroundImage = "url(" + this.icon(id, st) + ")"; btn.style.boxShadow = "0 0 8px " + st.col; }
-        const dEl = document.querySelector('.dskill[data-sk="' + id + '"]');
-        if (dEl) { dEl.style.backgroundImage = "url(" + this.icon(id, st) + ")"; dEl.title = st.names[id]; dEl.style.borderColor = st.col; }
-      }
-      this.syncButtons();
-    },
-    icon(id, set) {
-      const pal = set || this.setFor();
-      const L = pal.light, M = pal.col, D = pal.deep;
-      const c = makeCanvas(24, 24), g = c.getContext("2d");
-      g.imageSmoothingEnabled = false;
-      const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-      if (id === 1) {
-        // 水弹：水滴
-        R(10, 3, 4, 3, "#12183B"); R(8, 6, 8, 3, "#12183B"); R(6, 9, 12, 9, "#12183B"); R(8, 18, 8, 3, "#12183B");
-        R(10, 6, 4, 3, L); R(8, 9, 8, 8, M); R(10, 10, 2, 4, "#fff"); R(14, 13, 2, 4, D);
-      } else if (id === 2) {
-        // 潮涌：三道浪
-        R(3, 6, 6, 2, "#12183B"); R(2, 8, 8, 3, M); R(3, 9, 3, 1, "#fff");
-        R(9, 11, 8, 2, "#12183B"); R(8, 13, 10, 3, D); R(10, 14, 4, 1, "#fff");
-        R(15, 16, 6, 2, "#12183B"); R(14, 18, 8, 3, M); R(16, 19, 3, 1, "#fff");
-      } else {
-        // 鲸潮：大浪 + 浪花
-        R(6, 2, 3, 3, "#12183B"); R(4, 5, 7, 3, "#12183B"); R(3, 8, 12, 10, "#12183B"); R(5, 18, 14, 3, "#12183B");
-        R(6, 3, 2, 2, L); R(5, 6, 6, 2, L); R(4, 8, 10, 8, M);
-        R(6, 10, 3, 4, "#fff"); R(10, 12, 4, 4, D); R(14, 3, 2, 2, "#e0f2fe"); R(17, 6, 2, 2, "#e0f2fe");
-      }
-      return c.toDataURL();
-    },
-    init() {
-      [1, 2, 3].forEach(id => {
-        const btn = $("btn-skill-" + id);
-        if (!btn) return;
-        // 去掉文字节点，保留冷却数字，换成像素图形
-        Array.from(btn.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); else if (n.nodeType === 1 && !n.classList.contains("cd-text")) n.remove(); });
-        btn.style.backgroundImage = "url(" + this.icon(id) + ")";
-        btn.style.backgroundSize = "26px 26px";
-        btn.style.backgroundPosition = "center";
-        btn.style.backgroundRepeat = "no-repeat";
-        btn.title = this.NAMES[id];
-        if (id === 3 && Save.data && Save.data.flags && Save.data.flags.activeChar === "gpt") { btn.textContent = ""; }
-        btn.addEventListener("pointerdown", e => { e.preventDefault(); AudioFX.init(); if (UI.modalOpen || !Auth.currentUser) return; this.trigger(id); });
-      });
-      this.refresh();
-    },
-    trigger(id) {
-      const d = Save.data;
-      if (!this.CD[id] || !d) return false;
-      const st = this.setFor();
+      const ch = (d.flags.activeChar) || "";
       if (this.remaining[id] > 0) { UI.showToast(st.names[id] + " 冷却中 " + this.remaining[id].toFixed(1) + "s"); return false; }
       const mult = st.mult;
       this.remaining[id] = this.CD[id] * st.cdMul;
       const dv = Combat.aimVector();
       const map = Maps.current();
       const lvl = d.inventory.swordLv;
-      if (id === 1) {
-        for (let i = 0; i < 3; i++) {
-          const ang = (i - 1) * 0.16, cs = Math.cos(ang), sn = Math.sin(ang);
-          Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * 320, vy: (dv.x * sn + dv.y * cs) * 320, life: 1.2, radius: 7, dmg: Math.round((20 + lvl * 5) * mult), color: st.col, element: st.el, heavy: false });
-        }
-        Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, st.light, 10);
-        Renderer.shake(1.5, 0.1);
-        UI.showToast(st.names[id] + "！");
-      } else if (id === 2) {
-        const r = 82 + (mult > 1 ? 10 : 0);
+      const AOE = (x, y, r, dmg, el) => {
         for (const m of Combat.monsters) {
           if (!m.alive) continue;
-          if (dist(Player, m) <= r) {
-            const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((70 + lvl * 10) * getAtkMul() * mult), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, st.el);
+          const dd = Math.hypot(m.x - x, m.y - y);
+          if (dd <= r) Combat.damageMonster(m, dmg, { x: (m.x - x) / Math.max(1, dd), y: (m.y - y) / Math.max(1, dd) }, 2, map, el);
+        }
+      };
+      if (ch === "gpt") {
+        // 白龙：冰霜龙
+        if (id === 1) {
+          for (let i = 0; i < 5; i++) {
+            const ang = (i - 2) * 0.12, cs = Math.cos(ang), sn = Math.sin(ang);
+            Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * 360, vy: (dv.x * sn + dv.y * cs) * 360, life: 1.0, radius: 6, dmg: Math.round((16 + lvl * 4) * mult), color: "#67e8f9", element: "冰", heavy: false, freezeChance: 0.35, freezeT: 1.0 });
           }
+          Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, "#cffafe", 12);
+          UI.showToast("霜弹！");
+        } else if (id === 2) {
+          const r = 100;
+          for (const m of Combat.monsters) {
+            if (!m.alive) continue;
+            const dd = Math.hypot(m.x - Player.x, m.y - Player.y);
+            if (dd > r) continue;
+            const len = Math.max(1, dd);
+            Combat.damageMonster(m, Math.round((60 + lvl * 9) * getAtkMul() * mult), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, "冰");
+            m.frozen = Math.max(m.frozen || 0, 1.6);
+            const nx = m.x + (m.x - Player.x) / len * 46, ny = m.y + (m.y - Player.y) / len * 46;
+            if (Maps.canOccupy(map, nx, ny, 6, 10, 2)) { m.x = nx; m.y = ny; }
+          }
+          for (let k = 0; k < 26; k++) { const a2 = k / 26 * Math.PI * 2; Combat.addParticle(Player.x + Math.cos(a2) * 46, Player.y - 8 + Math.sin(a2) * 46, k % 2 ? "#67e8f9" : "#e0f2fe", 2); }
+          Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: "#a5f3fc" });
+          Renderer.shake(4, 0.2); AudioFX.play("heavy"); UI.showToast("冰环！");
+        } else {
+          const r = 270, half = 0.55;
+          for (const m of Combat.monsters) {
+            if (!m.alive) continue;
+            const dx = m.x - Player.x, dy = m.y - Player.y, dd = Math.hypot(dx, dy);
+            if (dd > r) continue;
+            let da = Math.atan2(dy, dx) - dv.ang; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+            if (Math.abs(da) > half) continue;
+            Combat.damageMonster(m, Math.round((150 + lvl * 22) * getAtkMul() * mult), { x: dx / Math.max(1, dd), y: dy / Math.max(1, dd) }, 2, map, "冰");
+            m.frozen = Math.max(m.frozen || 0, 1.5);
+          }
+          for (let k = 0; k < 40; k++) { const a2 = dv.ang + (Math.random() - 0.5) * 1.0, rr = 20 + Math.random() * 240; Combat.addParticle(Player.x + Math.cos(a2) * rr, Player.y - 10 + Math.sin(a2) * rr, k % 2 ? "#67e8f9" : "#cffafe", 2); }
+          Renderer.shake(5, 0.25); AudioFX.play("up"); UI.showToast("霜龙吐息！");
         }
-        for (let k = 0; k < 18; k++) {
-          const a = k / 18 * Math.PI * 2;
-          Combat.addParticle(Player.x + Math.cos(a) * 40, Player.y - 8 + Math.sin(a) * 40, k % 2 ? st.col : st.light, 2);
+      } else if (ch === "qianwen") {
+        // 千问：算力 / 雷
+        if (id === 1) {
+          Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: dv.x * 340, vy: dv.y * 340, life: 1.6, radius: 9, dmg: Math.round((30 + lvl * 6) * mult), color: "#c084fc", element: "雷", heavy: false, homing: true, splash: 70 });
+          Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, "#e9d5ff", 12);
+          UI.showToast("天衍弹！");
+        } else if (id === 2) {
+          const tx = Player.x + dv.x * 180, ty = Player.y + dv.y * 180;
+          AOE(tx, ty, 80, Math.round((85 + lvl * 12) * getAtkMul() * mult), "雷");
+          let n = 0;
+          for (const m of Combat.monsters) {
+            if (!m.alive || n >= 2) continue;
+            const dd = Math.hypot(m.x - tx, m.y - ty);
+            if (dd < 170 && dd > 70) { Combat.damageMonster(m, Math.round((45 + lvl * 6) * getAtkMul() * mult), { x: 0, y: 0 }, 2, map, "雷"); n++; }
+          }
+          for (let k = 0; k < 24; k++) { const a2 = Math.random() * Math.PI * 2, rr = Math.random() * 78; Combat.addParticle(tx + Math.cos(a2) * rr, ty + Math.sin(a2) * rr, k % 2 ? "#c084fc" : "#e9d5ff", 3); }
+          Renderer.addSlash(tx, ty, Player.dir, 2, { reach: 80, arc: Math.PI * 2, color: "#c084fc" });
+          Renderer.shake(4, 0.2); AudioFX.play("heavy"); UI.showToast("衍算落雷！");
+        } else {
+          const r = 150;
+          AOE(Player.x, Player.y, r, Math.round((130 + lvl * 20) * getAtkMul() * mult), "雷");
+          for (let i = 0; i < 5; i++) { const a2 = Math.random() * Math.PI * 2, rr = 40 + Math.random() * 120; const lx = Player.x + Math.cos(a2) * rr, ly = Player.y + Math.sin(a2) * rr; for (let k = 0; k < 10; k++) Combat.addParticle(lx + (Math.random() - .5) * 30, ly + (Math.random() - .5) * 30, k % 2 ? "#c084fc" : "#fde047", 3); }
+          for (let k = 0; k < 34; k++) { const a2 = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 140; Combat.addParticle(Player.x + Math.cos(a2) * rr, Player.y - 10 + Math.sin(a2) * rr * 0.6, k % 3 === 0 ? "#e9d5ff" : "#c084fc", 2); }
+          Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: "#a855f7" });
+          Renderer.shake(6, 0.3); AudioFX.play("up"); UI.showToast("天罚！");
         }
-        Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: st.light });
-        Renderer.shake(3, 0.15); AudioFX.play("heavy"); UI.showToast(st.names[id] + "！");
       } else {
-        const r = 118 + (mult > 1 ? 12 : 0);
-        for (const m of Combat.monsters) {
-          if (!m.alive) continue;
-          if (dist(Player, m) <= r) {
-            const len = Math.max(1, dist(Player, m));
-            Combat.damageMonster(m, Math.round((130 + lvl * 20) * getAtkMul() * mult), { x: (m.x - Player.x) / len, y: (m.y - Player.y) / len }, 2, map, st.el);
-            if (st.el === "水" || st.el === "冰") m.frozen = Math.max(m.frozen || 0, 1.2);
+        // 鲸鱼娘：水
+        if (id === 1) {
+          for (let i = 0; i < 3; i++) {
+            const ang = (i - 1) * 0.16, cs = Math.cos(ang), sn = Math.sin(ang);
+            Combat.projectiles.push({ x: Player.x + dv.x * 14, y: Player.y - 10 + dv.y * 14, vx: (dv.x * cs - dv.y * sn) * 320, vy: (dv.x * sn + dv.y * cs) * 320, life: 1.2, radius: 7, dmg: Math.round((20 + lvl * 5) * mult), color: st.col, element: st.el, heavy: false });
           }
+          Combat.addParticle(Player.x + dv.x * 16, Player.y - 10 + dv.y * 16, st.light, 10);
+          Renderer.shake(1.5, 0.1); UI.showToast("水弹！");
+        } else if (id === 2) {
+          const r = 82;
+          AOE(Player.x, Player.y, r, Math.round((70 + lvl * 10) * getAtkMul() * mult), st.el);
+          for (let k = 0; k < 18; k++) { const a2 = k / 18 * Math.PI * 2; Combat.addParticle(Player.x + Math.cos(a2) * 40, Player.y - 8 + Math.sin(a2) * 40, k % 2 ? st.col : st.light, 2); }
+          Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: st.light });
+          Renderer.shake(3, 0.15); AudioFX.play("heavy"); UI.showToast("潮涌！");
+        } else {
+          const r = 118;
+          AOE(Player.x, Player.y, r, Math.round((130 + lvl * 20) * getAtkMul() * mult), st.el);
+          for (const m of Combat.monsters) if (m.alive && dist(Player, m) <= r) m.frozen = Math.max(m.frozen || 0, 1.2);
+          for (let k = 0; k < 30; k++) { const a2 = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 110; Combat.addParticle(Player.x + Math.cos(a2) * rr, Player.y - 10 + Math.sin(a2) * rr * 0.6, k % 3 === 0 ? st.light : st.col, 2); }
+          Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: st.col });
+          Renderer.shake(5, 0.25); AudioFX.play("up"); UI.showToast("鲸潮！");
         }
-        for (let k = 0; k < 30; k++) {
-          const a = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 110;
-          Combat.addParticle(Player.x + Math.cos(a) * rr, Player.y - 10 + Math.sin(a) * rr * 0.6, k % 3 === 0 ? st.light : st.col, 2);
-        }
-        Renderer.addSlash(Player.x, Player.y - 10, Player.dir, 2, { reach: r, arc: Math.PI * 2, color: st.col });
-        Renderer.shake(5, 0.25); AudioFX.play("up"); UI.showToast(st.names[id] + "！");
       }
       Events.emit("skill:use", { id, name: st.names[id], cd: this.CD[id] * st.cdMul, element: st.el });
       this.syncButtons();
