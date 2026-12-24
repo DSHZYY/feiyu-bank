@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑鱼论坛 · 黑鱼集团</title>
+<style>
+:root{--blue:#00a1d6;--pink:#fb7299;--ink:#18191c;--sub:#9499a0;--line:#e3e5e7;--bg:#f6f7f8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:70px}
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1080px;margin:0 auto}
+.logo{font-weight:800;color:var(--blue);font-size:20px;white-space:nowrap}
+.search{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:14px;outline:none}
+.btn{border:none;border-radius:8px;padding:8px 14px;font-weight:650;cursor:pointer;font-size:14px}
+.pink{background:var(--pink);color:#fff}.blue{background:var(--blue);color:#fff}.ghost{background:#eff6fa;color:#0086b3}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;gap:16px}
+.main{flex:1;min-width:0}
+.side{width:260px;flex:none}
+.card{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:12px;border:1px solid rgba(0,0,0,.04)}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:12px}
+.tabs button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;white-space:nowrap;color:#555}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.post{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:10px;border:1px solid rgba(0,0,0,.04);cursor:pointer;transition:box-shadow .2s}
+.post:hover{box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.post h3{margin:0 0 6px;font-size:17px;line-height:1.4}
+.post p{margin:0 0 8px;color:#50555c;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:14px;color:var(--sub);font-size:12.5px;align-items:center;flex-wrap:wrap}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8fd3ff,#4b7bec);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none;overflow:hidden}
+.avatar.sm{width:26px;height:26px;font-size:12px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;background:#e8f6fc;color:#0086b3;margin-right:6px}
+.side h4{margin:0 0 10px;font-size:14px}
+.hot{font-size:13.5px;line-height:1.9;color:#333}
+.hot a{cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:80;overflow:auto;padding:24px 12px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:20px;position:relative}
+.modal h2{margin:0 0 12px;font-size:20px}
+.modal input,.modal textarea,.modal select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;margin-bottom:10px;background:#fbfcfd}
+.modal textarea{min-height:120px;resize:vertical}
+.x{position:absolute;right:12px;top:10px;border:none;background:none;font-size:22px;cursor:pointer;color:#999}
+.slide{position:relative;height:42px;background:#eef4f8;border-radius:8px;overflow:hidden;margin-bottom:12px;user-select:none;border:1px solid var(--line)}
+.slide .fill{position:absolute;left:0;top:0;bottom:0;background:#cde8f4;width:0}
+.slide .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#67909e;pointer-events:none}
+.slide .knob{position:absolute;top:3px;left:3px;width:46px;height:34px;border-radius:7px;background:#fff;border:1px solid #cfe3ec;display:flex;align-items:center;justify-content:center;color:var(--blue);font-weight:800;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.slide.ok .fill{background:#d9f2e5}.slide.ok .knob{background:#e6fff0;color:#12a06a}
+.detail img{max-width:100%;border-radius:8px;margin:8px 0;display:block}
+.detail .content{font-size:15.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.reply{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.reply .body{flex:1;line-height:1.6}
+.reply .who{font-size:12.5px;color:var(--sub);margin-bottom:2px}
+.mention{color:var(--blue);font-weight:600}
+.tools{display:flex;gap:12px;align-items:center;margin:12px 0;color:var(--sub);font-size:14px}
+.tools button{border:none;background:#f2f4f6;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.tools button.on{background:#ffe7ee;color:var(--pink);font-weight:700}
+.bell{position:relative;cursor:pointer;font-size:20px}
+.bell span{position:absolute;top:-6px;right:-8px;background:var(--pink);color:#fff;border-radius:999px;font-size:11px;padding:0 5px;min-width:16px;text-align:center}
+.inbox{max-height:320px;overflow:auto;font-size:13.5px;line-height:1.7}
+.inbox div{padding:6px 0;border-bottom:1px solid var(--line)}
+.ntc{color:var(--sub);font-size:12.5px;margin-top:8px}
+.fab{position:fixed;right:18px;bottom:20px;background:var(--pink);color:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(251,114,153,.4);cursor:pointer;z-index:40}
+@media(max-width:760px){.side{display:none}.wrap{padding:10px}.top{padding:8px 10px}}
+</style></head><body>
+<div class="top"><div class="logo">黑鱼论坛</div>
+  <input class="search" id="q" placeholder="搜索帖子 / 话题">
+  <div class="bell" id="bell">🔔<span id="ncount" style="display:none">0</span></div>
+  <button class="btn ghost" id="userBtn">登录</button>
+</div>
+<div class="wrap">
+  <div class="main">
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </div>
+  <div class="side">
+    <div class="card"><h4>📌 公告</h4><div class="hot" id="notice"></div></div>
+    <div class="card"><h4>🔥 热门话题</h4><div class="hot" id="hot"></div></div>
+    <div class="card"><h4>关于</h4><div class="ntc">黑鱼集团-运营技术部维护 · 发帖/回复/@ 都记通知，@黑鱼 可邮件外发</div></div>
+  </div>
+</div>
+<button class="fab" id="newBtn">发帖</button>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='heiyu_forum_v1', MAIL='heiyu@example.com';
+function hash(s){var h=2166136261;s='feiyu::'+s;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return 'h'+(h>>>0).toString(16);}
+function now(){return Date.now()}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+let D=load();
+if(!D){D={users:{'黑鱼集团':{pass:hash('heiyu123'),admin:true}},me:null,posts:[
+ {id:1,title:'【公告】《星海》开放预约，Day 60 回归',author:'黑鱼集团',topic:'公告',time:now()-3600e3,views:328,likes:56,content:'《星海》现在开放预约，想玩的评论区打一句预约\n明天 Day 60 回归。\n星海更新公告之后由黑鱼集团-运营技术部负责，会在这里发改进日志和话题。',imgs:[],replies:[{id:11,author:'路人甲',time:now()-3000e3,content:'预约！',likes:2}]},
+ {id:2,title:'【讨论】像素游戏的地图应该多大？',author:'黑鱼集团',topic:'星海',time:now()-7200e3,views:215,likes:33,content:'水之城打算用分块大世界，2048 格起步，你们觉得先做码头还是先做北区？',imgs:[],replies:[]},
+ {id:3,title:'【水】黑鱼今天又涨了一个粉',author:'黑鱼集团',topic:'闲聊',time:now()-9000e3,views:140,likes:18,content:'832 了，慢慢来。',imgs:[],replies:[]}
+ ]};save(D);}
+function me(){return D.me}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(t){const d=new Date(t);return (d.getMonth()+1)+'-'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+// ---------- 顶部/登录 ----------
+function renderUser(){const b=$('userBtn');if(me()){b.textContent=me()+' 退出';}else b.textContent='登录';const nc=D.users[me()]&&D.users[me()].notices||[];const unread=nc.filter(n=>!n.read).length;$('ncount').textContent=unread;$('ncount').style.display=unread?'inline':'none';}
+$('userBtn').onclick=()=>{if(me()){D.me=null;save(D);renderUser();renderAll();}else openAuth();};
+function openAuth(){showModal(`<button class="x" onclick="closeModal()">×</button><h2>登录 / 注册</h2>
+ <input id="au" placeholder="用户名" maxlength="16"><input id="ap" type="password" placeholder="密码（至少4位）">
+ <div class="slide" id="slider"><div class="fill"></div><div class="txt">按下滑块向右拖动 →</div><div class="knob" id="knob">»</div></div>
+ <div class="ntc" id="atip"></div>
+ <button class="btn blue" id="loginBtn" style="width:100%;margin-top:8px">登录</button>
+ <button class="btn ghost" id="regBtn" style="width:100%;margin-top:8px">注册新账号</button>`);
+ initSlider();const tip=$('atip');function ok(){return $('slider').classList.contains('ok')}
+ $('loginBtn').onclick=()=>{const n=$('au').value.trim(),p=$('ap').value;if(!ok())return tip.textContent='先拖动滑块';if(D.users[n]&&D.users[n].pass===hash(p)){D.me=n;save(D);closeModal();renderUser();renderAll();}else tip.textContent='用户名或密码不对';};
+ $('regBtn').onclick=()=>{const n=$('au').value.trim(),p=$('ap').value;if(!ok())return tip.textContent='先拖动滑块';if(n.length<2)return tip.textContent='用户名太短';if(!D.users[n]&&p.length<4)return tip.textContent='密码至少4位';D.users[n]=D.users[n]||{pass:hash(p),notices:[]};D.me=n;save(D);closeModal();renderUser();renderAll();};
+}
+let slideOK=false;
+function initSlider(){const sl=$('slider'),kn=$('knob'),fill=sl.querySelector('.fill');let drag=false,sx=0,max=0;
+ const start=e=>{if(slideOK)return;drag=true;sx=(e.touches?e.touches[0].clientX:e.clientX);max=sl.clientWidth-kn.clientWidth-6;e.preventDefault&&e.preventDefault()};
+ const move=e=>{if(!drag)return;const x=(e.touches?e.touches[0].clientX:e.clientX);let dx=Math.max(0,Math.min(max,x-sx+0));kn.style.left=(3+dx)+'px';fill.style.width=(dx+kn.clientWidth+3)+'px';if(dx>=max-2){drag=false;slideOK=true;sl.classList.add('ok');sl.querySelector('.txt').textContent='✓ 验证通过'}};
+ const end=()=>{drag=false;if(!slideOK){kn.style.left='3px';fill.style.width='0'}};
+ sl.addEventListener('mousedown',start);window.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+ sl.addEventListener('touchstart',start,{passive:false});window.addEventListener('touchmove',move,{passive:false});window.addEventListener('touchend',end);}
+// ---------- 列表 ----------
+let curTopic='全部',curQ='';
+function renderTabs(){const ts=['全部',...new Set(D.posts.map(p=>p.topic))];$('tabs').innerHTML=ts.map(t=>`<button class="${t===curTopic?'on':''}" onclick="setTopic('${esc(t)}')">${esc(t)}</button>`).join('');}
+window.setTopic=t=>{curTopic=t;renderAll();};
+function renderList(){let ps=D.posts.filter(p=>(curTopic==='全部'||p.topic===curTopic)&&(!curQ||(p.title+p.content+p.author).toLowerCase().includes(curQ.toLowerCase()))).sort((a,b)=>b.time-a.time);
+ $('list').innerHTML=ps.map(p=>`<div class="post" onclick="openPost(${p.id})"><h3><span class="tag">${esc(p.topic)}</span>${esc(p.title)}</h3><p>${esc(p.content).replace(/\n/g,' ')}</p><div class="meta"><span class="avatar sm">${esc(p.author[0]||'?')}</span><span>${esc(p.author)}</span><span>${fmt(p.time)}</span><span>👁 ${p.views}</span><span>💬 ${p.replies.length}</span><span>👍 ${p.likes}</span></div></div>`).join('')||'<div class="card">没有找到帖子</div>';
+ const hot=[...D.posts].sort((a,b)=>(b.likes+b.replies.length*2)-(a.likes+a.replies.length*2)).slice(0,6);
+ $('hot').innerHTML=hot.map(p=>`<a onclick="openPost(${p.id})">${esc(p.title)}</a>`).join('');
+ $('notice').innerHTML=D.posts.filter(p=>p.topic==='公告').slice(0,3).map(p=>`<a onclick="openPost(${p.id})">${esc(p.title)}</a>`).join('')||'<div class="ntc">暂无公告</div>';
+}
+$('q').oninput=e=>{curQ=e.target.value;renderList();};
+// ---------- 弹窗 ----------
+window.closeModal=()=>{$('mask').classList.remove('show');};
+function showModal(html){$('modal').innerHTML=html;$('mask').classList.add('show');slideOK=false;}
+$('mask').onclick=e=>{if(e.target===$('mask'))closeModal();};
+// ---------- 帖子详情 ----------
+function notify(to,text){if(!D.users[to])D.users[to]={pass:hash('1234'),notices:[]};D.users[to].notices=D.users[to].notices||[];D.users[to].notices.unshift({text,time:now(),read:false});}
+window.openPost=id=>{const p=D.posts.find(x=>x.id===id);if(!p)return;p.views++;save(D);renderList();renderUser();
+ const imgs=(p.imgs||[]).map(s=>`<img src="${s}">`).join('');
+ const repl=p.replies.map(r=>`<div class="reply"><span class="avatar sm">${esc((r.author||'?')[0])}</span><div class="body"><div class="who">${esc(r.author)} · ${fmt(r.time)}</div><div>${esc(r.content).replace(/@([\u4e00-\u9fa5\w-]+)/g,'<span class="mention">@$1</span>')}</div><div class="ntc">👍 ${r.likes||0} <a href="javascript:;" onclick="likeReply(${p.id},${r.id})">赞</a></div></div></div>`).join('');
+ p._liked=!!p._liked;
+ showModal(`<button class="x" onclick="closeModal()">×</button><div class="detail"><h2>${esc(p.title)}</h2>
+ <div class="meta" style="margin-bottom:10px"><span class="avatar sm">${esc(p.author[0])}</span><span>${esc(p.author)}</span><span>${fmt(p.time)}</span><span class="tag">${esc(p.topic)}</span></div>
+ <div class="content">${esc(p.content)}</div>${imgs}
+ <div class="tools"><button id="likeBtn" class="${p._liked?'on':''}" onclick="likePost(${p.id})">👍 赞 ${p.likes}</button><span>👁 ${p.views}</span>
+ <a href="mailto:${MAIL}?subject=${encodeURIComponent('黑鱼论坛 · '+p.title)}&body=${encodeURIComponent('帖子：'+p.title+'\n'+p.content.slice(0,500))}" target="_blank">✉ 邮件分享/提醒</a></div>
+ <h4 style="margin:14px 0 4px">回复 (${p.replies.length})</h4>${repl||'<div class="ntc">还没有回复，来抢沙发</div>'}
+ <div style="margin-top:10px"><textarea id="rtext" style="width:100%;min-height:70px;border:1px solid #e3e5e7;border-radius:8px;padding:10px;font-family:inherit" placeholder="写回复… 用 @黑鱼 可以提醒并邮件通知"></textarea>
+ <button class="btn blue" id="rbtn" style="margin-top:8px">发送回复</button></div></div>`);
+ $('likeBtn').onclick=()=>{likePost(p.id)};
+ $('rbtn').onclick=()=>sendReply(p.id);
+};
+window.likePost=id=>{const p=D.posts.find(x=>x.id===id);p.likes++;p._liked=true;save(D);openPost(id);};
+window.likeReply=(pid,rid)=>{const p=D.posts.find(x=>x.id===pid);const r=p.replies.find(x=>x.id===rid);r.likes=(r.likes||0)+1;save(D);openPost(pid);};
+function sendReply(pid){const p=D.posts.find(x=>x.id===pid);const msg=$('rtext').value.trim();if(!msg)return;if(!me()){closeModal();openAuth();return;}
+ const r={id:now()+Math.floor(Math.random()*999),author:me(),time:now(),content:msg,likes:0};p.replies.push(r);
+ const ms=msg.match(/@([\u4e00-\u9fa5\w-]+)/g)||[];ms.forEach(m=>{const who=m.slice(1);if(D.users[who])notify(who,me()+' 在《'+p.title+'》里 @ 了你：'+msg.slice(0,50));});
+ if(msg.includes('@黑鱼'))window.open('mailto:'+MAIL+'?subject='+encodeURIComponent('黑鱼论坛 @提醒')+'&body='+encodeURIComponent(me()+' 在《'+p.title+'》回复：'+msg),'_blank');
+ save(D);openPost(pid);
+}
+// ---------- 发帖 ----------
+$('newBtn').onclick=()=>{
+ if(!me()){openAuth();return;}
+ showModal(`<button class="x" onclick="closeModal()">×</button><h2>发布帖子</h2>
+ <input id="ptitle" placeholder="标题（必填）" maxlength="60">
+ <input id="ptopic" placeholder="话题/板块，例如 星海、公告、闲聊" value="闲聊">
+ <textarea id="pcontent" placeholder="正文，支持换行，@黑鱼 会邮件提醒"></textarea>
+ <input id="pimgs" type="file" accept="image/*" multiple>
+ <div class="ntc" id="ptip">图片会压缩后存在本机</div>
+ <button class="btn pink" id="pbtn" style="width:100%;margin-top:8px">发布</button>`);
+ let imgs=[];
+ $('pimgs').onchange=e=>{imgs=[];const files=[...e.target.files].slice(0,4);let left=files.length;if(!left)return;files.forEach(f=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);imgs.push(c.toDataURL('image/jpeg',.72));left--;if(!left)$('ptip').textContent='已选 '+imgs.length+' 张图';};im.src=rd.result;};rd.readAsDataURL(f);});};
+ $('pbtn').onclick=()=>{const t=$('ptitle').value.trim(),tp=$('ptopic').value.trim()||'闲聊',ct=$('pcontent').value.trim();if(!t)return $('ptip').textContent='标题不能为空';const p={id:now(),title:t,author:me(),topic:tp,time:now(),views:0,likes:0,content:ct,imgs,replies:[]};D.posts.push(p);
+  const ms=ct.match(/@([\u4e00-\u9fa5\w-]+)/g)||[];ms.forEach(m=>{const who=m.slice(1);if(D.users[who])notify(who,me()+' 在《'+t+'》里 @ 了你');});
+  if(ct.includes('@黑鱼'))window.open('mailto:'+MAIL+'?subject='+encodeURIComponent('黑鱼论坛 @提醒')+'&body='+encodeURIComponent(t+'\n'+ct.slice(0,500)),'_blank');
+  save(D);closeModal();renderAll();};
+};
+// 铃铛收件箱
+$('bell').onclick=()=>{if(!me()){openAuth();return;}const ns=(D.users[me()].notices||[]);showModal(`<button class="x" onclick="closeModal()">×</button><h2>通知</h2><div class="inbox">${ns.map(n=>`<div>${esc(n.text)} <span class="ntc">· ${fmt(n.time)}</span></div>`).join('')||'<div class="ntc">暂时没有新通知</div>'}</div><button class="btn ghost" style="margin-top:10px" onclick="markRead()">全部标为已读</button>`);};
+window.markRead=()=>{if(me()&&D.users[me()].notices)D.users[me()].notices.forEach(n=>n.read=true);save(D);closeModal();renderUser();};
+function renderAll(){renderTabs();renderList();renderUser();}
+renderAll();
+})();
+</script></body></html>
